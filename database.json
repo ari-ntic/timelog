@@ -1,0 +1,20 @@
+{
+  "devices": {
+    "dev_863ed5d3": {
+      "lastUserId": "usr_mx6xg3du",
+      "deviceLabel": "Mobile • 375x667",
+      "updatedAt": 1796264402469
+    }
+  },
+  "users": {
+    "usr_mx6xg3du": {
+      "name": "アリ",
+      "active": null,
+      "days": {
+        "2026-12-03": []
+      },
+      "updatedAt": 1796264402469
+    }
+  },
+  "updatedAt": 1796264402469
+}
