@@ -761,12 +761,11 @@
       <div class="sync-bar">
         <span class="sync-status" id="syncStatusText"><span data-copy>🟡 Menghubungkan ke database...</span></span>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data dari Spreadsheet" data-copy-title>↻</button>
+          <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data" data-copy-title>↻</button>
           <button type="button" id="languagePicker" aria-label="Ganti bahasa ke English">
             <span aria-hidden="true">🌍</span>
             <span id="languageCode" aria-hidden="true">ID</span>
           </button>
-          <button type="button" class="btn-header-mini" onclick="toggleApiPanel()" title="Pengaturan URL Apps Script" data-copy-title>⚙️</button>
         </div>
       </div>
     </section>
@@ -783,20 +782,6 @@
       <p><span data-copy>Info perangkat &amp; browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.</span></p>
       <div class="device-list" id="devicesListContainer"></div>
       <button type="button" class="btn-mini" onclick="toggleDevicesPanel(false)"><span data-copy>Tutup</span></button>
-    </section>
-
-    <!-- Panel Pengaturan URL Google Apps Script (Cadangan jika tidak diisi di kode) -->
-    <section class="card drawer-panel" id="apiPanel">
-      <h3><span data-copy>⚙️ URL Database Google Apps Script</span></h3>
-      <p><span data-copy>Tempelkan URL Web App deployment dari Google Apps Script Anda.</span></p>
-      <div class="form-group">
-        <label for="gasUrlInput"><span data-copy>URL Web App (</span><code>https://script.google.com/macros/s/.../exec</code>)</label>
-        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...">
-      </div>
-      <div class="btn-group">
-        <button type="button" class="btn-start-otw" onclick="saveGasUrl()"><span data-copy>💾 Simpan &amp; Hubungkan</span></button>
-        <button type="button" class="btn-mini" onclick="toggleApiPanel(false)"><span data-copy>Tutup</span></button>
-      </div>
     </section>
 
     <!-- Layar Perangkat Baru (Tanpa Login: Pilih Nama Terdaftar untuk Konfirmasi atau Buat Nama Baru) -->
@@ -933,7 +918,7 @@
   "Perangkat: mendeteksi...": "Identifying this device…",
   "📱 Perangkat Saya": "📱 My devices",
   "🟡 Menghubungkan ke database...": "🟡 Connecting to the database…",
-  "Segarkan data dari Spreadsheet": "Refresh data from the spreadsheet",
+  "Segarkan data": "Refresh data",
   "Pengaturan URL Apps Script": "Apps Script URL settings",
   "🔔 Permintaan Masuk dari Perangkat Baru": "🔔 New device sign-in requests",
   "📱 Perangkat Terdaftar pada Akun Anda": "📱 Devices registered to your account",
@@ -1006,8 +991,8 @@
   "🟡 Menyimpan label perangkat...": "🟡 Saving device label…",
   "🟢 Label perangkat diperbarui": "🟢 Device label updated.",
   "Label perangkat disimpan": "Device label saved.",
-  "Menyimpan ke Spreadsheet…": "Saving to the spreadsheet…",
-  "Terhubung ke Spreadsheet": "Connected to the spreadsheet",
+  "Menyimpan ke database…": "Saving to the database…",
+  "Terhubung ke database": "Connected to the database",
   "Jam disimpan.": "Time saved.",
   "Waktu tercatat.": "Time recorded.",
   "Perubahan dibatalkan.": "Change undone.",
@@ -1044,7 +1029,7 @@
   "Selesai": "End",
   "Berjalan:": "Elapsed:",
   "Mulai:": "Started:",
-  "🟢 Terhubung ke Spreadsheet ({time} JST)": "🟢 Connected to the spreadsheet ({time} JST)",
+  "🟢 Terhubung ke database ({time} JST)": "🟢 Connected to the database ({time} JST)",
   "Selamat datang, {name}!": "Welcome, {name}!",
   "Permintaan konfirmasi dikirim ke perangkat milik {name}": "Approval request sent to a registered device for {name}.",
   "Menunggu Konfirmasi dari Perangkat Milik {name}": "Waiting for approval from a device registered to {name}",
@@ -1123,8 +1108,8 @@
         try { localStorage.setItem('tokyo_tracker_language', language); } catch (_) {}
         apply();
         renderAll();
-        if (/^🟢 (Terhubung ke Spreadsheet|Connected to the spreadsheet) /.test(message)) {
-          status.textContent = t('🟢 Terhubung ke Spreadsheet ({time} JST)', {time:getTokyoNowParts().shortTimeStr});
+        if (/^🟢 (Terhubung ke database|Connected to the database) /.test(message)) {
+          status.textContent = t('🟢 Terhubung ke database ({time} JST)', {time:getTokyoNowParts().shortTimeStr});
         } else if (Object.hasOwn(translations, source)) {
           status.textContent = t(source);
         }
@@ -1134,9 +1119,8 @@
     // =========================================================
     // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
     // =========================================================
-    const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwHDLsnVNL8NMyj4FzhzQ0z_tNlushPp-dugJze-Rsihw87jfx7tW8PvNLi0hAF6nMw/exec";
-
-    const GAS_URL_STORAGE_KEY = 'tokyo_tracker_gas_url_v1';
+    const TIMELOG_API = 'https://sdagemomrckgxkuorhxl.supabase.co/rest/v1/rpc/timelog_dispatch';
+    const TIMELOG_PUBLIC_KEY = 'sb_publishable_FXZjXh0l0vJGM4YCUkFxlQ_xA5HXUD-';
     const DEVICE_TOKEN_KEY = 'tokyo_tracker_device_token_v1';
     const TOKYO_TZ = 'Asia/Tokyo';
     const MAX_REHAT = 4;
@@ -1267,38 +1251,6 @@
       if (tok) localStorage.setItem(DEVICE_TOKEN_KEY, tok);
     }
 
-    function getGasUrl() {
-      return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_WEBAPP_URL || '').trim();
-    }
-
-    function saveGasUrl() {
-      const val = document.getElementById('gasUrlInput').value.trim();
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(val)) {
-        showToast(t('Masukkan URL Google Apps Script yang valid'));
-        return;
-      }
-      if (timeActionPending) {
-        showToast(t('Tunggu hingga pencatatan selesai.'));
-        return;
-      }
-      if (val === getGasUrl()) {
-        toggleApiPanel(false);
-        refreshFromServer(true);
-        return;
-      }
-      localStorage.setItem(GAS_URL_STORAGE_KEY, val);
-      location.reload();
-    }
-
-    function toggleApiPanel(forceOpen) {
-      const panel = document.getElementById('apiPanel');
-      const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
-      panel.classList.toggle('open', open);
-      if (open) {
-        document.getElementById('gasUrlInput').value = getGasUrl();
-      }
-    }
-
     function toggleDevicesPanel(forceOpen) {
       const panel = document.getElementById('devicesPanel');
       const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
@@ -1323,49 +1275,32 @@
       el.textContent = text;
     }
 
-    async function callGasApi(action, extraPayload = {}) {
-      const gasUrl = getGasUrl();
-      if (!gasUrl) {
-        toggleApiPanel(true);
-        setSyncStatus('err', t('🔴 URL Apps Script belum diisi (Klik ⚙️)'));
-        throw new Error(t('URL Apps Script belum diatur'));
+    async function callTimelogApi(action, extraPayload = {}) {
+      const payload = { action, deviceToken: getDeviceToken(), deviceInfo: CLIENT_DEVICE.deviceInfo, ...extraPayload };
+      let response;
+      try {
+        response = await fetch(TIMELOG_API, {
+          method: 'POST',
+          headers: {apikey: TIMELOG_PUBLIC_KEY, 'Content-Type': 'application/json'},
+          body: JSON.stringify({payload})
+        });
+      } catch (_) {
+        throw new Error(t('Gagal terhubung ke server'));
       }
-
-      const body = Object.assign({
-        action: action,
-        deviceToken: getDeviceToken(),
-        deviceInfo: CLIENT_DEVICE.deviceInfo,
-        hardwareHash: CLIENT_DEVICE.hardwareHash
-      }, extraPayload);
-
-      const res = await fetch(gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-
-      const data = await res.json();
-      if (!data || !data.ok) {
-        throw new Error(serverMessage(data && data.error));
-      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.ok) throw new Error(serverMessage(data?.error));
       return data;
     }
 
     async function refreshFromServer(manual = false) {
       if (timeActionPending) return;
       const version = ++refreshVersion;
-      if (!getGasUrl()) {
-        setSyncStatus('err', t('🔴 URL Apps Script belum diisi (Klik ⚙️)'));
-        toggleApiPanel(true);
-        return;
-      }
-
       if (manual) setSyncStatus('busy', t('🟡 Menyinkronkan...'));
       try {
-        const res = await callGasApi('bootstrap');
+        const res = await callTimelogApi('bootstrap');
         if (version !== refreshVersion) return;
         applyServerResponse(res);
-        setSyncStatus('ok', t('🟢 Terhubung ke Spreadsheet ({time} JST)', {time:getTokyoNowParts().shortTimeStr}));
+        setSyncStatus('ok', t('🟢 Terhubung ke database ({time} JST)', {time:getTokyoNowParts().shortTimeStr}));
         if (manual) showToast(t('Data berhasil disegarkan'));
       } catch (err) {
         if (version !== refreshVersion) return;
@@ -1419,7 +1354,7 @@
       }
       setSyncStatus('busy', t('🟡 Mendaftarkan pengguna baru...'));
       try {
-        const res = await callGasApi('registerNewUser', { name, customLabel });
+        const res = await callTimelogApi('registerNewUser', { name, customLabel });
         document.getElementById('newUserNameInput').value = '';
         document.getElementById('newDeviceLabelInput').value = '';
         applyServerResponse(res);
@@ -1434,7 +1369,7 @@
     async function requestLinkToExistingUser(targetUserId, targetUserName) {
       setSyncStatus('busy', t('🟡 Mengirim permintaan konfirmasi...'));
       try {
-        const res = await callGasApi('requestDeviceLink', { targetUserId });
+        const res = await callTimelogApi('requestDeviceLink', { targetUserId });
         applyServerResponse(res);
         setSyncStatus('ok', t('🟢 Permintaan terkirim ke perangkat lama'));
         showToast(t('Permintaan konfirmasi dikirim ke perangkat milik {name}', {name:targetUserName}));
@@ -1454,7 +1389,7 @@
     async function decideDeviceApproval(requestId, decision) {
       setSyncStatus('busy', t('🟡 Memproses keputusan...'));
       try {
-        const res = await callGasApi('decideDeviceRequest', { requestId, decision });
+        const res = await callTimelogApi('decideDeviceRequest', { requestId, decision });
         applyServerResponse(res);
         setSyncStatus('ok', t('🟢 Tersimpan'));
         showToast(decision === 'APPROVED' ? t('Perangkat baru diizinkan!') : t('Permintaan perangkat ditolak'));
@@ -1472,7 +1407,7 @@
 
       setSyncStatus('busy', t('🟡 Mengeluarkan perangkat...'));
       try {
-        const res = await callGasApi('logoutDevice', { targetDeviceToken });
+        const res = await callTimelogApi('logoutDevice', { targetDeviceToken });
         if (res.loggedOutSelf) {
           localStorage.removeItem(DEVICE_TOKEN_KEY);
           appState.status = 'UNREGISTERED';
@@ -1496,7 +1431,7 @@
       if (nextLabel === null) return;
       setSyncStatus('busy', t('🟡 Menyimpan label perangkat...'));
       try {
-        const res = await callGasApi('renameDevice', {
+        const res = await callTimelogApi('renameDevice', {
           targetDeviceToken,
           customLabel: nextLabel.trim()
         });
@@ -1580,14 +1515,14 @@
       if (timeActionPending || !['LOADING','AUTHORIZED'].includes(appState.status)) return;
       timeActionPending = true;
       refreshVersion++;
-      setSyncStatus('busy', t('Menyimpan ke Spreadsheet…'));
+      setSyncStatus('busy', t('Menyimpan ke database…'));
       try {
-        const response = await callGasApi(action, {
+        const response = await callTimelogApi(action, {
           ...args, actionId:createActionId(), pressedAt:Date.now()
         });
         applyServerResponse(response);
         undoId = response.undoId || null;
-        setSyncStatus('ok', t('Terhubung ke Spreadsheet'));
+        setSyncStatus('ok', t('Terhubung ke database'));
         showToast(action === 'editTime' ? t('Jam disimpan.') : t('Waktu tercatat.'), Boolean(undoId));
       } catch (err) {
         setSyncStatus('err', err.message);
@@ -1605,7 +1540,7 @@
       timeActionPending = true;
       refreshVersion++;
       try {
-        applyServerResponse(await callGasApi('undoTime', {undoId:id}));
+        applyServerResponse(await callTimelogApi('undoTime', {undoId:id}));
         showToast(t('Perubahan dibatalkan.'));
       } catch (err) {
         showToast(err.message);
@@ -1842,12 +1777,16 @@
                 ${d.isCurrent ? `<span class="badge-current">${t('Perangkat Ini')}</span>` : ''}
               </div>
               <div class="btn-group">
-                <button type="button" class="btn-mini" onclick="renameSpecificDevice('${d.deviceToken}', '${escapeHtml(d.customLabel || '')}')">${t("✏️ Ubah Label")}</button>
+                <button type="button" class="btn-mini" data-device-rename="${d.deviceToken}">${t("✏️ Ubah Label")}</button>
                 <button type="button" class="btn-mini btn-mini-danger" onclick="logoutSpecificDevice('${d.deviceToken}', ${d.isCurrent})">${t("🚪 Logout Perangkat Ini")}</button>
               </div>
             </div>
           `;
         }).join('');
+        devContainer.querySelectorAll('[data-device-rename]').forEach(button => {
+          const device = ctx.devices.find(item => item.deviceToken === button.dataset.deviceRename);
+          button.onclick = () => renameSpecificDevice(device.deviceToken, device.customLabel);
+        });
 
         // Render Status OTW & Rehat
         document.getElementById('dbUserBadge').textContent = ctx.user.name;
