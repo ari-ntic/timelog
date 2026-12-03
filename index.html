@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <!-- Mengizinkan cubit (pinch-to-zoom) di HP tanpa batas maksimum -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Penanda Waktu Kerja — Tokyo (JST)</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --otw-primary: #2563eb;
+      --otw-hover: #1d4ed8;
+      --otw-soft: #eff6ff;
+      --rehat-primary: #d97706;
+      --rehat-hover: #b45309;
+      --rehat-soft: #fffbeb;
+      --stop-primary: #dc2626;
+      --stop-hover: #b91c1c;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
+    }
+
+    /* 1 Kolom tunggal di PC maupun HP, lebar menyesuaikan & pas di tengah */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header Jam Tokyo */
+    .clock-card {
+      text-align: center;
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border: none;
+    }
+
+    .tz-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .tokyo-time {
+      font-size: clamp(2.2rem, 8vw, 2.8rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .tokyo-date {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    /* Kontrol OTW & Rehat */
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tracker-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .tracker-box.otw-active {
+      border-color: var(--otw-primary);
+      background-color: var(--otw-soft);
+    }
+
+    .tracker-box.rehat-active {
+      border-color: var(--rehat-primary);
+      background-color: var(--rehat-soft);
+    }
+
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .tracker-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .status-pill.running-otw {
+      background: var(--otw-primary);
+      color: #ffffff;
+    }
+
+    .status-pill.running-rehat {
+      background: var(--rehat-primary);
+      color: #ffffff;
+    }
+
+    .active-timer-info {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .active-timer-info strong {
+      color: var(--text-main);
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-start-otw {
+      background: var(--otw-primary);
+      color: #ffffff;
+    }
+    .btn-start-otw:hover:not(:disabled) { background: var(--otw-hover); }
+
+    .btn-start-rehat {
+      background: var(--rehat-primary);
+      color: #ffffff;
+    }
+    .btn-start-rehat:hover:not(:disabled) { background: var(--rehat-hover); }
+
+    .btn-stop {
+      background: var(--stop-primary);
+      color: #ffffff;
+    }
+    .btn-stop:hover:not(:disabled) { background: var(--stop-hover); }
+
+    /* Ringkasan & Riwayat */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .log-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-mini:hover:not(:disabled) { background: #e2e8f0; }
+
+    .btn-mini-danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 24px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-item.type-otw { border-left-color: var(--otw-primary); }
+    .log-item.type-rehat { border-left-color: var(--rehat-primary); }
+
+    .log-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .log-item-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .type-otw .log-item-badge { color: var(--otw-primary); }
+    .type-rehat .log-item-badge { color: var(--rehat-primary); }
+
+    .log-item-time {
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-item-dur {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-delete-item {
+      background: transparent;
+      color: #94a3b8;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+    }
+    .btn-delete-item:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container">
+    <!-- Kartu Jam Tokyo -->
+    <section class="card clock-card">
+      <div class="tz-badge">
+        <span class="live-dot"></span>
+        <span>TOKYO TIME (JST / UTC+9)</span>
+      </div>
+      <div class="tokyo-time" id="tokyoClock">--:--:--</div>
+      <div class="tokyo-date" id="tokyoDate">Memuat tanggal Tokyo...</div>
+    </section>
+
+    <!-- Kartu Tombol Mulai & Selesai -->
+    <section class="card control-section">
+      <!-- Bagian OTW -->
+      <div class="tracker-box" id="boxOtw">
+        <div class="tracker-header">
+          <div class="tracker-title">🚗 Waktu OTW</div>
+          <span class="status-pill" id="statusOtw">Standby</span>
+        </div>
+        <div class="active-timer-info" id="infoOtw">Belum dimulai</div>
+        <div class="btn-group">
+          <button type="button" class="btn-start-otw" id="btnStartOtw" onclick="startSession('otw')">▶ Mulai OTW</button>
+          <button type="button" class="btn-stop" id="btnStopOtw" onclick="stopSession('otw')" disabled>⏹ Selesai</button>
+        </div>
+      </div>
+
+      <!-- Bagian Rehat -->
+      <div class="tracker-box" id="boxRehat">
+        <div class="tracker-header">
+          <div class="tracker-title">☕ Waktu Rehat</div>
+          <span class="status-pill" id="statusRehat">Standby</span>
+        </div>
+        <div class="active-timer-info" id="infoRehat">Belum dimulai</div>
+        <div class="btn-group">
+          <button type="button" class="btn-start-rehat" id="btnStartRehat" onclick="startSession('rehat')">▶ Mulai Rehat</button>
+          <button type="button" class="btn-stop" id="btnStopRehat" onclick="stopSession('rehat')" disabled>⏹ Selesai</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kartu Ringkasan & Catatan Harian -->
+    <section class="card">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total OTW Hari Ini</div>
+          <div class="summary-value" id="totalOtwText" style="color: var(--otw-primary);">0 mnt</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total Rehat Hari Ini</div>
+          <div class="summary-value" id="totalRehatText" style="color: var(--rehat-primary);">0 mnt</div>
+        </div>
+      </div>
+
+      <div class="log-header">
+        <h2 class="log-title">📋 Catatan Hari Ini</h2>
+        <div class="log-actions">
+          <button type="button" class="btn-mini" onclick="copySummary()">📋 Salin Rekap</button>
+          <button type="button" class="btn-mini btn-mini-danger" onclick="clearTodayLogs()">🗑 Reset</button>
+        </div>
+      </div>
+
+      <div class="log-list" id="logList">
+        <div class="log-empty">Belum ada catatan OTW atau Rehat hari ini.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script>
+    const STORAGE_KEY = 'tokyo_work_time_tracker_v1';
+    const TOKYO_TZ = 'Asia/Tokyo';
+
+    // Format tanggal & jam khusus Tokyo
+    function getTokyoNowParts(dateObj = new Date()) {
+      const dateStr = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TOKYO_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(dateObj); // YYYY-MM-DD
+
+      const timeStr = new Intl.DateTimeFormat('en-GB', {
+        timeZone: TOKYO_TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(dateObj); // HH:MM:SS
+
+      const shortTimeStr = timeStr.slice(0, 5); // HH:MM
+
+      const fullDateLabel = new Intl.DateTimeFormat('id-ID', {
+        timeZone: TOKYO_TZ,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(dateObj);
+
+      return {
+        dateKey: dateStr,
+        timeStr,
+        shortTimeStr,
+        fullDateLabel,
+        timestamp: dateObj.getTime()
+      };
+    }
+
+    function loadState() {
+      const todayKey = getTokyoNowParts().dateKey;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.dateKey === todayKey) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        dateKey: todayKey,
+        active: { otw: null, rehat: null },
+        logs: []
+      };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) return `${hrs} jam ${mins} mnt`;
+      if (mins > 0) return `${mins} mnt ${secs} dtk`;
+      return `${secs} dtk`;
+    }
+
+    function formatDurationCompact(ms) {
+      const totalMins = Math.round(Math.max(0, ms) / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs > 0) return `${hrs}j ${mins}m`;
+      return `${mins} mnt`;
+    }
+
+    function startSession(type) {
+      const now = getTokyoNowParts();
+      if (state.dateKey !== now.dateKey) {
+        state = { dateKey: now.dateKey, active: { otw: null, rehat: null }, logs: [] };
+      }
+      if (state.active[type]) return;
+
+      state.active[type] = {
+        startTime: now.shortTimeStr,
+        startFull: now.timeStr,
+        startTs: now.timestamp
+      };
+      saveState();
+      renderUI();
+      showToast(type === 'otw' ? 'Mulai OTW dicatat' : 'Mulai Rehat dicatat');
+    }
+
+    function stopSession(type) {
+      const activeData = state.active[type];
+      if (!activeData) return;
+
+      const now = getTokyoNowParts();
+      const durationMs = Math.max(0, now.timestamp - activeData.startTs);
+
+      state.logs.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        type: type,
+        startTime: activeData.startTime,
+        endTime: now.shortTimeStr,
+        durationMs: durationMs
+      });
+
+      state.active[type] = null;
+      saveState();
+      renderUI();
+      showToast(type === 'otw' ? 'OTW selesai dicatat' : 'Rehat selesai dicatat');
+    }
+
+    function deleteLogItem(id) {
+      state.logs = state.logs.filter(item => item.id !== id);
+      saveState();
+      renderUI();
+    }
+
+    function clearTodayLogs() {
+      if (!confirm('Hapus semua catatan waktu hari ini?')) return;
+      const todayKey = getTokyoNowParts().dateKey;
+      state = { dateKey: todayKey, active: { otw: null, rehat: null }, logs: [] };
+      saveState();
+      renderUI();
+      showToast('Catatan hari ini direset');
+    }
+
+    function copySummary() {
+      const now = getTokyoNowParts();
+      const ordered = [...state.logs].reverse();
+      let otwCount = 0;
+      let rehatCount = 0;
+      let totalOtwMs = 0;
+      let totalRehatMs = 0;
+
+      const lines = [`📅 Rekap Waktu (${now.fullDateLabel} - JST)`];
+      if (ordered.length === 0) {
+        lines.push('- Belum ada catatan selesai.');
+      } else {
+        ordered.forEach(item => {
+          if (item.type === 'otw') {
+            otwCount++;
+            totalOtwMs += item.durationMs;
+            lines.push(`🚗 OTW #${otwCount}: ${item.startTime} - ${item.endTime} (${formatDurationCompact(item.durationMs)})`);
+          } else {
+            rehatCount++;
+            totalRehatMs += item.durationMs;
+            lines.push(`☕ Rehat #${rehatCount}: ${item.startTime} - ${item.endTime} (${formatDurationCompact(item.durationMs)})`);
+          }
+        });
+        lines.push('');
+        lines.push(`Total OTW: ${formatDurationCompact(totalOtwMs)}`);
+        lines.push(`Total Rehat: ${formatDurationCompact(totalRehatMs)}`);
+      }
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('Rekap disalin ke clipboard!');
+      }).catch(() => {
+        showToast('Gagal menyalin teks');
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateClockAndTimers() {
+      const now = getTokyoNowParts();
+      document.getElementById('tokyoClock').textContent = now.timeStr;
+      document.getElementById('tokyoDate').textContent = now.fullDateLabel;
+
+      // Update durasi berjalan jika OTW atau Rehat sedang aktif
+      if (state.active.otw) {
+        const elapsed = now.timestamp - state.active.otw.startTs;
+        document.getElementById('infoOtw').innerHTML =
+          `Mulai: <strong>${state.active.otw.startTime}</strong> • Berjalan: <strong>${formatDuration(elapsed)}</strong>`;
+      }
+      if (state.active.rehat) {
+        const elapsed = now.timestamp - state.active.rehat.startTs;
+        document.getElementById('infoRehat').innerHTML =
+          `Mulai: <strong>${state.active.rehat.startTime}</strong> • Berjalan: <strong>${formatDuration(elapsed)}</strong>`;
+      }
+    }
+
+    function renderUI() {
+      // Status OTW
+      const boxOtw = document.getElementById('boxOtw');
+      const statusOtw = document.getElementById('statusOtw');
+      const btnStartOtw = document.getElementById('btnStartOtw');
+      const btnStopOtw = document.getElementById('btnStopOtw');
+
+      if (state.active.otw) {
+        boxOtw.classList.add('otw-active');
+        statusOtw.textContent = 'Sedang OTW';
+        statusOtw.className = 'status-pill running-otw';
+        btnStartOtw.disabled = true;
+        btnStopOtw.disabled = false;
+      } else {
+        boxOtw.classList.remove('otw-active');
+        statusOtw.textContent = 'Standby';
+        statusOtw.className = 'status-pill';
+        btnStartOtw.disabled = false;
+        btnStopOtw.disabled = true;
+        document.getElementById('infoOtw').textContent = 'Siap mencatat waktu OTW berikutnya';
+      }
+
+      // Status Rehat
+      const boxRehat = document.getElementById('boxRehat');
+      const statusRehat = document.getElementById('statusRehat');
+      const btnStartRehat = document.getElementById('btnStartRehat');
+      const btnStopRehat = document.getElementById('btnStopRehat');
+
+      if (state.active.rehat) {
+        boxRehat.classList.add('rehat-active');
+        statusRehat.textContent = 'Sedang Rehat';
+        statusRehat.className = 'status-pill running-rehat';
+        btnStartRehat.disabled = true;
+        btnStopRehat.disabled = false;
+      } else {
+        boxRehat.classList.remove('rehat-active');
+        statusRehat.textContent = 'Standby';
+        statusRehat.className = 'status-pill';
+        btnStartRehat.disabled = false;
+        btnStopRehat.disabled = true;
+        document.getElementById('infoRehat').textContent = 'Siap mencatat waktu Rehat berikutnya';
+      }
+
+      // Total & Daftar Log
+      let totalOtwMs = 0;
+      let totalRehatMs = 0;
+
+      // Hitung nomor urut kronologis per kategori
+      const chronological = [...state.logs].reverse();
+      let otwIdx = 0;
+      let rehatIdx = 0;
+      const numberedMap = {};
+
+      chronological.forEach(item => {
+        if (item.type === 'otw') {
+          otwIdx++;
+          totalOtwMs += item.durationMs;
+          numberedMap[item.id] = `🚗 OTW #${otwIdx}`;
+        } else {
+          rehatIdx++;
+          totalRehatMs += item.durationMs;
+          numberedMap[item.id] = `☕ Rehat #${rehatIdx}`;
+        }
+      });
+
+      document.getElementById('totalOtwText').textContent = formatDurationCompact(totalOtwMs);
+      document.getElementById('totalRehatText').textContent = formatDurationCompact(totalRehatMs);
+
+      const logList = document.getElementById('logList');
+      if (state.logs.length === 0) {
+        logList.innerHTML = '<div class="log-empty">Belum ada catatan OTW atau Rehat hari ini.</div>';
+      } else {
+        logList.innerHTML = state.logs.map(item => `
+          <div class="log-item type-${item.type}">
+            <div class="log-item-main">
+              <span class="log-item-badge">${numberedMap[item.id]}</span>
+              <span class="log-item-time">${item.startTime} — ${item.endTime} JST</span>
+              <span class="log-item-dur">Durasi: ${formatDurationCompact(item.durationMs)}</span>
+            </div>
+            <button type="button" class="btn-delete-item" title="Hapus catatan ini" onclick="deleteLogItem('${item.id}')">✕</button>
+          </div>
+        `).join('');
+      }
+
+      updateClockAndTimers();
+    }
+
+    renderUI();
+    setInterval(updateClockAndTimers, 1000);
+  </script>
+</body>
+</html>
