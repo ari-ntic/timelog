@@ -1,6 +1,6 @@
 # ⏱️ Penanda Waktu Kerja — Tokyo (JST)
 
-Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting di **GitHub Pages** dengan penyimpanan database langsung ke repositori **GitHub** (`database.json` & `database.csv`). Sistem ini digunakan untuk mencatat jam **Mulai** dan **Selesai** aktivitas **OTW** (perjalanan kerja) dan **Rehat** (istirahat) secara berulang dalam satu hari menggunakan zona waktu **Tokyo, Jepang (JST / UTC+9)**, dilengkapi sistem pengenalan perangkat lintas-browser, isolasi data per pengguna, serta kelanjutan sesi (*session resume*).
+Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting secara statis di **GitHub Pages** dengan penyimpanan database langsung ke repositori **GitHub** (`database.json` & file `.csv` tabel 25 kolom). Sistem ini digunakan untuk menandai jam **Mulai** dan **Selesai** aktivitas **OTW** (perjalanan kerja) serta **Rehat** (istirahat) secara berulang dalam satu hari menggunakan standar waktu **Tokyo, Jepang (JST / UTC+9)**, dilengkapi sistem pengenalan perangkat lintas-browser, isolasi data per pengguna, kelanjutan sesi aktif (*session resume*), serta perlindungan sentuhan anti-salah pencet di layar ponsel.
 
 ---
 
@@ -9,10 +9,11 @@ Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting di **Gi
 2. [Standar Waktu & Pencatatan Sesi](#2-standar-waktu--pencatatan-sesi)
 3. [Aturan Anti-Tabrakan (Mutual Exclusion & Auto-Stop)](#3-aturan-anti-tabrakan-mutual-exclusion--auto-stop)
 4. [Aturan Multi-User, Pengenalan Perangkat, & Kelanjutan Sesi](#4-aturan-multi-user-pengenalan-perangkat--kelanjutan-sesi)
-5. [Struktur Database Tabel (25 Kolom) & JSON](#5-struktur-database-tabel-25-kolom--json)
-6. [Arsitektur Penyimpanan & Sinkronisasi GitHub](#6-arsitektur-penyimpanan--sinkronisasi-github)
-7. [Alur Kerja Lengkap Pengguna & Sistem](#7-alur-kerja-lengkap-pengguna--sistem)
-8. [Panduan Deployment & Rekonstruksi Ulang](#8-panduan-deployment--rekonstruksi-ulang)
+5. [Aturan Perlindungan Anti-Salah Pencet (Accidental Tap & Scroll Guard)](#5-aturan-perlindungan-anti-salah-pencet-accidental-tap--scroll-guard)
+6. [Struktur Database Tabel (25 Kolom) & JSON](#6-struktur-database-tabel-25-kolom--json)
+7. [Arsitektur Penyimpanan & Sinkronisasi GitHub](#7-arsitektur-penyimpanan--sinkronisasi-github)
+8. [Alur Kerja Lengkap Pengguna & Sistem](#8-alur-kerja-lengkap-pengguna--sistem)
+9. [Panduan Deployment & Rekonstruksi Ulang](#9-panduan-deployment--rekonstruksi-ulang)
 
 ---
 
@@ -27,9 +28,9 @@ Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting di **Gi
      ```
    - Pengguna pada perangkat ponsel dapat mencubit layar (*pinch-to-zoom*) untuk memperbesar tulisan dengan leluasa.
 3. **Elemen Antarmuka Utama:**
-   - **Kartu Header Jam Tokyo & Status Sinkronisasi:** Menampilkan jam digital real-time (`HH:MM:SS`), tanggal lengkap bahasa Indonesia dalam waktu Tokyo (`JST`), identitas pengguna aktif, indikator status sinkronisasi GitHub, serta tombol pengaturan (`⚙️ GitHub DB`) dan muat ulang (`↻`).
-   - **Kartu Kontrol Aktivitas (OTW & Rehat):** Berisi informasi aturan anti-tabrakan, kotak kontrol **Waktu OTW** (kuota `0/8`), dan kotak kontrol **Waktu Rehat** (kuota `0/4`), masing-masing dilengkapi tombol **`▶ Mulai`** dan **`⏹ Selesai`**.
-   - **Kartu Log Hari Ini:** Menampilkan daftar kronologis sesi yang telah selesai pada tanggal Tokyo berjalan (terbaru di paling atas) lengkap dengan jam mulai, jam selesai (`HH:MM JST`), dan tombol hapus satuan (`✕`), serta tombol **`📋 Salin Teks`** dan **`🗑 Reset Hari Ini`**.
+   - **Kartu Header Jam Tokyo & Status Sinkronisasi:** Menampilkan jam digital real-time (`HH:MM:SS`), tanggal lengkap bahasa Indonesia dalam waktu Tokyo (`JST`), identitas pengguna aktif, indikator status sinkronisasi GitHub, tombol muat ulang (`↻`), dan tombol pengaturan (`⚙️ GitHub DB`).
+   - **Kartu Kontrol Aktivitas (OTW & Rehat):** Berisi catatan singkat aturan anti-tabrakan, kotak kontrol **Waktu OTW** (kuota `0/8`), dan kotak kontrol **Waktu Rehat** (kuota `0/4`), masing-masing dilengkapi tombol **`▶ Mulai`** dan **`⏹ Selesai`** yang memiliki jarak aman antar-tombol (`gap: 12px`) agar tidak mudah tersentuh bersamaan.
+   - **Kartu Log Hari Ini:** Menampilkan daftar kronologis sesi yang telah selesai pada tanggal Tokyo berjalan (terbaru di paling atas) lengkap dengan jam mulai, jam selesai (`HH:MM JST`), tombol hapus satuan (`✕`), serta tombol **`📋 Salin Teks`** dan **`🗑 Reset Hari Ini`**.
    - **Kartu Database Tabel (25 Kolom):** Menampilkan tabel horizontal yang dapat digulir (*horizontal scroll*) dengan kolom `Tanggal` menempel di kiri (`position: sticky; left: 0`), dilengkapi tombol **`📑 Salin Excel/Sheets`** dan **`⬇ CSV`**.
 
 ---
@@ -54,7 +55,7 @@ Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting di **Gi
 1. **Tidak Bisa Berjalan Bersamaan:**
    - Karena waktu **OTW** juga dihitung sebagai bagian dari waktu kerja, status **OTW** dan **Rehat** tidak diperbolehkan aktif secara bersamaan.
 2. **Penghentian Otomatis (*Auto-Stop*):**
-   - Apabila **OTW** sedang aktif berjalan lalu pengguna menekan tombol **`▶ Mulai Rehat`**, sistem wajib:
+   - Apabila **OTW** sedang aktif berjalan lalu pengguna menekan tombol **`▶ Mulai Rehat`** (dan mengonfirmasinya), sistem wajib:
      1. Menghentikan sesi **OTW** yang sedang berjalan pada menit tersebut (`HH:MM JST`).
      2. Menyimpan sesi **OTW** tersebut ke daftar log dan baris tabel database tanggal berjalan.
      3. Langsung memulai sesi **Rehat** pada menit yang sama (`HH:MM JST`).
@@ -87,7 +88,25 @@ Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting di **Gi
 
 ---
 
-## 5. Struktur Database Tabel (25 Kolom) & JSON
+## 5. Aturan Perlindungan Anti-Salah Pencet (*Accidental Tap & Scroll Guard*)
+
+Untuk mencegah pencatatan waktu palsu akibat jari tersentuh saat menggulir (*scroll*) layar ponsel, HP tersentuh di dalam saku, atau ketukan ganda tidak sengaja:
+
+1. **Anti-Tertekan Saat Menggeser Layar (*Scroll-Safe Touch Guard*):**
+   - Tombol aksi tidak dipicu oleh peristiwa sentuhan awal (`touchstart`) maupun gerakan menggeser halaman (`touchmove` dengan pergeseran > `10px`). Menggulir layar HP melewati area tombol tidak akan mengaktifkan atau menghentikan sesi.
+   - Area pinggir kartu dan jarak antar-tombol diberi ruang aman minimal `12px–16px` agar tidak tertekan oleh telapak tangan saat menggenggam tepi layar ponsel.
+2. **Jeda Pengaman Ketukan Ganda (*Cooldown* 2 Detik):**
+   - Setelah perubahan status berhasil dijalankan, sistem memberlakukan jeda kunci pengaman (*cooldown*) selama **2 detik** sebelum tombol aksi berikutnya dapat merespons, sehingga ketukan ganda tidak sengaja tidak langsung menghentikan sesi yang baru saja dimulai.
+3. **Konfirmasi Ketuk Ganda Pada Tombol (*Two-Step Inline Confirm*):**
+   - Ketukan pertama pada **`▶ Mulai OTW`**, **`▶ Mulai Rehat`**, atau **`⏹ Selesai`** tidak langsung mencatat waktu, melainkan mengubah tampilan tombol tersebut menjadi mode konfirmasi sementara (**`Ketuk lagi untuk konfirmasi`**) selama **3 detik**.
+   - Aksi baru dieksekusi apabila pengguna mengetuk tombol tersebut untuk kedua kalinya dalam rentang **3 detik**. Jika dibiarkan melewati 3 detik, tombol otomatis kembali ke tampilan semula tanpa mencatat perubahan apa pun.
+4. **Pembatalan Cepat (*10-Second Undo Toast*):**
+   - Setiap pencatatan yang sudah dieksekusi (Mulai, Selesai, maupun *Auto-Stop* akibat tabrakan aktivitas) memunculkan notifikasi *toast* di bagian bawah layar dengan tombol **`↩ Batalkan`** selama **10 detik**.
+   - Menekan **`↩ Batalkan`** dalam jendela waktu 10 detik akan memulihkan status sesi aktif, daftar log harian, baris tabel 25 kolom, dan sinkronisasi GitHub ke kondisi persis sebelum aksi terakhir terjadi.
+
+---
+
+## 6. Struktur Database Tabel (25 Kolom) & JSON
 
 ### A. Struktur Tabel 25 Kolom (`database.csv` & Tampilan Tabel Web)
 Setiap baris mewakili **1 tanggal Tokyo (`YYYY-MM-DD`)** untuk masing-masing pengguna, terdiri dari **25 kolom** dengan urutan baku dari kiri ke kanan:
