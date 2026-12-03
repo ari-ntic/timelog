@@ -39,7 +39,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 20px 16px 76px;
+      padding: 20px 16px 84px;
     }
 
     /* 1 Kolom Tunggal Presisi di Tengah (PC & HP Identik) */
@@ -59,7 +59,7 @@
       box-shadow: var(--shadow);
     }
 
-    /* Header Jam Tokyo & Info User/Device */
+    /* Header Jam Tokyo & Info User/Perangkat */
     .clock-card {
       text-align: center;
       background: linear-gradient(145deg, #0f172a, #1e293b);
@@ -123,7 +123,7 @@
     }
 
     .user-name-label {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #ffffff;
       white-space: nowrap;
@@ -131,12 +131,10 @@
       text-overflow: ellipsis;
     }
 
-    .device-id-label {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .device-info-label {
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      line-height: 1.35;
     }
 
     .sync-bar {
@@ -169,7 +167,91 @@
     }
     .btn-header-mini:hover { background: rgba(255, 255, 255, 0.24); }
 
-    /* Panel Pengaturan GitHub & Panel Ganti/Daftar User */
+    /* Banner Persetujuan Perangkat Baru (Tanpa Batas Waktu) */
+    .approval-banner {
+      background: #fefce8;
+      border: 2px solid #eab308;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .approval-banner-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #854d0e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .approval-item {
+      background: #ffffff;
+      border: 1px solid #fde047;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .approval-meta {
+      font-size: 0.82rem;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    /* Layar Pendaftaran / Menunggu Konfirmasi Perangkat Baru */
+    .onboarding-card {
+      border: 2px solid #3b82f6;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .onboarding-card h2 {
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .onboarding-card p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .existing-user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .existing-user-btn {
+      width: 100%;
+      justify-content: space-between;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+    .existing-user-btn:hover { background: #eff6ff; border-color: #3b82f6; }
+
+    .pending-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Panel Kelola Perangkat & Pengaturan Endpoint */
     .drawer-panel {
       display: none;
       flex-direction: column;
@@ -188,24 +270,54 @@
       color: var(--text-muted);
     }
 
-    .user-chips {
+    .device-list {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .device-card-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .user-chip {
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
+    .device-card-item.current {
+      border-color: #2563eb;
+      background: #eff6ff;
     }
-    .user-chip.active {
-      background: var(--otw-primary);
+
+    .device-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .device-card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .device-card-sub {
+      font-size: 0.75rem;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    .badge-current {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #2563eb;
       color: #ffffff;
-      border-color: var(--otw-primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .form-group {
@@ -303,7 +415,6 @@
     }
     .active-timer-info strong { color: var(--text-main); }
 
-    /* Jarak aman antar tombol 14px & area sentuh lega */
     .btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -352,7 +463,23 @@
     }
     .btn-stop:hover:not(:disabled) { background: var(--stop-hover); }
 
-    /* Mode Konfirmasi Ketuk Ke-2 pada Tombol Aksi */
+    .btn-approve {
+      background: #16a34a;
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .btn-approve:hover:not(:disabled) { background: #15803d; }
+
+    .btn-reject {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .btn-reject:hover:not(:disabled) { background: #fecaca; }
+
     button.awaiting-confirm {
       background: var(--confirm-bg) !important;
       color: #fde047 !important;
@@ -563,7 +690,7 @@
 <body>
 
   <main class="app-container">
-    <!-- Kartu Jam Tokyo, Profil Pengguna, & Status GitHub -->
+    <!-- Kartu Jam Tokyo, Info Pengguna & Perangkat, Status Spreadsheet -->
     <section class="card clock-card">
       <div class="tz-badge">
         <span class="live-dot"></span>
@@ -572,132 +699,158 @@
       <div class="tokyo-time" id="tokyoClock">--:--:--</div>
       <div class="tokyo-date" id="tokyoDate">Memuat tanggal Tokyo...</div>
 
-      <!-- Identitas User & Device Recognition -->
+      <!-- Info Pengguna & Info Perangkat/Browser saat ini (Informatif, bukan pengunci browser) -->
       <div class="user-device-bar">
         <div class="user-info-text">
-          <span class="user-name-label" id="activeUserLabel">👤 Memuat pengguna...</span>
-          <span class="device-id-label" id="deviceInfoLabel">Perangkat: mendeteksi...</span>
+          <span class="user-name-label" id="activeUserLabel">👤 Memeriksa perangkat...</span>
+          <span class="device-info-label" id="deviceInfoLabel">Perangkat: mendeteksi...</span>
         </div>
-        <button type="button" class="btn-header-mini" onclick="toggleUserPanel()">👤 Ganti / User Baru</button>
+        <button type="button" class="btn-header-mini" id="btnDevicesMenu" style="display:none;" onclick="toggleDevicesPanel()">📱 Perangkat Saya</button>
       </div>
 
-      <!-- Status Sinkronisasi GitHub -->
+      <!-- Status Sinkronisasi Google Spreadsheet -->
       <div class="sync-bar">
-        <span class="sync-status" id="syncStatusText">⚪ Mode lokal</span>
+        <span class="sync-status" id="syncStatusText">🟡 Menghubungkan ke database...</span>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-header-mini" onclick="pullFromGitHub(true)" title="Sinkronkan ulang dari GitHub">↻</button>
-          <button type="button" class="btn-header-mini" onclick="toggleGhPanel()">⚙️ GitHub DB</button>
+          <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data dari Spreadsheet">↻</button>
+          <button type="button" class="btn-header-mini" onclick="toggleApiPanel()" title="Pengaturan URL Apps Script">⚙️</button>
         </div>
       </div>
     </section>
 
-    <!-- Panel Pilih / Tambah Pengguna (Terikat ke Perangkat) -->
-    <section class="card drawer-panel" id="userPanel">
-      <h3>👤 Pilih atau Tambah Pengguna</h3>
-      <p>Perangkat ini dikenali lintas-browser. Setiap pengguna memiliki data log &amp; tabel 25 kolom masing-masing serta melanjutkan sesi aktifnya sendiri.</p>
-      <div class="user-chips" id="userChipsList"></div>
+    <!-- Notifikasi Persetujuan Perangkat Baru (Muncul di Perangkat Lama Tanpa Batas Waktu) -->
+    <section class="approval-banner" id="approvalBanner" style="display:none;">
+      <div class="approval-banner-title">🔔 Permintaan Masuk dari Perangkat Baru</div>
+      <div id="approvalList"></div>
+    </section>
+
+    <!-- Panel Kelola Perangkat Saya & Logout Perangkat Lain -->
+    <section class="card drawer-panel" id="devicesPanel">
+      <h3>📱 Perangkat Terdaftar pada Akun Anda</h3>
+      <p>Info perangkat &amp; browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.</p>
+      <div class="device-list" id="devicesListContainer"></div>
+      <button type="button" class="btn-mini" onclick="toggleDevicesPanel(false)">Tutup</button>
+    </section>
+
+    <!-- Panel Pengaturan URL Google Apps Script (Cadangan jika tidak diisi di kode) -->
+    <section class="card drawer-panel" id="apiPanel">
+      <h3>⚙️ URL Database Google Apps Script</h3>
+      <p>Tempelkan URL Web App deployment dari Google Apps Script Anda.</p>
       <div class="form-group">
-        <label for="newUserNameInput">Buat Profil Pengguna Baru</label>
-        <input type="text" id="newUserNameInput" placeholder="Masukkan nama pengguna (contoh: Ari)">
+        <label for="gasUrlInput">URL Web App (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...">
       </div>
       <div class="btn-group">
-        <button type="button" class="btn-start-otw" onclick="registerOrSwitchNewUser()">✓ Gunakan Nama Ini</button>
-        <button type="button" class="btn-mini" id="btnCloseUserPanel" onclick="toggleUserPanel(false)">Tutup</button>
+        <button type="button" class="btn-start-otw" onclick="saveGasUrl()">💾 Simpan &amp; Hubungkan</button>
+        <button type="button" class="btn-mini" onclick="toggleApiPanel(false)">Tutup</button>
       </div>
     </section>
 
-    <!-- Panel Konfigurasi Database GitHub -->
-    <section class="card drawer-panel" id="ghPanel">
-      <h3>⚙️ Pengaturan Database GitHub</h3>
-      <p>Data disimpan ke file <code>database.json</code> &amp; <code>database.csv</code> di repositori GitHub Anda agar tidak hilang dan sinkron antarperangkat.</p>
-      <div class="form-group">
-        <label for="ghOwner">Username GitHub</label>
-        <input type="text" id="ghOwner" placeholder="contoh: ari-ntic">
-      </div>
-      <div class="form-group">
-        <label for="ghRepo">Nama Repositori</label>
-        <input type="text" id="ghRepo" placeholder="contoh: penanda-waktu">
-      </div>
-      <div class="form-group">
-        <label for="ghBranch">Branch</label>
-        <input type="text" id="ghBranch" value="main" placeholder="main">
-      </div>
-      <div class="form-group">
-        <label for="ghToken">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
-        <input type="password" id="ghToken" placeholder="github_pat_...">
-      </div>
-      <div class="btn-group">
-        <button type="button" class="btn-start-otw" onclick="saveGhConfig()">💾 Simpan &amp; Hubungkan</button>
-        <button type="button" class="btn-mini" onclick="toggleGhPanel(false)">Tutup</button>
-      </div>
-    </section>
+    <!-- Layar Perangkat Baru (Tanpa Login: Pilih Nama Terdaftar untuk Konfirmasi atau Buat Nama Baru) -->
+    <section class="card onboarding-card" id="onboardingSection" style="display:none;">
+      <div id="onboardingSelectView">
+        <h2>👋 Perangkat Baru Terdeteksi</h2>
+        <p style="margin-top:4px;">Info perangkat ini: <strong id="onboardingDeviceText">-</strong></p>
+        <p style="margin-top:6px;">Jika Anda <strong>sudah punya akun</strong> di perangkat lain, pilih nama Anda di bawah untuk mengirim permintaan konfirmasi ke perangkat lama Anda:</p>
 
-    <!-- Kartu Kontrol OTW & Rehat (Dengan Perlindungan Anti-Salah Pencet) -->
-    <section class="card control-section">
-      <div class="rule-note">
-        🛡️ <strong>Keamanan Sentuh:</strong> Ketuk <strong>2 kali</strong> dalam 3 detik untuk konfirmasi (aman saat geser layar). OTW &amp; Rehat otomatis bergantian jika bertabrakan.
+        <div class="existing-user-list" id="existingUsersContainer" style="margin-top:10px;"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+
+        <p>Atau jika Anda <strong>pengguna baru</strong>, daftarkan nama Anda:</p>
+        <div class="form-group" style="margin-top:8px;">
+          <label for="newUserNameInput">Nama Pengguna Baru</label>
+          <input type="text" id="newUserNameInput" placeholder="Contoh: Ari">
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <label for="newDeviceLabelInput">Label Perangkat Ini (Opsional)</label>
+          <input type="text" id="newDeviceLabelInput" placeholder="Contoh: HP Kerja / Laptop Rumah">
+        </div>
+        <button type="button" class="btn-start-otw" style="width:100%;margin-top:12px;" onclick="registerNewUser()">✓ Daftar &amp; Mulai Gunakan</button>
       </div>
 
-      <!-- Bagian OTW -->
-      <div class="tracker-box" id="boxOtw">
-        <div class="tracker-header">
-          <div class="tracker-title">🚗 Waktu OTW <small id="countOtwLabel" style="font-weight:600;color:var(--text-muted);">(0/8)</small></div>
-          <span class="status-pill" id="statusOtw">Standby</span>
-        </div>
-        <div class="active-timer-info" id="infoOtw">Siap mencatat waktu OTW</div>
-        <div class="btn-group">
-          <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw">▶ Mulai OTW</button>
-          <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw" disabled>⏹ Selesai</button>
-        </div>
-      </div>
-
-      <!-- Bagian Rehat -->
-      <div class="tracker-box" id="boxRehat">
-        <div class="tracker-header">
-          <div class="tracker-title">☕ Waktu Rehat <small id="countRehatLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
-          <span class="status-pill" id="statusRehat">Standby</span>
-        </div>
-        <div class="active-timer-info" id="infoRehat">Siap mencatat waktu Rehat</div>
-        <div class="btn-group">
-          <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat">▶ Mulai Rehat</button>
-          <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat" disabled>⏹ Selesai</button>
+      <!-- Tampilan Menunggu Persetujuan dari Perangkat Lama (Tanpa Batas Waktu) -->
+      <div id="onboardingPendingView" class="pending-box" style="display:none;">
+        <div style="font-size:1.4rem;">⏳</div>
+        <strong id="pendingTitleText">Menunggu Konfirmasi dari Perangkat Lama...</strong>
+        <p id="pendingDescText" style="color:#1e3a8a;">Silakan buka halaman web ini di perangkat lama Anda dan tekan tombol <strong>Konfirmasi</strong>.</p>
+        <p style="font-size:0.75rem;color:#475569;">Halaman ini mengecek persetujuan secara otomatis tanpa batas waktu.</p>
+        <div class="btn-group" style="margin-top:6px;">
+          <button type="button" class="btn-mini-primary" onclick="refreshFromServer(true)">↻ Cek Sekarang</button>
+          <button type="button" class="btn-mini" onclick="cancelPendingView()">← Pilih Nama Lain</button>
         </div>
       </div>
     </section>
 
-    <!-- Kartu Log Hari Ini -->
-    <section class="card">
-      <div class="section-header">
-        <h2 class="section-title">📋 Log Hari Ini (<span id="logUserBadge">-</span>)</h2>
-        <div class="section-actions">
-          <button type="button" class="btn-mini" onclick="copyTextLog()">📋 Salin Teks</button>
-          <button type="button" class="btn-mini btn-mini-danger" onclick="clearTodayLogs()">🗑 Reset Hari Ini</button>
+    <!-- Area Utama Aplikasi (Muncul Setelah Perangkat Diotorisasi) -->
+    <div id="authorizedMainArea" style="display:none;flex-direction:column;gap:16px;">
+      <!-- Kartu Kontrol OTW & Rehat -->
+      <section class="card control-section">
+        <div class="rule-note">
+          🛡️ <strong>Keamanan Sentuh:</strong> Ketuk <strong>2 kali</strong> dalam 3 detik untuk konfirmasi (aman saat geser layar). OTW &amp; Rehat otomatis bergantian jika bertabrakan.
         </div>
-      </div>
 
-      <div class="log-list" id="logList">
-        <div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>
-      </div>
-    </section>
-
-    <!-- Kartu Database Tabel 25 Kolom -->
-    <section class="card">
-      <div class="section-header">
-        <h2 class="section-title">🗄️ Database Tabel (25 Kolom)</h2>
-        <div class="section-actions">
-          <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()">📑 Salin Excel/Sheets</button>
-          <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
+        <!-- Bagian OTW -->
+        <div class="tracker-box" id="boxOtw">
+          <div class="tracker-header">
+            <div class="tracker-title">🚗 Waktu OTW <small id="countOtwLabel" style="font-weight:600;color:var(--text-muted);">(0/8)</small></div>
+            <span class="status-pill" id="statusOtw">Standby</span>
+          </div>
+          <div class="active-timer-info" id="infoOtw">Siap mencatat waktu OTW</div>
+          <div class="btn-group">
+            <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw">▶ Mulai OTW</button>
+            <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw" disabled>⏹ Selesai</button>
+          </div>
         </div>
-      </div>
-      <p class="db-caption">Milik: <strong id="dbUserBadge">-</strong> • 1 sel = 1 jam, sel kosong = <strong>-</strong>.</p>
 
-      <div class="table-scroll">
-        <table class="db-table" id="dbTable">
-          <thead id="dbTableHead"></thead>
-          <tbody id="dbTableBody"></tbody>
-        </table>
-      </div>
-    </section>
+        <!-- Bagian Rehat -->
+        <div class="tracker-box" id="boxRehat">
+          <div class="tracker-header">
+            <div class="tracker-title">☕ Waktu Rehat <small id="countRehatLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
+            <span class="status-pill" id="statusRehat">Standby</span>
+          </div>
+          <div class="active-timer-info" id="infoRehat">Siap mencatat waktu Rehat</div>
+          <div class="btn-group">
+            <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat">▶ Mulai Rehat</button>
+            <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat" disabled>⏹ Selesai</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kartu Log Hari Ini -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">📋 Log Hari Ini (<span id="logUserBadge">-</span>)</h2>
+          <div class="section-actions">
+            <button type="button" class="btn-mini" onclick="copyTextLog()">📋 Salin Teks</button>
+            <button type="button" class="btn-mini btn-mini-danger" onclick="resetTodayLogs()">🗑 Reset Hari Ini</button>
+          </div>
+        </div>
+
+        <div class="log-list" id="logList">
+          <div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>
+        </div>
+      </section>
+
+      <!-- Kartu Database Tabel 25 Kolom -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">🗄️ Database Tabel (25 Kolom)</h2>
+          <div class="section-actions">
+            <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()">📑 Salin Excel/Sheets</button>
+            <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
+          </div>
+        </div>
+        <p class="db-caption">Milik: <strong id="dbUserBadge">-</strong> • Tersimpan di Google Spreadsheet (1 sel = 1 jam, kosong = <strong>-</strong>).</p>
+
+        <div class="table-scroll">
+          <table class="db-table" id="dbTable">
+            <thead id="dbTableHead"></thead>
+            <tbody id="dbTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- Toast Notifikasi + Tombol Batalkan (Undo 10 Detik) -->
@@ -707,8 +860,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tokyo_work_time_multiuser_v5';
-    const GH_CFG_KEY = 'tokyo_work_time_gh_cfg_v1';
+    // =========================================================
+    // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+    // =========================================================
+    const DEFAULT_GAS_WEBAPP_URL = "";
+
+    const GAS_URL_STORAGE_KEY = 'tokyo_tracker_gas_url_v1';
+    const DEVICE_TOKEN_KEY = 'tokyo_tracker_device_token_v1';
     const TOKYO_TZ = 'Asia/Tokyo';
     const MAX_REHAT = 4;
     const MAX_OTW = 8;
@@ -730,7 +888,7 @@
     ];
 
     // =========================================================
-    // 1. ZONA WAKTU TOKYO (JST)
+    // 1. ZONA WAKTU TOKYO (JST) & DETEKSI INFO PERANGKAT/BROWSER
     // =========================================================
     function getTokyoNowParts(dateObj = new Date()) {
       const dateStr = new Intl.DateTimeFormat('en-CA', {
@@ -767,20 +925,31 @@
       };
     }
 
-    // =========================================================
-    // 2. PENGENALAN PERANGKAT LINTAS-BROWSER (DEVICE FINGERPRINT)
-    // =========================================================
-    function computeDeviceFingerprint() {
-      const screenW = Math.min(screen.width || 0, screen.height || 0);
-      const screenH = Math.max(screen.width || 0, screen.height || 0);
+    // Info OS, Browser, dan Hardware Hash (Hanya sebagai informasi & jembatan identitas, bukan pengunci browser)
+    function detectDeviceAndBrowserInfo() {
+      const ua = navigator.userAgent || '';
+      let osName = 'Unknown OS';
+      if (/Android/i.test(ua)) osName = 'Android';
+      else if (/iPhone/i.test(ua)) osName = 'iPhone (iOS)';
+      else if (/iPad/i.test(ua)) osName = 'iPad (iPadOS)';
+      else if (/Windows/i.test(ua)) osName = 'Windows PC';
+      else if (/Mac OS X|Macintosh/i.test(ua)) osName = 'Mac';
+      else if (/Linux/i.test(ua)) osName = 'Linux';
+
+      let browserName = 'Browser';
+      if (/Edg\//i.test(ua)) browserName = 'Edge';
+      else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) browserName = 'Opera';
+      else if (/CriOS/i.test(ua) || (/Chrome/i.test(ua) && !/Edg/i.test(ua))) browserName = 'Chrome';
+      else if (/FxiOS/i.test(ua) || /Firefox/i.test(ua)) browserName = 'Firefox';
+      else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) browserName = 'Safari';
+
+      const w = Math.min(screen.width || 0, screen.height || 0);
+      const h = Math.max(screen.width || 0, screen.height || 0);
       const dpr = Math.round((window.devicePixelRatio || 1) * 100);
-      const depth = screen.colorDepth || 24;
       const cores = navigator.hardwareConcurrency || 0;
       const mem = navigator.deviceMemory || 0;
       const touch = navigator.maxTouchPoints || 0;
-      const platform = (navigator.platform || '').toLowerCase();
 
-      // Canvas ringan berbasis GPU/OS perangkat (konsisten antarbrowser di perangkat yang sama)
       let canvasSig = '';
       try {
         const c = document.createElement('canvas');
@@ -791,188 +960,267 @@
         ctx.fillRect(0, 0, 120, 24);
         ctx.fillStyle = '#38bdf8';
         ctx.font = '14px sans-serif';
-        ctx.fillText('JST-DEV-ID', 4, 17);
+        ctx.fillText('JST-HW-SIG', 4, 17);
         canvasSig = c.toDataURL().slice(-32);
       } catch (e) {}
 
-      const rawSig = [screenW, screenH, dpr, depth, cores, mem, touch, platform, canvasSig].join('|');
+      const rawSig = [w, h, dpr, cores, mem, touch, osName, canvasSig].join('|');
       let hash = 2166136261;
       for (let i = 0; i < rawSig.length; i++) {
         hash ^= rawSig.charCodeAt(i);
         hash = Math.imul(hash, 16777619);
       }
-      const hexId = (hash >>> 0).toString(16).padStart(8, '0');
-      const isMobile = touch > 0 || screenW <= 600;
-      const label = `${isMobile ? 'Mobile' : 'PC'} • ${screenW}x${screenH}`;
+      const hardwareHash = 'hw_' + (hash >>> 0).toString(16).padStart(8, '0');
+      const deviceInfo = `${osName} (${w}×${h}) • ${browserName}`;
 
-      return {
-        deviceId: 'dev_' + hexId,
-        deviceLabel: label
-      };
+      return { osName, browserName, deviceInfo, hardwareHash };
     }
 
-    const DEVICE_INFO = computeDeviceFingerprint();
+    const CLIENT_DEVICE = detectDeviceAndBrowserInfo();
 
-    // =========================================================
-    // 3. STATE MULTI-USER & STORAGE
-    // =========================================================
-    function loadGhConfig() {
-      let defaultOwner = '';
-      let defaultRepo = '';
-      if (location.hostname.endsWith('.github.io')) {
-        defaultOwner = location.hostname.replace('.github.io', '');
-        const seg = location.pathname.split('/').filter(Boolean);
-        if (seg.length > 0) defaultRepo = seg[0];
+    function getDeviceToken() {
+      let tok = localStorage.getItem(DEVICE_TOKEN_KEY) || '';
+      if (!tok) {
+        const rand = (crypto && crypto.randomUUID)
+          ? crypto.randomUUID().replace(/-/g, '')
+          : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+        tok = 'dev_' + rand;
+        localStorage.setItem(DEVICE_TOKEN_KEY, tok);
       }
-
-      try {
-        const raw = localStorage.getItem(GH_CFG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            owner: parsed.owner || defaultOwner,
-            repo: parsed.repo || defaultRepo,
-            branch: parsed.branch || 'main',
-            token: parsed.token || ''
-          };
-        }
-      } catch (e) {}
-      return { owner: defaultOwner, repo: defaultRepo, branch: 'main', token: '' };
+      return tok;
     }
 
-    let ghConfig = loadGhConfig();
-
-    function loadDatabase() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.users === 'object' && typeof parsed.devices === 'object') {
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      return {
-        devices: {},
-        users: {},
-        updatedAt: 0
-      };
+    function setDeviceToken(tok) {
+      if (tok) localStorage.setItem(DEVICE_TOKEN_KEY, tok);
     }
 
-    let db = loadDatabase();
-    let currentUserId = null;
-    let syncQueue = Promise.resolve();
-
-    function slugifyUserId(name) {
-      const clean = String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-      return 'usr_' + (clean || Date.now().toString(36));
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_WEBAPP_URL || '').trim();
     }
 
-    function getCurrentUser() {
-      if (!currentUserId || !db.users[currentUserId]) return null;
-      const u = db.users[currentUserId];
-      if (!u.active) u.active = null;
-      if (!u.days || typeof u.days !== 'object') u.days = {};
-      return u;
-    }
-
-    function ensureUserDayArray(user, dateKey) {
-      if (!user.days[dateKey]) user.days[dateKey] = [];
-      return user.days[dateKey];
-    }
-
-    function resolveDeviceUser() {
-      const devRecord = db.devices[DEVICE_INFO.deviceId];
-      if (devRecord && devRecord.lastUserId && db.users[devRecord.lastUserId]) {
-        currentUserId = devRecord.lastUserId;
-        toggleUserPanel(false);
-        return true;
-      }
-      // Jika perangkat belum dikenali, cek apakah sudah ada user terdaftar di DB
-      const userIds = Object.keys(db.users);
-      if (userIds.length === 1) {
-        bindDeviceToUser(userIds[0], false);
-        toggleUserPanel(false);
-        return true;
-      }
-      currentUserId = null;
-      toggleUserPanel(true);
-      return false;
-    }
-
-    function bindDeviceToUser(userId, shouldSync = true) {
-      if (!db.users[userId]) return;
-      currentUserId = userId;
-      db.devices[DEVICE_INFO.deviceId] = {
-        lastUserId: userId,
-        deviceLabel: DEVICE_INFO.deviceLabel,
-        updatedAt: Date.now()
-      };
-      saveDatabase(shouldSync);
-      renderUI();
-    }
-
-    function registerOrSwitchNewUser() {
-      const input = document.getElementById('newUserNameInput');
-      const rawName = input.value.trim();
-      if (!rawName) {
-        showToast('Masukkan nama pengguna terlebih dahulu');
+    function saveGasUrl() {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        showToast('Masukkan URL Google Apps Script yang valid');
         return;
       }
-
-      // Cek apakah nama sudah ada (case-insensitive)
-      const existingId = Object.keys(db.users).find(
-        id => db.users[id].name.toLowerCase() === rawName.toLowerCase()
-      );
-
-      let targetId = existingId;
-      if (!targetId) {
-        targetId = slugifyUserId(rawName);
-        if (db.users[targetId]) {
-          targetId += '_' + Math.random().toString(36).slice(2, 5);
-        }
-        const todayKey = getTokyoNowParts().dateKey;
-        db.users[targetId] = {
-          name: rawName,
-          active: null,
-          days: { [todayKey]: [] },
-          updatedAt: Date.now()
-        };
-      }
-
-      input.value = '';
-      bindDeviceToUser(targetId, true);
-      toggleUserPanel(false);
-      showToast(`Profil aktif: ${db.users[targetId].name}`);
+      localStorage.setItem(GAS_URL_STORAGE_KEY, val);
+      toggleApiPanel(false);
+      refreshFromServer(true);
     }
 
-    function toggleUserPanel(forceOpen) {
-      const panel = document.getElementById('userPanel');
+    function toggleApiPanel(forceOpen) {
+      const panel = document.getElementById('apiPanel');
       const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
       panel.classList.toggle('open', open);
-      document.getElementById('btnCloseUserPanel').style.display = currentUserId ? 'inline-flex' : 'none';
-      if (open) renderUserChips();
+      if (open) {
+        document.getElementById('gasUrlInput').value = getGasUrl();
+      }
     }
 
-    function renderUserChips() {
-      const wrap = document.getElementById('userChipsList');
-      const ids = Object.keys(db.users);
-      if (ids.length === 0) {
-        wrap.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">Belum ada pengguna terdaftar. Buat nama baru di bawah.</span>';
+    function toggleDevicesPanel(forceOpen) {
+      const panel = document.getElementById('devicesPanel');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+    }
+
+    // =========================================================
+    // 2. STATE APLIKASI & KOMUNIKASI KE APPS SCRIPT
+    // =========================================================
+    let appState = {
+      status: 'LOADING', // LOADING | UNREGISTERED | PENDING_APPROVAL | AUTHORIZED
+      users: [],
+      pendingRequest: null,
+      context: null // { user, activeSession, rows25, devices, pendingApprovals }
+    };
+
+    let pollTimer = null;
+
+    function setSyncStatus(type, text) {
+      const el = document.getElementById('syncStatusText');
+      el.className = 'sync-status ' + (type || '');
+      el.textContent = text;
+    }
+
+    async function callGasApi(action, extraPayload = {}) {
+      const gasUrl = getGasUrl();
+      if (!gasUrl) {
+        toggleApiPanel(true);
+        setSyncStatus('err', '🔴 URL Apps Script belum diisi (Klik ⚙️)');
+        throw new Error('URL Apps Script belum diatur');
+      }
+
+      const body = Object.assign({
+        action: action,
+        deviceToken: getDeviceToken(),
+        deviceInfo: CLIENT_DEVICE.deviceInfo,
+        hardwareHash: CLIENT_DEVICE.hardwareHash
+      }, extraPayload);
+
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || 'Gagal terhubung ke server');
+      }
+      return data;
+    }
+
+    async function refreshFromServer(manual = false) {
+      if (!getGasUrl()) {
+        setSyncStatus('err', '🔴 URL Apps Script belum diisi (Klik ⚙️)');
+        toggleApiPanel(true);
         return;
       }
-      wrap.innerHTML = ids.map(id => {
-        const u = db.users[id];
-        const isAct = id === currentUserId;
-        const badge = u.active ? ` (${u.active.type.toUpperCase()} aktif)` : '';
-        return `<button type="button" class="user-chip ${isAct ? 'active' : ''}" onclick="selectExistingUser('${id}')">👤 ${escapeHtml(u.name)}${badge}</button>`;
-      }).join('');
+
+      if (manual) setSyncStatus('busy', '🟡 Menyinkronkan...');
+      try {
+        const res = await callGasApi('bootstrap');
+        applyServerResponse(res);
+        setSyncStatus('ok', `🟢 Terhubung ke Spreadsheet (${getTokyoNowParts().shortTimeStr} JST)`);
+        if (manual) showToast('Data berhasil disegarkan');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('err', `🔴 ${err.message}`);
+        if (manual) showToast(err.message);
+      }
     }
 
-    function selectExistingUser(userId) {
-      bindDeviceToUser(userId, true);
-      toggleUserPanel(false);
-      showToast(`Beralih ke profil ${db.users[userId].name}`);
+    function applyServerResponse(res) {
+      if (res.deviceToken) setDeviceToken(res.deviceToken);
+      if (res.users) appState.users = res.users;
+
+      if (res.status) {
+        appState.status = res.status;
+      }
+      if (res.pendingRequest) {
+        appState.pendingRequest = res.pendingRequest;
+      }
+      if (res.context) {
+        appState.status = 'AUTHORIZED';
+        appState.context = res.context;
+      }
+
+      managePolling();
+      renderAll();
+    }
+
+    // Polling ringan:
+    // - Jika PENDING_APPROVAL: cek tiap 5 detik apakah perangkat lama sudah menekan Konfirmasi/Tolak
+    // - Jika AUTHORIZED: cek tiap 20 detik apakah ada permintaan perangkat baru masuk atau perangkat ini di-logout dari jauh
+    function managePolling() {
+      clearInterval(pollTimer);
+      if (appState.status === 'PENDING_APPROVAL') {
+        pollTimer = setInterval(() => refreshFromServer(false), 5000);
+      } else if (appState.status === 'AUTHORIZED') {
+        pollTimer = setInterval(() => refreshFromServer(false), 20000);
+      }
+    }
+
+    // =========================================================
+    // 3. PENDAFTARAN, PERSETUJUAN PERANGKAT BARU, & LOGOUT PERANGKAT
+    // =========================================================
+    async function registerNewUser() {
+      const name = document.getElementById('newUserNameInput').value.trim();
+      const customLabel = document.getElementById('newDeviceLabelInput').value.trim();
+      if (!name) {
+        showToast('Masukkan nama pengguna baru');
+        return;
+      }
+      setSyncStatus('busy', '🟡 Mendaftarkan pengguna baru...');
+      try {
+        const res = await callGasApi('registerNewUser', { name, customLabel });
+        document.getElementById('newUserNameInput').value = '';
+        document.getElementById('newDeviceLabelInput').value = '';
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Pendaftaran berhasil');
+        showToast(`Selamat datang, ${res.context.user.name}!`);
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
+    }
+
+    async function requestLinkToExistingUser(targetUserId, targetUserName) {
+      setSyncStatus('busy', '🟡 Mengirim permintaan konfirmasi...');
+      try {
+        const res = await callGasApi('requestDeviceLink', { targetUserId });
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Permintaan terkirim ke perangkat lama');
+        showToast(`Permintaan konfirmasi dikirim ke perangkat milik ${targetUserName}`);
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
+    }
+
+    function cancelPendingView() {
+      appState.status = 'UNREGISTERED';
+      appState.pendingRequest = null;
+      managePolling();
+      renderAll();
+    }
+
+    async function decideDeviceApproval(requestId, decision) {
+      setSyncStatus('busy', '🟡 Memproses keputusan...');
+      try {
+        const res = await callGasApi('decideDeviceRequest', { requestId, decision });
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Tersimpan');
+        showToast(decision === 'APPROVED' ? 'Perangkat baru diizinkan!' : 'Permintaan perangkat ditolak');
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
+    }
+
+    async function logoutSpecificDevice(targetDeviceToken, isCurrent) {
+      const msg = isCurrent
+        ? 'Keluarkan (logout) perangkat ini dari akun Anda? Anda harus konfirmasi ulang dari perangkat lain untuk masuk kembali.'
+        : 'Keluarkan (logout) perangkat tersebut dari akun Anda?';
+      if (!confirm(msg)) return;
+
+      setSyncStatus('busy', '🟡 Mengeluarkan perangkat...');
+      try {
+        const res = await callGasApi('logoutDevice', { targetDeviceToken });
+        if (res.loggedOutSelf) {
+          localStorage.removeItem(DEVICE_TOKEN_KEY);
+          appState.status = 'UNREGISTERED';
+          appState.context = null;
+          toggleDevicesPanel(false);
+          await refreshFromServer(false);
+          showToast('Perangkat ini telah di-logout');
+          return;
+        }
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Perangkat berhasil dikeluarkan');
+        showToast('Perangkat berhasil di-logout');
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
+    }
+
+    async function renameSpecificDevice(targetDeviceToken, currentLabel) {
+      const nextLabel = prompt('Beri nama/label untuk perangkat ini (contoh: HP Kerja, Laptop):', currentLabel || '');
+      if (nextLabel === null) return;
+      setSyncStatus('busy', '🟡 Menyimpan label perangkat...');
+      try {
+        const res = await callGasApi('renameDevice', {
+          targetDeviceToken,
+          customLabel: nextLabel.trim()
+        });
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Label perangkat diperbarui');
+        showToast('Label perangkat disimpan');
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
     }
 
     // =========================================================
@@ -1018,9 +1266,7 @@
           if (e.touches && e.touches.length > 0) {
             const dx = Math.abs(e.touches[0].clientX - touchStartX);
             const dy = Math.abs(e.touches[0].clientY - touchStartY);
-            if (dx > 10 || dy > 10) {
-              movedTooMuch = true;
-            }
+            if (dx > 10 || dy > 10) movedTooMuch = true;
           }
         }, { passive: true });
 
@@ -1036,21 +1282,12 @@
     }
 
     function handleGuardedButtonClick(btn) {
-      if (btn.disabled) return;
-      if (!getCurrentUser()) {
-        toggleUserPanel(true);
-        showToast('Pilih atau buat nama pengguna terlebih dahulu');
-        return;
-      }
-
-      const nowMs = Date.now();
-      if (nowMs < actionCooldownUntil) {
-        return;
-      }
+      if (btn.disabled || appState.status !== 'AUTHORIZED') return;
+      if (Date.now() < actionCooldownUntil) return;
 
       const action = btn.getAttribute('data-guard-action');
 
-      // Ketukan ke-1: Masuk mode konfirmasi 3 detik
+      // Ketukan ke-1: Konfirmasi 3 detik
       if (pendingConfirmAction !== action) {
         clearPendingConfirm();
         pendingConfirmAction = action;
@@ -1062,21 +1299,21 @@
         return;
       }
 
-      // Ketukan ke-2 dalam 3 detik: Eksekusi aksi & aktifkan cooldown 2 detik
+      // Ketukan ke-2 dalam 3 detik: Eksekusi & Cooldown 2 detik
       clearPendingConfirm();
       actionCooldownUntil = Date.now() + COOLDOWN_MS;
 
-      if (action === 'start-otw') startSession('otw');
-      else if (action === 'stop-otw') stopSession('otw');
-      else if (action === 'start-rehat') startSession('rehat');
-      else if (action === 'stop-rehat') stopSession('rehat');
+      if (action === 'start-otw') executeStartSession('otw');
+      else if (action === 'stop-otw') executeStopSession('otw');
+      else if (action === 'start-rehat') executeStartSession('rehat');
+      else if (action === 'stop-rehat') executeStopSession('rehat');
     }
 
-    function captureUndoSnapshot(description) {
+    function captureUndoSnapshot() {
+      if (!appState.context) return;
       undoSnapshot = {
-        dbCopy: JSON.parse(JSON.stringify(db)),
-        userId: currentUserId,
-        description
+        activeSession: JSON.parse(JSON.stringify(appState.context.activeSession)),
+        rows25: JSON.parse(JSON.stringify(appState.context.rows25))
       };
       clearTimeout(undoExpireTimer);
       undoExpireTimer = setTimeout(() => {
@@ -1085,189 +1322,144 @@
       }, UNDO_WINDOW_MS);
     }
 
-    function undoLastAction() {
+    async function undoLastAction() {
       if (!undoSnapshot) return;
-      db = undoSnapshot.dbCopy;
-      currentUserId = undoSnapshot.userId;
+      const snap = undoSnapshot;
       undoSnapshot = null;
       clearTimeout(undoExpireTimer);
       document.getElementById('btnUndo').style.display = 'none';
-      saveDatabase(true);
-      renderUI();
-      showToast('Aksi terakhir berhasil dibatalkan', false);
-    }
 
-    // =========================================================
-    // 5. LOGIKA SESI OTW & REHAT (ANTI-TABRAKAN & SESSION RESUME)
-    // =========================================================
-    function countSessionsByType(logs, type) {
-      return logs.filter(item => item.type === type).length;
-    }
-
-    function finalizeActiveSessionForUser(user, nowParts) {
-      if (!user || !user.active) return null;
-      const finishedType = user.active.type;
-      const targetDate = user.active.dateKey || nowParts.dateKey;
-      const dayLogs = ensureUserDayArray(user, targetDate);
-
-      dayLogs.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type: finishedType,
-        startTime: user.active.startTime,
-        endTime: nowParts.shortTimeStr
-      });
-
-      user.active = null;
-      return finishedType;
-    }
-
-    function startSession(type) {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const now = getTokyoNowParts();
-      const todayLogs = ensureUserDayArray(user, now.dateKey);
-      const limit = type === 'otw' ? MAX_OTW : MAX_REHAT;
-
-      if (countSessionsByType(todayLogs, type) >= limit) {
-        showToast(`Batas maksimal ${type === 'otw' ? 'OTW (8x)' : 'Rehat (4x)'} hari ini tercapai`);
-        return;
-      }
-
-      if (user.active && user.active.type === type) return;
-
-      captureUndoSnapshot(`Mulai ${type.toUpperCase()}`);
-
-      // Aturan Anti-Tabrakan: Jika aktivitas lain sedang aktif, otomatis selesaikan dulu
-      const stoppedOther = finalizeActiveSessionForUser(user, now);
-
-      user.active = {
-        dateKey: now.dateKey,
-        type: type,
-        startTime: now.shortTimeStr,
-        startTs: now.timestamp
-      };
-      user.updatedAt = Date.now();
-
-      saveDatabase(true);
-      renderUI();
-
-      if (stoppedOther) {
-        const prevLabel = stoppedOther === 'otw' ? 'OTW' : 'Rehat';
-        const nextLabel = type === 'otw' ? 'OTW' : 'Rehat';
-        showToast(`${prevLabel} otomatis selesai • Mulai ${nextLabel} (${now.shortTimeStr})`, true);
-      } else {
-        showToast(`${type === 'otw' ? 'Mulai OTW' : 'Mulai Rehat'} (${now.shortTimeStr} JST)`, true);
+      setSyncStatus('busy', '🟡 Membatalkan aksi terakhir...');
+      try {
+        const res = await callGasApi('restoreSnapshot', { snapshot: snap });
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Aksi terakhir dibatalkan');
+        showToast('Perubahan berhasil dibatalkan', false);
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
       }
     }
 
-    function stopSession(type) {
-      const user = getCurrentUser();
-      if (!user || !user.active || user.active.type !== type) return;
+    // =========================================================
+    // 5. AKSI MULAI, SELESAI, HAPUS LOG, & RESET HARI INI
+    // =========================================================
+    async function executeStartSession(type) {
+      captureUndoSnapshot();
+      setSyncStatus('busy', '🟡 Mencatat ke Spreadsheet...');
+      try {
+        const res = await callGasApi('startSession', { type });
+        applyServerResponse(res);
+        const nowShort = (res.tokyoNow && res.tokyoNow.timeShort) || getTokyoNowParts().shortTimeStr;
+        setSyncStatus('ok', `🟢 Tersimpan (${nowShort} JST)`);
 
-      captureUndoSnapshot(`Selesai ${type.toUpperCase()}`);
-
-      const now = getTokyoNowParts();
-      finalizeActiveSessionForUser(user, now);
-      user.updatedAt = Date.now();
-
-      saveDatabase(true);
-      renderUI();
-      showToast(`${type === 'otw' ? 'OTW selesai' : 'Rehat selesai'} (${now.shortTimeStr} JST)`, true);
+        if (res.autoStoppedType) {
+          const prevLabel = res.autoStoppedType === 'otw' ? 'OTW' : 'Rehat';
+          const nextLabel = type === 'otw' ? 'OTW' : 'Rehat';
+          showToast(`${prevLabel} otomatis selesai • Mulai ${nextLabel} (${nowShort})`, true);
+        } else {
+          showToast(`${type === 'otw' ? 'Mulai OTW' : 'Mulai Rehat'} (${nowShort} JST)`, true);
+        }
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
     }
 
-    function deleteLogItem(id) {
-      const user = getCurrentUser();
-      if (!user) return;
-      captureUndoSnapshot('Hapus log');
+    async function executeStopSession(type) {
+      captureUndoSnapshot();
+      setSyncStatus('busy', '🟡 Menyimpan jam selesai...');
+      try {
+        const res = await callGasApi('stopSession', { type });
+        applyServerResponse(res);
+        const nowShort = (res.tokyoNow && res.tokyoNow.timeShort) || getTokyoNowParts().shortTimeStr;
+        setSyncStatus('ok', `🟢 Tersimpan (${nowShort} JST)`);
+        showToast(`${type === 'otw' ? 'OTW selesai' : 'Rehat selesai'} (${nowShort} JST)`, true);
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
+    }
+
+    async function deleteLogEntry(type, index) {
+      captureUndoSnapshot();
       const todayKey = getTokyoNowParts().dateKey;
-      user.days[todayKey] = ensureUserDayArray(user, todayKey).filter(item => item.id !== id);
-      user.updatedAt = Date.now();
-      saveDatabase(true);
-      renderUI();
-      showToast('Log dihapus', true);
+      setSyncStatus('busy', '🟡 Menghapus catatan...');
+      try {
+        const res = await callGasApi('deleteLogEntry', { dateKey: todayKey, type, index });
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Catatan dihapus');
+        showToast('Catatan dihapus', true);
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
     }
 
-    function clearTodayLogs() {
-      const user = getCurrentUser();
+    async function resetTodayLogs() {
+      const user = appState.context && appState.context.user;
       if (!user) return;
       if (!confirm(`Reset semua log OTW & Rehat hari ini untuk ${user.name}?`)) return;
 
-      captureUndoSnapshot('Reset hari ini');
-      const todayKey = getTokyoNowParts().dateKey;
-      user.active = null;
-      user.days[todayKey] = [];
-      user.updatedAt = Date.now();
-      saveDatabase(true);
-      renderUI();
-      showToast('Log hari ini direset', true);
+      captureUndoSnapshot();
+      setSyncStatus('busy', '🟡 Mereset hari ini...');
+      try {
+        const res = await callGasApi('resetToday');
+        applyServerResponse(res);
+        setSyncStatus('ok', '🟢 Log hari ini direset');
+        showToast('Log hari ini direset', true);
+      } catch (err) {
+        setSyncStatus('err', `🔴 ${err.message}`);
+        showToast(err.message);
+      }
     }
 
     // =========================================================
-    // 6. TABEL DATABASE 25 KOLOM (1 SEL = 1 JAM, KOSONG = "-")
+    // 6. PARSING TABEL 25 KOLOM & UTILITAS EKSPOR
     // =========================================================
-    function buildDatabaseRow(dateKey, logs) {
-      const rehatList = logs.filter(item => item.type === 'rehat').slice(0, MAX_REHAT);
-      const otwList = logs.filter(item => item.type === 'otw').slice(0, MAX_OTW);
+    function parseTodaySessionsFromContext() {
+      if (!appState.context || !Array.isArray(appState.context.rows25)) {
+        return { rehat: [], otw: [] };
+      }
+      const todayKey = getTokyoNowParts().dateKey;
+      const todayRow = appState.context.rows25.find(r => r[0] === todayKey);
+      if (!todayRow) return { rehat: [], otw: [] };
 
-      const row = [dateKey];
-
+      const rehat = [];
       for (let i = 0; i < MAX_REHAT; i++) {
-        if (rehatList[i]) {
-          row.push(rehatList[i].startTime || '-', rehatList[i].endTime || '-');
-        } else {
-          row.push('-', '-');
+        const s = todayRow[1 + i * 2];
+        const e = todayRow[2 + i * 2];
+        if ((s && s !== '-') || (e && e !== '-')) {
+          rehat.push({ index: i, startTime: s || '-', endTime: e || '-' });
         }
       }
 
+      const otw = [];
       for (let i = 0; i < MAX_OTW; i++) {
-        if (otwList[i]) {
-          row.push(otwList[i].startTime || '-', otwList[i].endTime || '-');
-        } else {
-          row.push('-', '-');
+        const s = todayRow[9 + i * 2];
+        const e = todayRow[10 + i * 2];
+        if ((s && s !== '-') || (e && e !== '-')) {
+          otw.push({ index: i, startTime: s || '-', endTime: e || '-' });
         }
       }
 
-      return row;
-    }
-
-    function getUserDatabaseRows(user) {
-      if (!user) return [];
-      const todayKey = getTokyoNowParts().dateKey;
-      ensureUserDayArray(user, todayKey);
-      const sortedDates = Object.keys(user.days).sort((a, b) => b.localeCompare(a));
-      return sortedDates.map(dateKey => buildDatabaseRow(dateKey, user.days[dateKey]));
-    }
-
-    function buildCsvForUser(user) {
-      const rows = getUserDatabaseRows(user);
-      const csvLines = [
-        TABLE_HEADERS.join(','),
-        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      ];
-      return '\uFEFF' + csvLines.join('\n');
+      return { rehat, otw };
     }
 
     function copyTextLog() {
-      const user = getCurrentUser();
-      if (!user) return;
+      if (!appState.context) return;
       const now = getTokyoNowParts();
-      const logs = ensureUserDayArray(user, now.dateKey);
-      let otwCount = 0;
-      let rehatCount = 0;
+      const { rehat, otw } = parseTodaySessionsFromContext();
+      const lines = [`📅 Log Waktu ${appState.context.user.name} (${now.fullDateLabel} - JST)`];
 
-      const lines = [`📅 Log Waktu ${user.name} (${now.fullDateLabel} - JST)`];
-      if (logs.length === 0) {
-        lines.push('- Belum ada log selesai.');
+      if (otw.length === 0 && rehat.length === 0) {
+        lines.push('- Belum ada log selesai hari ini.');
       } else {
-        logs.forEach(item => {
-          if (item.type === 'otw') {
-            otwCount++;
-            lines.push(`🚗 OTW #${otwCount}: ${item.startTime} - ${item.endTime} JST`);
-          } else {
-            rehatCount++;
-            lines.push(`☕ Rehat #${rehatCount}: ${item.startTime} - ${item.endTime} JST`);
-          }
+        otw.forEach((item, idx) => {
+          lines.push(`🚗 OTW #${idx + 1}: ${item.startTime} - ${item.endTime} JST`);
+        });
+        rehat.forEach((item, idx) => {
+          lines.push(`☕ Rehat #${idx + 1}: ${item.startTime} - ${item.endTime} JST`);
         });
       }
 
@@ -1277,26 +1469,29 @@
     }
 
     function copyTableTSV() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const rows = getUserDatabaseRows(user);
+      if (!appState.context) return;
+      const rows = appState.context.rows25 || [];
       const tsvLines = [
         TABLE_HEADERS.join('\t'),
         ...rows.map(r => r.join('\t'))
       ];
       navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
-        showToast(`Tabel 25 kolom (${user.name}) disalin!`);
+        showToast('Tabel 25 kolom disalin!');
       }).catch(() => showToast('Gagal menyalin tabel'));
     }
 
     function downloadCSV() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const blob = new Blob([buildCsvForUser(user)], { type: 'text/csv;charset=utf-8;' });
+      if (!appState.context) return;
+      const rows = appState.context.rows25 || [];
+      const csvLines = [
+        TABLE_HEADERS.join(','),
+        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `database_${currentUserId}_${getTokyoNowParts().dateKey}.csv`;
+      a.download = `database_${appState.context.user.name}_${getTokyoNowParts().dateKey}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1305,170 +1500,7 @@
     }
 
     // =========================================================
-    // 7. SINKRONISASI DATABASE KE REPOSITORI GITHUB
-    // =========================================================
-    function setSyncStatus(type, text) {
-      const el = document.getElementById('syncStatusText');
-      el.className = 'sync-status ' + (type || '');
-      el.textContent = text;
-    }
-
-    function toggleGhPanel(forceOpen) {
-      const panel = document.getElementById('ghPanel');
-      const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
-      panel.classList.toggle('open', open);
-      if (open) {
-        document.getElementById('ghOwner').value = ghConfig.owner;
-        document.getElementById('ghRepo').value = ghConfig.repo;
-        document.getElementById('ghBranch').value = ghConfig.branch || 'main';
-        document.getElementById('ghToken').value = ghConfig.token;
-      }
-    }
-
-    async function saveGhConfig() {
-      const owner = document.getElementById('ghOwner').value.trim();
-      const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() || 'main';
-      const token = document.getElementById('ghToken').value.trim();
-
-      if (!owner || !repo || !token) {
-        showToast('Isi Username, Repositori, dan Token GitHub!');
-        return;
-      }
-
-      ghConfig = { owner, repo, branch, token };
-      localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
-      toggleGhPanel(false);
-      await pullFromGitHub(true);
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      bytes.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin);
-    }
-
-    function base64ToUtf8(b64) {
-      const bin = atob(b64.replace(/\s/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function githubGetFile(path) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${path}?ref=${encodeURIComponent(ghConfig.branch)}`;
-      const res = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${ghConfig.token}`,
-          'Accept': 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28'
-        },
-        cache: 'no-store'
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || `HTTP ${res.status}`);
-      }
-      return await res.json();
-    }
-
-    async function githubPutFile(path, contentStr, message) {
-      const existing = await githubGetFile(path);
-      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${path}`;
-      const body = {
-        message: message,
-        content: utf8ToBase64(contentStr),
-        branch: ghConfig.branch
-      };
-      if (existing && existing.sha) body.sha = existing.sha;
-
-      const res = await fetch(url, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${ghConfig.token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-          'X-GitHub-Api-Version': '2022-11-28'
-        },
-        body: JSON.stringify(body)
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || `HTTP ${res.status}`);
-      }
-      return await res.json();
-    }
-
-    function saveDatabase(syncRemote = true) {
-      db.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      if (syncRemote) pushToGitHub();
-    }
-
-    function pushToGitHub() {
-      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) {
-        setSyncStatus('', '⚪ Mode lokal (Klik ⚙️ GitHub DB untuk simpan ke GitHub)');
-        return;
-      }
-
-      const activeUid = currentUserId;
-      const activeUser = getCurrentUser();
-
-      syncQueue = syncQueue.then(async () => {
-        setSyncStatus('busy', '🟡 Menyimpan ke GitHub...');
-        try {
-          const now = getTokyoNowParts();
-          const jsonStr = JSON.stringify(db, null, 2);
-          await githubPutFile('database.json', jsonStr, `Update database (${now.dateKey} ${now.shortTimeStr} JST)`);
-
-          if (activeUid && activeUser) {
-            await githubPutFile(`database_${activeUid}.csv`, buildCsvForUser(activeUser), `Update CSV ${activeUser.name} (${now.dateKey} JST)`);
-          }
-
-          setSyncStatus('ok', `🟢 Tersimpan di GitHub (${now.shortTimeStr} JST)`);
-        } catch (err) {
-          console.error(err);
-          setSyncStatus('err', `🔴 Gagal simpan: ${err.message}`);
-        }
-      });
-    }
-
-    async function pullFromGitHub(manual = false) {
-      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) {
-        setSyncStatus('', '⚪ Mode lokal (Klik ⚙️ GitHub DB untuk simpan ke GitHub)');
-        return;
-      }
-
-      setSyncStatus('busy', '🟡 Memuat database dari GitHub...');
-      try {
-        const fileData = await githubGetFile('database.json');
-        if (!fileData) {
-          await pushToGitHub();
-          if (manual) showToast('Database baru dibuat di GitHub!');
-          return;
-        }
-
-        const remote = JSON.parse(base64ToUtf8(fileData.content));
-        if (remote && typeof remote.users === 'object' && typeof remote.devices === 'object') {
-          db = remote;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-          resolveDeviceUser();
-          renderUI();
-        }
-        setSyncStatus('ok', `🟢 Sinkron (${ghConfig.owner}/${ghConfig.repo})`);
-        if (manual) showToast('Database dimuat dari GitHub');
-      } catch (err) {
-        console.error(err);
-        setSyncStatus('err', `🔴 Error GitHub: ${err.message}`);
-        if (manual) showToast('Gagal terhubung ke GitHub: ' + err.message);
-      }
-    }
-
-    // =========================================================
-    // 8. RENDER UI & TIMER REAL-TIME
+    // 7. RENDER ANTARMUKA
     // =========================================================
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -1506,151 +1538,217 @@
       document.getElementById('tokyoClock').textContent = now.timeStr;
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
 
-      const user = getCurrentUser();
-      if (!user || !user.active) return;
+      const active = appState.context && appState.context.activeSession;
+      if (!active) return;
 
-      const elapsed = now.timestamp - user.active.startTs;
-      if (user.active.type === 'otw') {
+      const elapsed = now.timestamp - active.startTs;
+      if (active.type === 'otw') {
         document.getElementById('infoOtw').innerHTML =
-          `Mulai: <strong>${user.active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
-      } else if (user.active.type === 'rehat') {
+          `Mulai: <strong>${active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
+      } else if (active.type === 'rehat') {
         document.getElementById('infoRehat').innerHTML =
-          `Mulai: <strong>${user.active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
+          `Mulai: <strong>${active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
       }
     }
 
-    function renderDatabaseTable(user) {
-      const thead = document.getElementById('dbTableHead');
-      const tbody = document.getElementById('dbTableBody');
+    function renderAll() {
+      const shortTok = getDeviceToken().slice(-4).toUpperCase();
+      document.getElementById('deviceInfoLabel').textContent = `${CLIENT_DEVICE.deviceInfo} (#${shortTok})`;
+      document.getElementById('onboardingDeviceText').textContent = `${CLIENT_DEVICE.deviceInfo} (#${shortTok})`;
 
-      thead.innerHTML = '<tr>' + TABLE_HEADERS.map((h, idx) => {
-        let cls = '';
-        if (idx >= 1 && idx <= 8) cls = 'th-rehat';
-        else if (idx >= 9) cls = 'th-otw';
-        return `<th class="${cls}">${h}</th>`;
-      }).join('') + '</tr>';
+      const onboardingSec = document.getElementById('onboardingSection');
+      const mainArea = document.getElementById('authorizedMainArea');
+      const btnDevices = document.getElementById('btnDevicesMenu');
+      const approvalBanner = document.getElementById('approvalBanner');
 
-      const rows = getUserDatabaseRows(user);
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="25" class="cell-empty">Pilih pengguna untuk melihat database tabel.</td></tr>`;
-        return;
-      }
+      if (appState.status === 'AUTHORIZED' && appState.context) {
+        const ctx = appState.context;
+        document.getElementById('activeUserLabel').textContent = `👤 ${ctx.user.name}`;
+        btnDevices.style.display = 'inline-flex';
+        onboardingSec.style.display = 'none';
+        mainArea.style.display = 'flex';
 
-      tbody.innerHTML = rows.map(row => {
-        return '<tr>' + row.map((val, idx) => {
-          if (idx === 0) return `<td class="col-date">${val}</td>`;
-          const isEmpty = val === '-';
-          return `<td class="${isEmpty ? 'cell-empty' : ''}">${val}</td>`;
-        }).join('') + '</tr>';
-      }).join('');
-    }
-
-    function renderUI() {
-      const user = getCurrentUser();
-      document.getElementById('deviceInfoLabel').textContent = `${DEVICE_INFO.deviceLabel} (${DEVICE_INFO.deviceId})`;
-      document.getElementById('activeUserLabel').textContent = user ? `👤 ${user.name}` : '👤 Belum pilih pengguna';
-      document.getElementById('logUserBadge').textContent = user ? user.name : '-';
-      document.getElementById('dbUserBadge').textContent = user ? user.name : '-';
-
-      const todayKey = getTokyoNowParts().dateKey;
-      const todayLogs = user ? ensureUserDayArray(user, todayKey) : [];
-      const otwCount = countSessionsByType(todayLogs, 'otw');
-      const rehatCount = countSessionsByType(todayLogs, 'rehat');
-
-      document.getElementById('countOtwLabel').textContent = `(${otwCount}/${MAX_OTW})`;
-      document.getElementById('countRehatLabel').textContent = `(${rehatCount}/${MAX_REHAT})`;
-
-      const isOtwActive = !!(user && user.active && user.active.type === 'otw');
-      const isRehatActive = !!(user && user.active && user.active.type === 'rehat');
-
-      // Status OTW
-      const boxOtw = document.getElementById('boxOtw');
-      const statusOtw = document.getElementById('statusOtw');
-      const btnStartOtw = document.getElementById('btnStartOtw');
-      const btnStopOtw = document.getElementById('btnStopOtw');
-
-      if (isOtwActive) {
-        boxOtw.classList.add('otw-active');
-        statusOtw.textContent = 'Sedang OTW';
-        statusOtw.className = 'status-pill running-otw';
-        btnStartOtw.disabled = true;
-        btnStopOtw.disabled = false;
-      } else {
-        boxOtw.classList.remove('otw-active');
-        statusOtw.textContent = otwCount >= MAX_OTW ? 'Maksimal (8/8)' : 'Standby';
-        statusOtw.className = 'status-pill';
-        btnStartOtw.disabled = !user || otwCount >= MAX_OTW;
-        btnStopOtw.disabled = true;
-        document.getElementById('infoOtw').textContent = otwCount >= MAX_OTW
-          ? 'Kuota OTW hari ini penuh (8 sesi)'
-          : 'Siap mencatat waktu OTW';
-      }
-
-      // Status Rehat
-      const boxRehat = document.getElementById('boxRehat');
-      const statusRehat = document.getElementById('statusRehat');
-      const btnStartRehat = document.getElementById('btnStartRehat');
-      const btnStopRehat = document.getElementById('btnStopRehat');
-
-      if (isRehatActive) {
-        boxRehat.classList.add('rehat-active');
-        statusRehat.textContent = 'Sedang Rehat';
-        statusRehat.className = 'status-pill running-rehat';
-        btnStartRehat.disabled = true;
-        btnStopRehat.disabled = false;
-      } else {
-        boxRehat.classList.remove('rehat-active');
-        statusRehat.textContent = rehatCount >= MAX_REHAT ? 'Maksimal (4/4)' : 'Standby';
-        statusRehat.className = 'status-pill';
-        btnStartRehat.disabled = !user || rehatCount >= MAX_REHAT;
-        btnStopRehat.disabled = true;
-        document.getElementById('infoRehat').textContent = rehatCount >= MAX_REHAT
-          ? 'Kuota Rehat hari ini penuh (4 sesi)'
-          : 'Siap mencatat waktu Rehat';
-      }
-
-      // Daftar Log Hari Ini
-      let oIdx = 0;
-      let rIdx = 0;
-      const numberedLogs = todayLogs.map(item => {
-        if (item.type === 'otw') {
-          oIdx++;
-          return { ...item, label: `🚗 OTW #${oIdx}` };
+        // Render Banner Persetujuan Perangkat Baru (Jika ada permintaan masuk)
+        if (ctx.pendingApprovals && ctx.pendingApprovals.length > 0) {
+          approvalBanner.style.display = 'flex';
+          document.getElementById('approvalList').innerHTML = ctx.pendingApprovals.map(req => {
+            const reqTok = String(req.newDeviceToken || '').slice(-4).toUpperCase();
+            return `
+              <div class="approval-item">
+                <div class="approval-meta">
+                  Perangkat baru <strong>${escapeHtml(req.newDeviceInfo)} (#${reqTok})</strong> meminta masuk sebagai <strong>${escapeHtml(ctx.user.name)}</strong>.<br>
+                  <span style="color:#64748b;">Diminta pada: ${escapeHtml(req.requestedAt)}</span>
+                </div>
+                <div class="btn-group">
+                  <button type="button" class="btn-approve" onclick="decideDeviceApproval('${req.requestId}', 'APPROVED')">✓ Konfirmasi</button>
+                  <button type="button" class="btn-reject" onclick="decideDeviceApproval('${req.requestId}', 'REJECTED')">✕ Tolak</button>
+                </div>
+              </div>
+            `;
+          }).join('');
         } else {
-          rIdx++;
-          return { ...item, label: `☕ Rehat #${rIdx}` };
+          approvalBanner.style.display = 'none';
         }
-      }).reverse();
 
-      const logList = document.getElementById('logList');
-      if (numberedLogs.length === 0) {
-        logList.innerHTML = '<div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>';
-      } else {
-        logList.innerHTML = numberedLogs.map(item => `
-          <div class="log-item type-${item.type}">
-            <div class="log-item-main">
-              <span class="log-item-badge">${item.label}</span>
-              <span class="log-item-time">${item.startTime} — ${item.endTime} JST</span>
+        // Render Daftar Perangkat Terdaftar (Untuk Menu Logout Perangkat Tertentu)
+        const devContainer = document.getElementById('devicesListContainer');
+        devContainer.innerHTML = (ctx.devices || []).map(d => {
+          const dTok = String(d.deviceToken || '').slice(-4).toUpperCase();
+          return `
+            <div class="device-card-item ${d.isCurrent ? 'current' : ''}">
+              <div class="device-card-top">
+                <div>
+                  <div class="device-card-title">${escapeHtml(d.customLabel || 'Perangkat')} (#${dTok})</div>
+                  <div class="device-card-sub">${escapeHtml(d.deviceInfo)}<br>Aktif terakhir: ${escapeHtml(d.lastActiveJst)}</div>
+                </div>
+                ${d.isCurrent ? '<span class="badge-current">Perangkat Ini</span>' : ''}
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn-mini" onclick="renameSpecificDevice('${d.deviceToken}', '${escapeHtml(d.customLabel || '')}')">✏️ Ubah Label</button>
+                <button type="button" class="btn-mini btn-mini-danger" onclick="logoutSpecificDevice('${d.deviceToken}', ${d.isCurrent})">🚪 Logout Perangkat Ini</button>
+              </div>
             </div>
-            <button type="button" class="btn-delete-item" title="Hapus log ini" onclick="deleteLogItem('${item.id}')">✕</button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+
+        // Render Status OTW & Rehat
+        document.getElementById('logUserBadge').textContent = ctx.user.name;
+        document.getElementById('dbUserBadge').textContent = ctx.user.name;
+
+        const { rehat, otw } = parseTodaySessionsFromContext();
+        document.getElementById('countOtwLabel').textContent = `(${otw.length}/${MAX_OTW})`;
+        document.getElementById('countRehatLabel').textContent = `(${rehat.length}/${MAX_REHAT})`;
+
+        const isOtwActive = !!(ctx.activeSession && ctx.activeSession.type === 'otw');
+        const isRehatActive = !!(ctx.activeSession && ctx.activeSession.type === 'rehat');
+
+        const boxOtw = document.getElementById('boxOtw');
+        const statusOtw = document.getElementById('statusOtw');
+        const btnStartOtw = document.getElementById('btnStartOtw');
+        const btnStopOtw = document.getElementById('btnStopOtw');
+
+        if (isOtwActive) {
+          boxOtw.classList.add('otw-active');
+          statusOtw.textContent = 'Sedang OTW';
+          statusOtw.className = 'status-pill running-otw';
+          btnStartOtw.disabled = true;
+          btnStopOtw.disabled = false;
+        } else {
+          boxOtw.classList.remove('otw-active');
+          statusOtw.textContent = otw.length >= MAX_OTW ? 'Maksimal (8/8)' : 'Standby';
+          statusOtw.className = 'status-pill';
+          btnStartOtw.disabled = otw.length >= MAX_OTW;
+          btnStopOtw.disabled = true;
+          document.getElementById('infoOtw').textContent = otw.length >= MAX_OTW
+            ? 'Kuota OTW hari ini penuh (8 sesi)'
+            : 'Siap mencatat waktu OTW';
+        }
+
+        const boxRehat = document.getElementById('boxRehat');
+        const statusRehat = document.getElementById('statusRehat');
+        const btnStartRehat = document.getElementById('btnStartRehat');
+        const btnStopRehat = document.getElementById('btnStopRehat');
+
+        if (isRehatActive) {
+          boxRehat.classList.add('rehat-active');
+          statusRehat.textContent = 'Sedang Rehat';
+          statusRehat.className = 'status-pill running-rehat';
+          btnStartRehat.disabled = true;
+          btnStopRehat.disabled = false;
+        } else {
+          boxRehat.classList.remove('rehat-active');
+          statusRehat.textContent = rehat.length >= MAX_REHAT ? 'Maksimal (4/4)' : 'Standby';
+          statusRehat.className = 'status-pill';
+          btnStartRehat.disabled = rehat.length >= MAX_REHAT;
+          btnStopRehat.disabled = true;
+          document.getElementById('infoRehat').textContent = rehat.length >= MAX_REHAT
+            ? 'Kuota Rehat hari ini penuh (4 sesi)'
+            : 'Siap mencatat waktu Rehat';
+        }
+
+        // Render Daftar Log Hari Ini
+        const logList = document.getElementById('logList');
+        const combined = [
+          ...otw.map((item, i) => ({ ...item, type: 'otw', label: `🚗 OTW #${i + 1}` })),
+          ...rehat.map((item, i) => ({ ...item, type: 'rehat', label: `☕ Rehat #${i + 1}` }))
+        ];
+
+        if (combined.length === 0) {
+          logList.innerHTML = '<div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>';
+        } else {
+          logList.innerHTML = combined.map(item => `
+            <div class="log-item type-${item.type}">
+              <div class="log-item-main">
+                <span class="log-item-badge">${item.label}</span>
+                <span class="log-item-time">${item.startTime} — ${item.endTime} JST</span>
+              </div>
+              <button type="button" class="btn-delete-item" title="Hapus log ini" onclick="deleteLogEntry('${item.type}', ${item.index})">✕</button>
+            </div>
+          `).join('');
+        }
+
+        // Render Tabel Database 25 Kolom
+        const thead = document.getElementById('dbTableHead');
+        const tbody = document.getElementById('dbTableBody');
+        thead.innerHTML = '<tr>' + TABLE_HEADERS.map((h, idx) => {
+          let cls = '';
+          if (idx >= 1 && idx <= 8) cls = 'th-rehat';
+          else if (idx >= 9) cls = 'th-otw';
+          return `<th class="${cls}">${h}</th>`;
+        }).join('') + '</tr>';
+
+        tbody.innerHTML = (ctx.rows25 || []).map(row => {
+          return '<tr>' + row.map((val, idx) => {
+            if (idx === 0) return `<td class="col-date">${escapeHtml(val)}</td>`;
+            const isEmpty = val === '-';
+            return `<td class="${isEmpty ? 'cell-empty' : ''}">${escapeHtml(val)}</td>`;
+          }).join('') + '</tr>';
+        }).join('');
+
+      } else if (appState.status === 'PENDING_APPROVAL') {
+        document.getElementById('activeUserLabel').textContent = '⏳ Menunggu konfirmasi perangkat';
+        btnDevices.style.display = 'none';
+        approvalBanner.style.display = 'none';
+        mainArea.style.display = 'none';
+        onboardingSec.style.display = 'flex';
+        document.getElementById('onboardingSelectView').style.display = 'none';
+        document.getElementById('onboardingPendingView').style.display = 'flex';
+
+        const targetName = (appState.pendingRequest && appState.pendingRequest.targetUserName) || 'Pengguna';
+        document.getElementById('pendingTitleText').textContent = `Menunggu Konfirmasi dari Perangkat Milik ${targetName}`;
+        document.getElementById('pendingDescText').innerHTML =
+          `Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik <strong>${escapeHtml(targetName)}</strong> lalu tekan <strong>Konfirmasi</strong>.`;
+
+      } else if (appState.status === 'UNREGISTERED') {
+        document.getElementById('activeUserLabel').textContent = '👤 Perangkat belum terdaftar';
+        btnDevices.style.display = 'none';
+        approvalBanner.style.display = 'none';
+        mainArea.style.display = 'none';
+        onboardingSec.style.display = 'flex';
+        document.getElementById('onboardingSelectView').style.display = 'flex';
+        document.getElementById('onboardingPendingView').style.display = 'none';
+
+        const container = document.getElementById('existingUsersContainer');
+        if (!appState.users || appState.users.length === 0) {
+          container.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px;border:1px dashed var(--border);border-radius:8px;">Belum ada akun terdaftar. Silakan buat nama baru di bawah.</div>';
+        } else {
+          container.innerHTML = appState.users.map(u => `
+            <button type="button" class="existing-user-btn" onclick="requestLinkToExistingUser('${u.userId}', '${escapeHtml(u.name)}')">
+              <span>👤 ${escapeHtml(u.name)}</span>
+              <span style="font-size:0.76rem;color:#2563eb;">Minta Konfirmasi →</span>
+            </button>
+          `).join('');
+        }
       }
 
-      if (document.getElementById('userPanel').classList.contains('open')) {
-        renderUserChips();
-      }
-
-      renderDatabaseTable(user);
       updateClockAndTimers();
     }
 
-    // Inisialisasi Aplikasi
+    // Inisialisasi
     setupTouchScrollGuard();
-    resolveDeviceUser();
-    renderUI();
+    updateClockAndTimers();
     setInterval(updateClockAndTimers, 1000);
-    pullFromGitHub(false);
+    refreshFromServer(false);
   </script>
 </body>
 </html>
