@@ -698,6 +698,10 @@
     .account-fields > p { margin:0; color:#435a74; }
     .account-fields .existing-user-btn { min-height:44px; gap:8px; }
     .account-request { color:#24559c; font-size:.8rem; text-align:right; }
+      #languagePicker { display:inline-flex; align-items:center; gap:4px; padding:0 7px;
+      border:1px solid var(--border); border-radius:8px; background:white; }
+    #languageSelect { font:inherit; font-size:.78rem; font-weight:700; color:#243c59;
+      border:0; background:transparent; min-height:32px; cursor:pointer; }
   </style>
 </head>
 <body>
@@ -710,52 +714,58 @@
         <span>TOKYO TIME (JST / UTC+9)</span>
       </div>
       <div class="tokyo-time" id="tokyoClock">--:--:--</div>
-      <div class="tokyo-date" id="tokyoDate">Memuat tanggal Tokyo...</div>
+      <div class="tokyo-date" id="tokyoDate"><span data-copy>Memuat tanggal Tokyo...</span></div>
 
       <!-- Info Pengguna & Info Perangkat/Browser saat ini (Informatif, bukan pengunci browser) -->
       <div class="user-device-bar">
         <div class="user-info-text">
-          <span class="user-name-label" id="activeUserLabel">👤 Memeriksa perangkat...</span>
-          <span class="device-info-label" id="deviceInfoLabel">Perangkat: mendeteksi...</span>
+          <span class="user-name-label" id="activeUserLabel"><span data-copy>👤 Memeriksa perangkat...</span></span>
+          <span class="device-info-label" id="deviceInfoLabel"><span data-copy>Perangkat: mendeteksi...</span></span>
         </div>
-        <button type="button" class="btn-header-mini" id="btnDevicesMenu" style="display:none;" onclick="toggleDevicesPanel()">📱 Perangkat Saya</button>
+        <button type="button" class="btn-header-mini" id="btnDevicesMenu" style="display:none;" onclick="toggleDevicesPanel()"><span data-copy>📱 Perangkat Saya</span></button>
       </div>
 
       <!-- Status Sinkronisasi Google Spreadsheet -->
       <div class="sync-bar">
-        <span class="sync-status" id="syncStatusText">🟡 Menghubungkan ke database...</span>
+        <span class="sync-status" id="syncStatusText"><span data-copy>🟡 Menghubungkan ke database...</span></span>
         <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data dari Spreadsheet">↻</button>
-          <button type="button" class="btn-header-mini" onclick="toggleApiPanel()" title="Pengaturan URL Apps Script">⚙️</button>
+          <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data dari Spreadsheet" data-copy-title>↻</button>
+          <label id="languagePicker" title="Bahasa / Language">
+            <span aria-hidden="true">🌐</span>
+            <select id="languageSelect" aria-label="Bahasa / Language">
+              <option value="id">ID</option><option value="en">EN</option>
+            </select>
+          </label>
+          <button type="button" class="btn-header-mini" onclick="toggleApiPanel()" title="Pengaturan URL Apps Script" data-copy-title>⚙️</button>
         </div>
       </div>
     </section>
 
     <!-- Notifikasi Persetujuan Perangkat Baru (Muncul di Perangkat Lama Tanpa Batas Waktu) -->
     <section class="approval-banner" id="approvalBanner" style="display:none;">
-      <div class="approval-banner-title">🔔 Permintaan Masuk dari Perangkat Baru</div>
+      <div class="approval-banner-title"><span data-copy>🔔 Permintaan Masuk dari Perangkat Baru</span></div>
       <div id="approvalList"></div>
     </section>
 
     <!-- Panel Kelola Perangkat Saya & Logout Perangkat Lain -->
     <section class="card drawer-panel" id="devicesPanel">
-      <h3>📱 Perangkat Terdaftar pada Akun Anda</h3>
-      <p>Info perangkat &amp; browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.</p>
+      <h3><span data-copy>📱 Perangkat Terdaftar pada Akun Anda</span></h3>
+      <p><span data-copy>Info perangkat &amp; browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.</span></p>
       <div class="device-list" id="devicesListContainer"></div>
-      <button type="button" class="btn-mini" onclick="toggleDevicesPanel(false)">Tutup</button>
+      <button type="button" class="btn-mini" onclick="toggleDevicesPanel(false)"><span data-copy>Tutup</span></button>
     </section>
 
     <!-- Panel Pengaturan URL Google Apps Script (Cadangan jika tidak diisi di kode) -->
     <section class="card drawer-panel" id="apiPanel">
-      <h3>⚙️ URL Database Google Apps Script</h3>
-      <p>Tempelkan URL Web App deployment dari Google Apps Script Anda.</p>
+      <h3><span data-copy>⚙️ URL Database Google Apps Script</span></h3>
+      <p><span data-copy>Tempelkan URL Web App deployment dari Google Apps Script Anda.</span></p>
       <div class="form-group">
-        <label for="gasUrlInput">URL Web App (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+        <label for="gasUrlInput"><span data-copy>URL Web App (</span><code>https://script.google.com/macros/s/.../exec</code>)</label>
         <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...">
       </div>
       <div class="btn-group">
-        <button type="button" class="btn-start-otw" onclick="saveGasUrl()">💾 Simpan &amp; Hubungkan</button>
-        <button type="button" class="btn-mini" onclick="toggleApiPanel(false)">Tutup</button>
+        <button type="button" class="btn-start-otw" onclick="saveGasUrl()"><span data-copy>💾 Simpan &amp; Hubungkan</span></button>
+        <button type="button" class="btn-mini" onclick="toggleApiPanel(false)"><span data-copy>Tutup</span></button>
       </div>
     </section>
 
@@ -763,30 +773,30 @@
     <section class="card onboarding-card" id="onboardingSection" style="display:none;">
       <div id="onboardingSelectView" class="account-selection">
         <header>
-          <h2>Siapkan perangkat ini</h2>
+          <h2><span data-copy>Siapkan perangkat ini</span></h2>
           <p class="account-device" id="onboardingDeviceText"></p>
         </header>
 
         <details class="account-option" id="existingAccountOption" name="account-mode" open>
-          <summary><span><strong>Masuk dengan akun lama</strong><small>Lanjutkan catatan dari perangkat lain.</small></span></summary>
+          <summary><span><strong><span data-copy>Masuk dengan akun lama</span></strong><small><span data-copy>Lanjutkan catatan dari perangkat lain.</span></small></span></summary>
           <div class="account-fields">
-            <p>Pilih nama, lalu setujui permintaan di perangkat yang sudah terdaftar.</p>
+            <p><span data-copy>Pilih nama, lalu setujui permintaan di perangkat yang sudah terdaftar.</span></p>
             <div class="existing-user-list" id="existingUsersContainer"></div>
           </div>
         </details>
 
         <details class="account-option" id="newAccountOption" name="account-mode">
-          <summary><span><strong>Buat akun baru</strong><small>Mulai catatan waktu atas nama sendiri.</small></span></summary>
+          <summary><span><strong><span data-copy>Buat akun baru</span></strong><small><span data-copy>Mulai catatan waktu atas nama sendiri.</span></small></span></summary>
           <form class="account-fields" onsubmit="event.preventDefault(); registerNewUser()">
             <div class="form-group">
-              <label for="newUserNameInput">Nama pengguna</label>
-              <input type="text" id="newUserNameInput" placeholder="Contoh: Ari" required>
+              <label for="newUserNameInput"><span data-copy>Nama pengguna</span></label>
+              <input type="text" id="newUserNameInput" placeholder="Contoh: Ari" data-copy-placeholder required>
             </div>
             <div class="form-group">
-              <label for="newDeviceLabelInput">Label perangkat (opsional)</label>
-              <input type="text" id="newDeviceLabelInput" placeholder="Contoh: HP kerja">
+              <label for="newDeviceLabelInput"><span data-copy>Label perangkat (opsional)</span></label>
+              <input type="text" id="newDeviceLabelInput" placeholder="Contoh: HP kerja" data-copy-placeholder>
             </div>
-            <button type="submit" class="btn-start-otw">Daftar dan mulai</button>
+            <button type="submit" class="btn-start-otw"><span data-copy>Daftar dan mulai</span></button>
           </form>
         </details>
       </div>
@@ -794,12 +804,12 @@
       <!-- Tampilan Menunggu Persetujuan dari Perangkat Lama (Tanpa Batas Waktu) -->
       <div id="onboardingPendingView" class="pending-box" style="display:none;">
         <div style="font-size:1.4rem;">⏳</div>
-        <strong id="pendingTitleText">Menunggu Konfirmasi dari Perangkat Lama...</strong>
-        <p id="pendingDescText" style="color:#1e3a8a;">Silakan buka halaman web ini di perangkat lama Anda dan tekan tombol <strong>Konfirmasi</strong>.</p>
-        <p style="font-size:0.75rem;color:#475569;">Halaman ini mengecek persetujuan secara otomatis tanpa batas waktu.</p>
+        <strong id="pendingTitleText"><span data-copy>Menunggu Konfirmasi dari Perangkat Lama...</span></strong>
+        <p id="pendingDescText" style="color:#1e3a8a;"><span data-copy>Silakan buka halaman web ini di perangkat lama Anda dan tekan tombol</span> <strong><span data-copy>Konfirmasi</span></strong>.</p>
+        <p style="font-size:0.75rem;color:#475569;"><span data-copy>Halaman ini mengecek persetujuan secara otomatis tanpa batas waktu.</span></p>
         <div class="btn-group" style="margin-top:6px;">
-          <button type="button" class="btn-mini-primary" onclick="refreshFromServer(true)">↻ Cek Sekarang</button>
-          <button type="button" class="btn-mini" onclick="cancelPendingView()">← Pilih Nama Lain</button>
+          <button type="button" class="btn-mini-primary" onclick="refreshFromServer(true)"><span data-copy>↻ Cek Sekarang</span></button>
+          <button type="button" class="btn-mini" onclick="cancelPendingView()"><span data-copy>← Pilih Nama Lain</span></button>
         </div>
       </div>
     </section>
@@ -812,52 +822,52 @@
         <!-- Bagian OTW -->
         <div class="tracker-box" id="boxOtw">
           <div class="tracker-header">
-            <div class="tracker-title">🚗 Waktu OTW <small id="countOtwLabel" style="font-weight:600;color:var(--text-muted);">(0/8)</small></div>
-            <span class="status-pill" id="statusOtw">Standby</span>
+            <div class="tracker-title"><span data-copy>🚗 Waktu OTW</span> <small id="countOtwLabel" style="font-weight:600;color:var(--text-muted);">(0/8)</small></div>
+            <span class="status-pill" id="statusOtw"><span data-copy>Standby</span></span>
           </div>
-          <div class="active-timer-info" id="infoOtw">Siap mencatat waktu OTW</div>
+          <div class="active-timer-info" id="infoOtw"><span data-copy>Siap mencatat waktu OTW</span></div>
           <div class="btn-group">
-            <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw">▶ Mulai OTW</button>
-            <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw">⏹ Selesai</button>
+            <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw"><span data-copy>▶ Mulai OTW</span></button>
+            <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw"><span data-copy>⏹ Selesai</span></button>
           </div>
         </div>
 
         <!-- Bagian Rehat -->
         <div class="tracker-box" id="boxRehat">
           <div class="tracker-header">
-            <div class="tracker-title">☕ Waktu Rehat <small id="countRehatLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
-            <span class="status-pill" id="statusRehat">Standby</span>
+            <div class="tracker-title"><span data-copy>☕ Waktu Rehat</span> <small id="countRehatLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
+            <span class="status-pill" id="statusRehat"><span data-copy>Standby</span></span>
           </div>
-          <div class="active-timer-info" id="infoRehat">Siap mencatat waktu Rehat</div>
+          <div class="active-timer-info" id="infoRehat"><span data-copy>Siap mencatat waktu Rehat</span></div>
           <div class="btn-group">
-            <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat">▶ Mulai Rehat</button>
-            <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat">⏹ Selesai</button>
+            <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat"><span data-copy>▶ Mulai Rehat</span></button>
+            <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat"><span data-copy>⏹ Selesai</span></button>
           </div>
         </div>
         <div class="tracker-box" id="boxKerja">
           <div class="tracker-header">
-            <div class="tracker-title">Waktu Kerja</div>
-            <span class="status-pill" id="statusKerja">Standby</span>
+            <div class="tracker-title"><span data-copy>Waktu Kerja</span></div>
+            <span class="status-pill" id="statusKerja"><span data-copy>Standby</span></span>
           </div>
-          <div class="active-timer-info" id="infoKerja">Siap mencatat waktu kerja</div>
+          <div class="active-timer-info" id="infoKerja"><span data-copy>Siap mencatat waktu kerja</span></div>
           <div class="btn-group">
-            <button type="button" class="btn-start-otw" id="btnStartKerja" data-guard-action="start-kerja">Mulai bekerja</button>
-            <button type="button" class="btn-stop" data-guard-action="stop-kerja">Selesai bekerja</button>
+            <button type="button" class="btn-start-otw" id="btnStartKerja" data-guard-action="start-kerja"><span data-copy>Mulai bekerja</span></button>
+            <button type="button" class="btn-stop" data-guard-action="stop-kerja"><span data-copy>Selesai bekerja</span></button>
           </div>
         </div>
       </section>
 
       <section class="card">
         <div class="section-header">
-          <h2 class="section-title">Log waktu</h2>
+          <h2 class="section-title"><span data-copy>Log waktu</span></h2>
           <div class="section-actions">
-            <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()">📑 Salin Excel/Sheets</button>
+            <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()"><span data-copy>📑 Salin Excel/Sheets</span></button>
             <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
           </div>
         </div>
-        <p class="db-caption">Milik: <strong id="dbUserBadge">-</strong></p>
+        <p class="db-caption"><span data-copy>Milik:</span> <strong id="dbUserBadge">-</strong></p>
 
-        <p id="dbEmpty" class="db-caption">Memuat log…</p>
+        <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
         <div class="table-scroll">
           <table class="db-table" id="dbTable">
             <thead id="dbTableHead"></thead>
@@ -873,18 +883,221 @@
       <label for="manualTime"></label>
       <input id="manualTime" type="time" required>
       <div class="btn-group">
-        <button type="button" class="btn-mini" onclick="this.closest('dialog').close()">Batal</button>
-        <button type="submit" class="btn-start-otw">Simpan jam</button>
+        <button type="button" class="btn-mini" onclick="this.closest('dialog').close()"><span data-copy>Batal</span></button>
+        <button type="submit" class="btn-start-otw"><span data-copy>Simpan jam</span></button>
       </div>
     </form>
   </dialog>
   <!-- Toast Notifikasi + Tombol Batalkan (Undo 10 Detik) -->
   <div class="toast" id="toast">
-    <span id="toastMsg">Tersalin!</span>
-    <button type="button" class="btn-undo" id="btnUndo" style="display:none;" onclick="undoLastAction()">↩ Batalkan</button>
+    <span id="toastMsg"><span data-copy>Tersalin!</span></span>
+    <button type="button" class="btn-undo" id="btnUndo" style="display:none;" onclick="undoLastAction()"><span data-copy>↩ Batalkan</span></button>
   </div>
 
   <script>
+
+    const translations = {
+  "Penanda Waktu Kerja — Tokyo (JST)": "Work Time Tracker — Tokyo (JST)",
+  "Memuat tanggal Tokyo...": "Loading the Tokyo date…",
+  "👤 Memeriksa perangkat...": "👤 Checking this device…",
+  "Perangkat: mendeteksi...": "Identifying this device…",
+  "📱 Perangkat Saya": "📱 My devices",
+  "🟡 Menghubungkan ke database...": "🟡 Connecting to the database…",
+  "Segarkan data dari Spreadsheet": "Refresh data from the spreadsheet",
+  "Pengaturan URL Apps Script": "Apps Script URL settings",
+  "🔔 Permintaan Masuk dari Perangkat Baru": "🔔 New device sign-in requests",
+  "📱 Perangkat Terdaftar pada Akun Anda": "📱 Devices registered to your account",
+  "Info perangkat & browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.": "Device and browser details help you identify each device. Select a device below to sign it out.",
+  "Tutup": "Close",
+  "⚙️ URL Database Google Apps Script": "⚙️ Google Apps Script database URL",
+  "Tempelkan URL Web App deployment dari Google Apps Script Anda.": "Paste your Google Apps Script web app URL.",
+  "URL Web App (": "Web app URL (",
+  "💾 Simpan & Hubungkan": "💾 Save and connect",
+  "Siapkan perangkat ini": "Set up this device",
+  "Masuk dengan akun lama": "Use an existing account",
+  "Lanjutkan catatan dari perangkat lain.": "Continue tracking from another device.",
+  "Pilih nama, lalu setujui permintaan di perangkat yang sudah terdaftar.": "Select your name and approve the request on a registered device.",
+  "Buat akun baru": "Create an account",
+  "Mulai catatan waktu atas nama sendiri.": "Start tracking time under your own name.",
+  "Nama pengguna": "Username",
+  "Contoh: Ari": "Example: Ari",
+  "Label perangkat (opsional)": "Device label (optional)",
+  "Contoh: HP kerja": "Example: Work phone",
+  "Daftar dan mulai": "Create account",
+  "Menunggu Konfirmasi dari Perangkat Lama...": "Waiting for approval from a registered device…",
+  "Silakan buka halaman web ini di perangkat lama Anda dan tekan tombol": "Open this page on your registered device and select",
+  "Konfirmasi": "Approve",
+  "Halaman ini mengecek persetujuan secara otomatis tanpa batas waktu.": "This page checks for approval automatically.",
+  "↻ Cek Sekarang": "↻ Check now",
+  "← Pilih Nama Lain": "← Choose another name",
+  "🚗 Waktu OTW": "🚗 Travel time",
+  "☕ Waktu Rehat": "☕ Break time",
+  "Waktu Kerja": "Work time",
+  "Standby": "Ready",
+  "Siap mencatat waktu OTW": "Ready to record travel time",
+  "Siap mencatat waktu Rehat": "Ready to record break time",
+  "Siap mencatat waktu kerja": "Ready to record work time",
+  "▶ Mulai OTW": "▶ Start travel",
+  "▶ Mulai Rehat": "▶ Start break",
+  "⏹ Selesai": "⏹ Finish",
+  "Mulai bekerja": "Start work",
+  "Selesai bekerja": "Finish work",
+  "Log waktu": "Time log",
+  "📑 Salin Excel/Sheets": "📑 Copy for Excel/Sheets",
+  "Milik:": "Account:",
+  "Memuat log…": "Loading time log…",
+  "Batal": "Cancel",
+  "Simpan jam": "Save time",
+  "Tersalin!": "Copied!",
+  "↩ Batalkan": "↩ Undo",
+  "Masukkan URL Google Apps Script yang valid": "Enter a valid Google Apps Script URL.",
+  "Tunggu hingga pencatatan selesai.": "Wait for the time entry to finish saving.",
+  "🔴 URL Apps Script belum diisi (Klik ⚙️)": "🔴 Set the Apps Script URL (select ⚙️).",
+  "URL Apps Script belum diatur": "The Apps Script URL is missing.",
+  "Gagal terhubung ke server": "Could not connect to the server.",
+  "🟡 Menyinkronkan...": "🟡 Syncing…",
+  "Data berhasil disegarkan": "Data refreshed.",
+  "Masukkan nama pengguna baru": "Enter a username.",
+  "🟡 Mendaftarkan pengguna baru...": "🟡 Creating your account…",
+  "🟢 Pendaftaran berhasil": "🟢 Account created.",
+  "🟡 Mengirim permintaan konfirmasi...": "🟡 Sending approval request…",
+  "🟢 Permintaan terkirim ke perangkat lama": "🟢 Request sent to your registered device.",
+  "🟡 Memproses keputusan...": "🟡 Processing your decision…",
+  "🟢 Tersimpan": "🟢 Saved.",
+  "Perangkat baru diizinkan!": "New device approved.",
+  "Permintaan perangkat ditolak": "Device request declined.",
+  "Keluarkan (logout) perangkat ini dari akun Anda? Anda harus konfirmasi ulang dari perangkat lain untuk masuk kembali.": "Sign out this device? You will need approval from another registered device to sign in again.",
+  "Keluarkan (logout) perangkat tersebut dari akun Anda?": "Sign out that device?",
+  "🟡 Mengeluarkan perangkat...": "🟡 Signing out device…",
+  "Perangkat ini telah di-logout": "This device was signed out.",
+  "🟢 Perangkat berhasil dikeluarkan": "🟢 Device signed out.",
+  "Perangkat berhasil di-logout": "Device signed out.",
+  "Beri nama/label untuk perangkat ini (contoh: HP Kerja, Laptop):": "Enter a device label, such as Work phone or Laptop.",
+  "🟡 Menyimpan label perangkat...": "🟡 Saving device label…",
+  "🟢 Label perangkat diperbarui": "🟢 Device label updated.",
+  "Label perangkat disimpan": "Device label saved.",
+  "Menyimpan ke Spreadsheet…": "Saving to the spreadsheet…",
+  "Terhubung ke Spreadsheet": "Connected to the spreadsheet",
+  "Jam disimpan.": "Time saved.",
+  "Waktu tercatat.": "Time recorded.",
+  "Perubahan dibatalkan.": "Change undone.",
+  "Isi jam": "Enter time",
+  "Tabel disalin!": "Table copied.",
+  "Gagal menyalin tabel": "Could not copy the table.",
+  "File CSV diunduh": "CSV downloaded.",
+  "Sedang OTW": "Traveling",
+  "Sedang Rehat": "On a break",
+  "Sedang bekerja": "Working",
+  "Maksimal (8/8)": "Full (8/8)",
+  "Maksimal (4/4)": "Full (4/4)",
+  "Kuota OTW hari ini penuh (8 sesi)": "All 8 travel slots are used today.",
+  "Kuota Rehat hari ini penuh (4 sesi)": "All 4 break slots are used today.",
+  "Belum ada jam tercatat.": "No times recorded yet.",
+  "⏳ Menunggu konfirmasi perangkat": "⏳ Waiting for device approval",
+  "Pengguna": "User",
+  "👤 Perangkat belum terdaftar": "👤 Device not registered",
+  "Belum ada akun terdaftar.": "No accounts registered yet.",
+  "Minta konfirmasi →": "Request approval →",
+  "✓ Konfirmasi": "✓ Approve",
+  "✕ Tolak": "✕ Decline",
+  "Diminta pada:": "Requested at:",
+  "Perangkat": "Device",
+  "Perangkat Ini": "This device",
+  "Aktif terakhir:": "Last active:",
+  "✏️ Ubah Label": "✏️ Rename",
+  "🚪 Logout Perangkat Ini": "🚪 Sign out device",
+  "Tanggal": "Date",
+  "Rehat": "Break",
+  "OTW": "Travel",
+  "Kerja": "Work",
+  "Mulai": "Start",
+  "Selesai": "End",
+  "Berjalan:": "Elapsed:",
+  "Mulai:": "Started:",
+  "🟢 Terhubung ke Spreadsheet ({time} JST)": "🟢 Connected to the spreadsheet ({time} JST)",
+  "Selamat datang, {name}!": "Welcome, {name}!",
+  "Permintaan konfirmasi dikirim ke perangkat milik {name}": "Approval request sent to a registered device for {name}.",
+  "Menunggu Konfirmasi dari Perangkat Milik {name}": "Waiting for approval from a device registered to {name}",
+  "Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.": "Sign-in request sent. Open this page on a registered device for {name} and select {approve}.",
+  "Perangkat baru {device} meminta masuk sebagai {name}.": "New device {device} is requesting to sign in as {name}.",
+  "Nama pengguna wajib diisi.": "A username is required.",
+  "Nama sudah terdaftar. Silakan pilih dari daftar untuk meminta konfirmasi perangkat.": "This name is already registered. Select it from the list to request device approval.",
+  "Akun pengguna tidak ditemukan.": "Account not found.",
+  "Keputusan tidak valid.": "Invalid decision.",
+  "Perangkat Anda tidak memiliki otoritas.": "This device is not authorized.",
+  "Permintaan tidak ditemukan.": "Request not found.",
+  "Bukan permintaan untuk akun Anda.": "This request belongs to another account.",
+  "Perangkat tidak dikenali.": "Device not recognized.",
+  "Perangkat target tidak ditemukan pada akun Anda.": "That device was not found in your account.",
+  "Perangkat target tidak ditemukan.": "That device was not found.",
+  "Tidak ada kolom kosong untuk menyelesaikan sesi aktif.": "No time slot is available to finish the active session.",
+  "Muat ulang halaman untuk memperbarui aplikasi.": "Reload the page to update the app.",
+  "Jenis catatan tidak valid.": "Invalid entry type.",
+  "Tanggal tidak valid.": "Invalid date.",
+  "Jam tidak valid.": "Invalid time.",
+  "Catatan sudah berubah. Segarkan tabel.": "This entry has changed. Refresh the table.",
+  "Jam tindakan mendahului sesi aktif.": "This time is earlier than the active session's start.",
+  "Kolom sesi hari ini sudah penuh.": "All session slots for today are used.",
+  "Undo sudah berakhir.": "The undo period has ended.",
+  "Catatan sudah berubah. Undo tidak diterapkan.": "The entry has changed and cannot be undone.",
+  "Perangkat ini belum disetujui.": "This device has not been approved.",
+  "Akun tidak ditemukan.": "Account not found.",
+  "Layanan tidak tersedia. Coba lagi.": "The service is unavailable. Try again."
+};
+    let language = 'id';
+
+    function t(message, values = {}) {
+      const template = language === 'en' && Object.hasOwn(translations, message) ? translations[message] : message;
+      return template.replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(values, key) ? values[key] : match);
+    }
+
+    function tableHeading(index, includeSide = true) {
+      if (index === 0) return t('Tanggal');
+      const [activity, number, side] = TABLE_HEADERS[index].split(' ');
+      const name = t(activity) + ' ' + number;
+      return includeSide ? name + ' ' + t(side) : name;
+    }
+
+    function serverMessage(message) {
+      if (message === 'UNAUTHORIZED_DEVICE') return t('Perangkat ini belum disetujui.');
+      if (message === 'USER_NOT_FOUND') return t('Akun tidak ditemukan.');
+      return message && Object.hasOwn(translations, message) ? t(message) : t('Layanan tidak tersedia. Coba lagi.');
+    }
+
+    function initializeLanguage() {
+      const picker = document.getElementById('languageSelect');
+      try { language = localStorage.getItem('tokyo_tracker_language') === 'en' ? 'en' : 'id'; } catch (_) {}
+      picker.value = language;
+      const texts = Array.from(document.querySelectorAll('[data-copy]'), node => [node, node.textContent]);
+      const attributes = [];
+      for (const attr of ['title','placeholder']) {
+        for (const node of document.querySelectorAll('[data-copy-' + attr + ']')) {
+          attributes.push([node,attr,node.getAttribute(attr)]);
+        }
+      }
+      const apply = () => {
+        document.documentElement.lang = language;
+        document.title = t('Penanda Waktu Kerja — Tokyo (JST)');
+        for (const [node, source] of texts) node.textContent = t(source);
+        for (const [node, attr, source] of attributes) node.setAttribute(attr, t(source));
+      };
+      apply();
+      picker.onchange = () => {
+        const status = document.getElementById('syncStatusText');
+        const message = status.textContent;
+        const source = Object.keys(translations).find(key => translations[key] === message) || message;
+        language = picker.value;
+        try { localStorage.setItem('tokyo_tracker_language', language); } catch (_) {}
+        apply();
+        renderAll();
+        if (/^🟢 (Terhubung ke Spreadsheet|Connected to the spreadsheet) /.test(message)) {
+          status.textContent = t('🟢 Terhubung ke Spreadsheet ({time} JST)', {time:getTokyoNowParts().shortTimeStr});
+        } else if (Object.hasOwn(translations, source)) {
+          status.textContent = t(source);
+        }
+      };
+    }
+
     // =========================================================
     // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
     // =========================================================
@@ -897,7 +1110,7 @@
     const MAX_OTW = 8;
 
     const TABLE_HEADERS = [
-      'Tanggal',
+      t('Tanggal'),
       'Rehat 1 Mulai', 'Rehat 1 Selesai',
       'Rehat 2 Mulai', 'Rehat 2 Selesai',
       'Rehat 3 Mulai', 'Rehat 3 Selesai',
@@ -935,7 +1148,7 @@
 
       const shortTimeStr = timeStr.slice(0, 5);
 
-      const fullDateLabel = new Intl.DateTimeFormat('id-ID', {
+      const fullDateLabel = new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'id-ID', {
         timeZone: TOKYO_TZ,
         weekday: 'long',
         day: 'numeric',
@@ -1028,11 +1241,11 @@
     function saveGasUrl() {
       const val = document.getElementById('gasUrlInput').value.trim();
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(val)) {
-        showToast('Masukkan URL Google Apps Script yang valid');
+        showToast(t('Masukkan URL Google Apps Script yang valid'));
         return;
       }
       if (timeActionPending) {
-        showToast('Tunggu hingga pencatatan selesai.');
+        showToast(t('Tunggu hingga pencatatan selesai.'));
         return;
       }
       if (val === getGasUrl()) {
@@ -1081,8 +1294,8 @@
       const gasUrl = getGasUrl();
       if (!gasUrl) {
         toggleApiPanel(true);
-        setSyncStatus('err', '🔴 URL Apps Script belum diisi (Klik ⚙️)');
-        throw new Error('URL Apps Script belum diatur');
+        setSyncStatus('err', t('🔴 URL Apps Script belum diisi (Klik ⚙️)'));
+        throw new Error(t('URL Apps Script belum diatur'));
       }
 
       const body = Object.assign({
@@ -1100,7 +1313,7 @@
 
       const data = await res.json();
       if (!data || !data.ok) {
-        throw new Error((data && data.error) || 'Gagal terhubung ke server');
+        throw new Error(serverMessage(data && data.error));
       }
       return data;
     }
@@ -1109,18 +1322,18 @@
       if (timeActionPending) return;
       const version = ++refreshVersion;
       if (!getGasUrl()) {
-        setSyncStatus('err', '🔴 URL Apps Script belum diisi (Klik ⚙️)');
+        setSyncStatus('err', t('🔴 URL Apps Script belum diisi (Klik ⚙️)'));
         toggleApiPanel(true);
         return;
       }
 
-      if (manual) setSyncStatus('busy', '🟡 Menyinkronkan...');
+      if (manual) setSyncStatus('busy', t('🟡 Menyinkronkan...'));
       try {
         const res = await callGasApi('bootstrap');
         if (version !== refreshVersion) return;
         applyServerResponse(res);
-        setSyncStatus('ok', `🟢 Terhubung ke Spreadsheet (${getTokyoNowParts().shortTimeStr} JST)`);
-        if (manual) showToast('Data berhasil disegarkan');
+        setSyncStatus('ok', t('🟢 Terhubung ke Spreadsheet ({time} JST)', {time:getTokyoNowParts().shortTimeStr}));
+        if (manual) showToast(t('Data berhasil disegarkan'));
       } catch (err) {
         if (version !== refreshVersion) return;
         console.error(err);
@@ -1168,17 +1381,17 @@
       const name = document.getElementById('newUserNameInput').value.trim();
       const customLabel = document.getElementById('newDeviceLabelInput').value.trim();
       if (!name) {
-        showToast('Masukkan nama pengguna baru');
+        showToast(t('Masukkan nama pengguna baru'));
         return;
       }
-      setSyncStatus('busy', '🟡 Mendaftarkan pengguna baru...');
+      setSyncStatus('busy', t('🟡 Mendaftarkan pengguna baru...'));
       try {
         const res = await callGasApi('registerNewUser', { name, customLabel });
         document.getElementById('newUserNameInput').value = '';
         document.getElementById('newDeviceLabelInput').value = '';
         applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Pendaftaran berhasil');
-        showToast(`Selamat datang, ${res.context.user.name}!`);
+        setSyncStatus('ok', t('🟢 Pendaftaran berhasil'));
+        showToast(t('Selamat datang, {name}!', {name:res.context.user.name}));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1186,12 +1399,12 @@
     }
 
     async function requestLinkToExistingUser(targetUserId, targetUserName) {
-      setSyncStatus('busy', '🟡 Mengirim permintaan konfirmasi...');
+      setSyncStatus('busy', t('🟡 Mengirim permintaan konfirmasi...'));
       try {
         const res = await callGasApi('requestDeviceLink', { targetUserId });
         applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Permintaan terkirim ke perangkat lama');
-        showToast(`Permintaan konfirmasi dikirim ke perangkat milik ${targetUserName}`);
+        setSyncStatus('ok', t('🟢 Permintaan terkirim ke perangkat lama'));
+        showToast(t('Permintaan konfirmasi dikirim ke perangkat milik {name}', {name:targetUserName}));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1206,12 +1419,12 @@
     }
 
     async function decideDeviceApproval(requestId, decision) {
-      setSyncStatus('busy', '🟡 Memproses keputusan...');
+      setSyncStatus('busy', t('🟡 Memproses keputusan...'));
       try {
         const res = await callGasApi('decideDeviceRequest', { requestId, decision });
         applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Tersimpan');
-        showToast(decision === 'APPROVED' ? 'Perangkat baru diizinkan!' : 'Permintaan perangkat ditolak');
+        setSyncStatus('ok', t('🟢 Tersimpan'));
+        showToast(decision === 'APPROVED' ? t('Perangkat baru diizinkan!') : t('Permintaan perangkat ditolak'));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1220,11 +1433,11 @@
 
     async function logoutSpecificDevice(targetDeviceToken, isCurrent) {
       const msg = isCurrent
-        ? 'Keluarkan (logout) perangkat ini dari akun Anda? Anda harus konfirmasi ulang dari perangkat lain untuk masuk kembali.'
-        : 'Keluarkan (logout) perangkat tersebut dari akun Anda?';
+        ? t('Keluarkan (logout) perangkat ini dari akun Anda? Anda harus konfirmasi ulang dari perangkat lain untuk masuk kembali.')
+        : t('Keluarkan (logout) perangkat tersebut dari akun Anda?');
       if (!confirm(msg)) return;
 
-      setSyncStatus('busy', '🟡 Mengeluarkan perangkat...');
+      setSyncStatus('busy', t('🟡 Mengeluarkan perangkat...'));
       try {
         const res = await callGasApi('logoutDevice', { targetDeviceToken });
         if (res.loggedOutSelf) {
@@ -1233,12 +1446,12 @@
           appState.context = null;
           toggleDevicesPanel(false);
           await refreshFromServer(false);
-          showToast('Perangkat ini telah di-logout');
+          showToast(t('Perangkat ini telah di-logout'));
           return;
         }
         applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Perangkat berhasil dikeluarkan');
-        showToast('Perangkat berhasil di-logout');
+        setSyncStatus('ok', t('🟢 Perangkat berhasil dikeluarkan'));
+        showToast(t('Perangkat berhasil di-logout'));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1246,17 +1459,17 @@
     }
 
     async function renameSpecificDevice(targetDeviceToken, currentLabel) {
-      const nextLabel = prompt('Beri nama/label untuk perangkat ini (contoh: HP Kerja, Laptop):', currentLabel || '');
+      const nextLabel = prompt(t('Beri nama/label untuk perangkat ini (contoh: HP Kerja, Laptop):'), currentLabel || '');
       if (nextLabel === null) return;
-      setSyncStatus('busy', '🟡 Menyimpan label perangkat...');
+      setSyncStatus('busy', t('🟡 Menyimpan label perangkat...'));
       try {
         const res = await callGasApi('renameDevice', {
           targetDeviceToken,
           customLabel: nextLabel.trim()
         });
         applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Label perangkat diperbarui');
-        showToast('Label perangkat disimpan');
+        setSyncStatus('ok', t('🟢 Label perangkat diperbarui'));
+        showToast(t('Label perangkat disimpan'));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1308,15 +1521,15 @@
       if (timeActionPending || !['LOADING','AUTHORIZED'].includes(appState.status)) return;
       timeActionPending = true;
       refreshVersion++;
-      setSyncStatus('busy', 'Menyimpan ke Spreadsheet…');
+      setSyncStatus('busy', t('Menyimpan ke Spreadsheet…'));
       try {
         const response = await callGasApi(action, {
           ...args, actionId:createActionId(), pressedAt:Date.now()
         });
         applyServerResponse(response);
         undoId = response.undoId || null;
-        setSyncStatus('ok', 'Terhubung ke Spreadsheet');
-        showToast(action === 'editTime' ? 'Jam disimpan.' : 'Waktu tercatat.', Boolean(undoId));
+        setSyncStatus('ok', t('Terhubung ke Spreadsheet'));
+        showToast(action === 'editTime' ? t('Jam disimpan.') : t('Waktu tercatat.'), Boolean(undoId));
       } catch (err) {
         setSyncStatus('err', err.message);
         showToast(err.message);
@@ -1334,7 +1547,7 @@
       refreshVersion++;
       try {
         applyServerResponse(await callGasApi('undoTime', {undoId:id}));
-        showToast('Perubahan dibatalkan.');
+        showToast(t('Perubahan dibatalkan.'));
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1352,12 +1565,12 @@
       document.getElementById('dbEmpty').hidden = filledRows.length > 0;
       document.getElementById('dbTable').hidden = filledRows.length === 0;
       document.getElementById('dbTableHead').innerHTML =
-        '<tr><th scope="col" rowspan="2">Tanggal</th>' + pairs.map(col => {
+        '<tr><th scope="col" rowspan="2">' + t('Tanggal') + '</th>' + pairs.map(col => {
           const style = col < 9 ? 'th-rehat' : col < 25 ? 'th-otw' : 'th-kerja';
           return '<th class="' + style + '" scope="colgroup" colspan="2">' +
-            TABLE_HEADERS[col].replace(' Mulai','') + '</th>';
+            tableHeading(col, false) + '</th>';
         }).join('') + '</tr><tr>' +
-        pairs.map(() => '<th scope="col">Mulai</th><th scope="col">Selesai</th>').join('') + '</tr>';
+        pairs.map(() => '<th scope="col">' + t('Mulai') + '</th><th scope="col">' + t('Selesai') + '</th>').join('') + '</tr>';
       const tbody = document.getElementById('dbTableBody');
       tbody.replaceChildren();
       for (const row of filledRows) {
@@ -1377,8 +1590,8 @@
             const edit = document.createElement('button');
             edit.type = 'button';
             edit.className = 'time-edit';
-            edit.textContent = 'Isi jam';
-            edit.setAttribute('aria-label', TABLE_HEADERS[index] + ' ' + row[0]);
+            edit.textContent = t('Isi jam');
+            edit.setAttribute('aria-label', tableHeading(index) + ' ' + row[0]);
             edit.onclick = () => openTimeEditor(row[0],index,other);
             td.replaceChildren(edit);
           }
@@ -1388,7 +1601,7 @@
 
     function openTimeEditor(dateKey, column, expected) {
       const dialog = document.getElementById('timeEditor');
-      dialog.querySelector('label').textContent = TABLE_HEADERS[column] + ' · ' + dateKey + ' (JST)';
+      dialog.querySelector('label').textContent = tableHeading(column) + ' · ' + dateKey + ' (JST)';
       const input = dialog.querySelector('input');
       input.value = '';
       dialog.querySelector('form').onsubmit = event => {
@@ -1433,19 +1646,19 @@
       if (!appState.context) return;
       const rows = appState.context.rows25 || [];
       const tsvLines = [
-        TABLE_HEADERS.join('\t'),
+        TABLE_HEADERS.map((header,index) => tableHeading(index)).join('\t'),
         ...rows.map(r => r.join('\t'))
       ];
       navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
-        showToast('Tabel disalin!');
-      }).catch(() => showToast('Gagal menyalin tabel'));
+        showToast(t('Tabel disalin!'));
+      }).catch(() => showToast(t('Gagal menyalin tabel')));
     }
 
     function downloadCSV() {
       if (!appState.context) return;
       const rows = appState.context.rows25 || [];
       const csvLines = [
-        TABLE_HEADERS.join(','),
+        TABLE_HEADERS.map((header,index) => tableHeading(index)).join(','),
         ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
       ];
       const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1457,7 +1670,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('File CSV diunduh');
+      showToast(t('File CSV diunduh'));
     }
 
     // =========================================================
@@ -1502,17 +1715,17 @@
 
       const work = appState.context?.activeWorkSession;
       if (work) document.getElementById('infoKerja').textContent =
-        'Mulai: ' + work.startTime + ' JST · Berjalan: ' + formatDurationLive(now.timestamp - work.startTs);
+        t('Mulai:') + ' ' + work.startTime + ' JST · ' + t('Berjalan:') + ' ' + formatDurationLive(now.timestamp - work.startTs);
       const active = appState.context && appState.context.activeSession;
       if (!active) return;
 
       const elapsed = now.timestamp - active.startTs;
       if (active.type === 'otw') {
         document.getElementById('infoOtw').innerHTML =
-          `Mulai: <strong>${active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
+          `${t('Mulai:')} <strong>${escapeHtml(active.startTime)} JST</strong> • ${t('Berjalan:')} <strong>${formatDurationLive(elapsed)}</strong>`;
       } else if (active.type === 'rehat') {
         document.getElementById('infoRehat').innerHTML =
-          `Mulai: <strong>${active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
+          `${t('Mulai:')} <strong>${escapeHtml(active.startTime)} JST</strong> • ${t('Berjalan:')} <strong>${formatDurationLive(elapsed)}</strong>`;
       }
     }
 
@@ -1542,12 +1755,12 @@
             return `
               <div class="approval-item">
                 <div class="approval-meta">
-                  Perangkat baru <strong>${escapeHtml(req.newDeviceInfo)} (#${reqTok})</strong> meminta masuk sebagai <strong>${escapeHtml(ctx.user.name)}</strong>.<br>
-                  <span style="color:#64748b;">Diminta pada: ${escapeHtml(req.requestedAt)}</span>
+                  ${t('Perangkat baru {device} meminta masuk sebagai {name}.', {device:'<strong>'+escapeHtml(req.newDeviceInfo)+' (#'+reqTok+')</strong>',name:'<strong>'+escapeHtml(ctx.user.name)+'</strong>'})}<br>
+                  <span style="color:#64748b;">${t("Diminta pada:")} ${escapeHtml(req.requestedAt)}</span>
                 </div>
                 <div class="btn-group">
-                  <button type="button" class="btn-approve" onclick="decideDeviceApproval('${req.requestId}', 'APPROVED')">✓ Konfirmasi</button>
-                  <button type="button" class="btn-reject" onclick="decideDeviceApproval('${req.requestId}', 'REJECTED')">✕ Tolak</button>
+                  <button type="button" class="btn-approve" onclick="decideDeviceApproval('${req.requestId}', 'APPROVED')">${t("✓ Konfirmasi")}</button>
+                  <button type="button" class="btn-reject" onclick="decideDeviceApproval('${req.requestId}', 'REJECTED')">${t("✕ Tolak")}</button>
                 </div>
               </div>
             `;
@@ -1564,14 +1777,14 @@
             <div class="device-card-item ${d.isCurrent ? 'current' : ''}">
               <div class="device-card-top">
                 <div>
-                  <div class="device-card-title">${escapeHtml(d.customLabel || 'Perangkat')} (#${dTok})</div>
-                  <div class="device-card-sub">${escapeHtml(d.deviceInfo)}<br>Aktif terakhir: ${escapeHtml(d.lastActiveJst)}</div>
+                  <div class="device-card-title">${escapeHtml(d.customLabel || t('Perangkat'))} (#${dTok})</div>
+                  <div class="device-card-sub">${escapeHtml(d.deviceInfo)}<br>${t("Aktif terakhir:")} ${escapeHtml(d.lastActiveJst)}</div>
                 </div>
-                ${d.isCurrent ? '<span class="badge-current">Perangkat Ini</span>' : ''}
+                ${d.isCurrent ? `<span class="badge-current">${t('Perangkat Ini')}</span>` : ''}
               </div>
               <div class="btn-group">
-                <button type="button" class="btn-mini" onclick="renameSpecificDevice('${d.deviceToken}', '${escapeHtml(d.customLabel || '')}')">✏️ Ubah Label</button>
-                <button type="button" class="btn-mini btn-mini-danger" onclick="logoutSpecificDevice('${d.deviceToken}', ${d.isCurrent})">🚪 Logout Perangkat Ini</button>
+                <button type="button" class="btn-mini" onclick="renameSpecificDevice('${d.deviceToken}', '${escapeHtml(d.customLabel || '')}')">${t("✏️ Ubah Label")}</button>
+                <button type="button" class="btn-mini btn-mini-danger" onclick="logoutSpecificDevice('${d.deviceToken}', ${d.isCurrent})">${t("🚪 Logout Perangkat Ini")}</button>
               </div>
             </div>
           `;
@@ -1594,19 +1807,19 @@
 
         if (isOtwActive) {
           boxOtw.classList.add('otw-active');
-          statusOtw.textContent = 'Sedang OTW';
+          statusOtw.textContent = t('Sedang OTW');
           statusOtw.className = 'status-pill running-otw';
           btnStartOtw.disabled = true;
           btnStopOtw.disabled = false;
         } else {
           boxOtw.classList.remove('otw-active');
-          statusOtw.textContent = otw.length >= MAX_OTW ? 'Maksimal (8/8)' : 'Standby';
+          statusOtw.textContent = otw.length >= MAX_OTW ? t('Maksimal (8/8)') : t('Standby');
           statusOtw.className = 'status-pill';
           btnStartOtw.disabled = otw.length >= MAX_OTW;
           btnStopOtw.disabled = false;
           document.getElementById('infoOtw').textContent = otw.length >= MAX_OTW
-            ? 'Kuota OTW hari ini penuh (8 sesi)'
-            : 'Siap mencatat waktu OTW';
+            ? t('Kuota OTW hari ini penuh (8 sesi)')
+            : t('Siap mencatat waktu OTW');
         }
 
         const boxRehat = document.getElementById('boxRehat');
@@ -1616,29 +1829,29 @@
 
         if (isRehatActive) {
           boxRehat.classList.add('rehat-active');
-          statusRehat.textContent = 'Sedang Rehat';
+          statusRehat.textContent = t('Sedang Rehat');
           statusRehat.className = 'status-pill running-rehat';
           btnStartRehat.disabled = true;
           btnStopRehat.disabled = false;
         } else {
           boxRehat.classList.remove('rehat-active');
-          statusRehat.textContent = rehat.length >= MAX_REHAT ? 'Maksimal (4/4)' : 'Standby';
+          statusRehat.textContent = rehat.length >= MAX_REHAT ? t('Maksimal (4/4)') : t('Standby');
           statusRehat.className = 'status-pill';
           btnStartRehat.disabled = rehat.length >= MAX_REHAT;
           btnStopRehat.disabled = false;
           document.getElementById('infoRehat').textContent = rehat.length >= MAX_REHAT
-            ? 'Kuota Rehat hari ini penuh (4 sesi)'
-            : 'Siap mencatat waktu Rehat';
+            ? t('Kuota Rehat hari ini penuh (4 sesi)')
+            : t('Siap mencatat waktu Rehat');
         }
 
         const work = ctx.activeWorkSession;
-        document.getElementById('statusKerja').textContent = work ? 'Sedang bekerja' : 'Standby';
+        document.getElementById('statusKerja').textContent = work ? t('Sedang bekerja') : t('Standby');
         document.getElementById('btnStartKerja').disabled = Boolean(work);
-        if (!work) document.getElementById('infoKerja').textContent = 'Siap mencatat waktu kerja';
-        document.getElementById('dbEmpty').textContent = 'Belum ada jam tercatat.';
+        if (!work) document.getElementById('infoKerja').textContent = t('Siap mencatat waktu kerja');
+        document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
         renderLogTable(ctx.rows25 || []);
       } else if (appState.status === 'PENDING_APPROVAL') {
-        document.getElementById('activeUserLabel').textContent = '⏳ Menunggu konfirmasi perangkat';
+        document.getElementById('activeUserLabel').textContent = t('⏳ Menunggu konfirmasi perangkat');
         btnDevices.style.display = 'none';
         approvalBanner.style.display = 'none';
         mainArea.style.display = 'none';
@@ -1646,13 +1859,13 @@
         document.getElementById('onboardingSelectView').style.display = 'none';
         document.getElementById('onboardingPendingView').style.display = 'flex';
 
-        const targetName = (appState.pendingRequest && appState.pendingRequest.targetUserName) || 'Pengguna';
-        document.getElementById('pendingTitleText').textContent = `Menunggu Konfirmasi dari Perangkat Milik ${targetName}`;
+        const targetName = (appState.pendingRequest && appState.pendingRequest.targetUserName) || t('Pengguna');
+        document.getElementById('pendingTitleText').textContent = t('Menunggu Konfirmasi dari Perangkat Milik {name}', {name:targetName});
         document.getElementById('pendingDescText').innerHTML =
-          `Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik <strong>${escapeHtml(targetName)}</strong> lalu tekan <strong>Konfirmasi</strong>.`;
+          t('Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.', {name:'<strong>'+escapeHtml(targetName)+'</strong>', approve:'<strong>'+t('Konfirmasi')+'</strong>'});
 
       } else if (appState.status === 'UNREGISTERED') {
-        document.getElementById('activeUserLabel').textContent = '👤 Perangkat belum terdaftar';
+        document.getElementById('activeUserLabel').textContent = t('👤 Perangkat belum terdaftar');
         btnDevices.style.display = 'none';
         approvalBanner.style.display = 'none';
         mainArea.style.display = 'none';
@@ -1668,7 +1881,7 @@
           container.dataset.ready = 'true';
         }
         container.replaceChildren();
-        if (!users.length) container.textContent = 'Belum ada akun terdaftar.';
+        if (!users.length) container.textContent = t('Belum ada akun terdaftar.');
         for (const user of users) {
           const button = document.createElement('button');
           button.type = 'button';
@@ -1677,7 +1890,7 @@
           name.textContent = user.name;
           const action = document.createElement('span');
           action.className = 'account-request';
-          action.textContent = 'Minta konfirmasi →';
+          action.textContent = t('Minta konfirmasi →');
           button.append(name, action);
           button.onclick = () => requestLinkToExistingUser(user.userId, user.name);
           container.append(button);
@@ -1688,6 +1901,7 @@
     }
 
     // Inisialisasi
+    initializeLanguage();
     setupTimeButtons();
     renderAll();
     updateClockAndTimers();
