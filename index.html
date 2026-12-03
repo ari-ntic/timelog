@@ -2,7 +2,6 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <!-- Mengizinkan cubit (pinch-to-zoom) di HP tanpa batas maksimum -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <title>Penanda Waktu Kerja — Tokyo (JST)</title>
   <style>
@@ -20,6 +19,7 @@
       --rehat-soft: #fffbeb;
       --stop-primary: #dc2626;
       --stop-hover: #b91c1c;
+      --confirm-bg: #0f172a;
       --radius-lg: 18px;
       --radius-md: 12px;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
@@ -39,10 +39,10 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 20px 14px 56px;
+      padding: 20px 16px 76px;
     }
 
-    /* 1 Kolom tunggal di PC maupun HP, lebar menyesuaikan & pas di tengah */
+    /* 1 Kolom Tunggal Presisi di Tengah (PC & HP Identik) */
     .app-container {
       width: 100%;
       max-width: 480px;
@@ -59,7 +59,7 @@
       box-shadow: var(--shadow);
     }
 
-    /* Header Jam Tokyo */
+    /* Header Jam Tokyo & Info User/Device */
     .clock-card {
       text-align: center;
       background: linear-gradient(145deg, #0f172a, #1e293b);
@@ -103,27 +103,152 @@
       color: #cbd5e1;
     }
 
-    /* Kontrol OTW & Rehat */
+    .user-device-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .user-info-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .user-name-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-id-label {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .sync-status {
+      color: #cbd5e1;
+      text-align: left;
+    }
+    .sync-status.ok { color: #86efac; }
+    .sync-status.err { color: #fca5a5; }
+    .sync-status.busy { color: #fde047; }
+
+    .btn-header-mini {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .btn-header-mini:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Panel Pengaturan GitHub & Panel Ganti/Daftar User */
+    .drawer-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      border: 2px solid #3b82f6;
+      background: #f8fafc;
+    }
+    .drawer-panel.open { display: flex; }
+
+    .drawer-panel h3 {
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+    .drawer-panel p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .user-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .user-chip {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .user-chip.active {
+      background: var(--otw-primary);
+      color: #ffffff;
+      border-color: var(--otw-primary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    /* Kontrol OTW & Rehat (Dengan Jarak Aman Anti-Salah Sentuh) */
     .control-section {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .rule-note {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-muted);
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       text-align: center;
+      line-height: 1.45;
     }
 
     .tracker-box {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 18px 16px;
       transition: all 0.2s ease;
     }
 
@@ -141,7 +266,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       gap: 8px;
     }
 
@@ -150,7 +275,7 @@
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .status-pill {
@@ -161,12 +286,10 @@
       background: #e2e8f0;
       color: #475569;
     }
-
     .status-pill.running-otw {
       background: var(--otw-primary);
       color: #ffffff;
     }
-
     .status-pill.running-rehat {
       background: var(--rehat-primary);
       color: #ffffff;
@@ -175,41 +298,39 @@
     .active-timer-info {
       font-size: 0.88rem;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       font-variant-numeric: tabular-nums;
     }
+    .active-timer-info strong { color: var(--text-main); }
 
-    .active-timer-info strong {
-      color: var(--text-main);
-    }
-
+    /* Jarak aman antar tombol 14px & area sentuh lega */
     .btn-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 14px;
     }
 
     button {
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      padding: 12px 14px;
+      padding: 13px 12px;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
+    button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
@@ -230,6 +351,19 @@
       color: #ffffff;
     }
     .btn-stop:hover:not(:disabled) { background: var(--stop-hover); }
+
+    /* Mode Konfirmasi Ketuk Ke-2 pada Tombol Aksi */
+    button.awaiting-confirm {
+      background: var(--confirm-bg) !important;
+      color: #fde047 !important;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+      animation: pulseConfirm 0.9s infinite alternate;
+    }
+
+    @keyframes pulseConfirm {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
 
     /* Log Riwayat Harian */
     .section-header {
@@ -254,7 +388,7 @@
 
     .btn-mini {
       font-size: 0.76rem;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       background: #f1f5f9;
       color: #334155;
@@ -315,7 +449,6 @@
       font-size: 0.82rem;
       font-weight: 700;
     }
-
     .type-otw .log-item-badge { color: var(--otw-primary); }
     .type-rehat .log-item-badge { color: var(--rehat-primary); }
 
@@ -328,7 +461,7 @@
     .btn-delete-item {
       background: transparent;
       color: #94a3b8;
-      padding: 6px 8px;
+      padding: 8px 10px;
       font-size: 0.9rem;
       border-radius: 8px;
     }
@@ -373,14 +506,8 @@
       color: #ffffff;
       font-weight: 700;
     }
-
-    table.db-table thead th.th-rehat {
-      background: #92400e;
-    }
-
-    table.db-table thead th.th-otw {
-      background: #1e40af;
-    }
+    table.db-table thead th.th-rehat { background: #92400e; }
+    table.db-table thead th.th-otw { background: #1e40af; }
 
     table.db-table tbody td.col-date {
       font-weight: 700;
@@ -390,40 +517,53 @@
       z-index: 1;
     }
 
-    table.db-table tbody td.cell-empty {
-      color: #94a3b8;
-    }
+    table.db-table tbody td.cell-empty { color: #94a3b8; }
 
+    /* Toast dengan Tombol Undo 10 Detik */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%) translateY(24px);
       background: #0f172a;
       color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.84rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
       z-index: 100;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-      text-align: center;
-      max-width: 90%;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(460px, 92vw);
     }
 
     .toast.show {
       opacity: 1;
+      pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
+
+    .btn-undo {
+      background: #facc15;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .btn-undo:hover { background: #fde047; }
   </style>
 </head>
 <body>
 
   <main class="app-container">
-    <!-- Kartu Jam Tokyo -->
+    <!-- Kartu Jam Tokyo, Profil Pengguna, & Status GitHub -->
     <section class="card clock-card">
       <div class="tz-badge">
         <span class="live-dot"></span>
@@ -431,12 +571,71 @@
       </div>
       <div class="tokyo-time" id="tokyoClock">--:--:--</div>
       <div class="tokyo-date" id="tokyoDate">Memuat tanggal Tokyo...</div>
+
+      <!-- Identitas User & Device Recognition -->
+      <div class="user-device-bar">
+        <div class="user-info-text">
+          <span class="user-name-label" id="activeUserLabel">👤 Memuat pengguna...</span>
+          <span class="device-id-label" id="deviceInfoLabel">Perangkat: mendeteksi...</span>
+        </div>
+        <button type="button" class="btn-header-mini" onclick="toggleUserPanel()">👤 Ganti / User Baru</button>
+      </div>
+
+      <!-- Status Sinkronisasi GitHub -->
+      <div class="sync-bar">
+        <span class="sync-status" id="syncStatusText">⚪ Mode lokal</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-header-mini" onclick="pullFromGitHub(true)" title="Sinkronkan ulang dari GitHub">↻</button>
+          <button type="button" class="btn-header-mini" onclick="toggleGhPanel()">⚙️ GitHub DB</button>
+        </div>
+      </div>
     </section>
 
-    <!-- Kartu Tombol Mulai & Selesai -->
+    <!-- Panel Pilih / Tambah Pengguna (Terikat ke Perangkat) -->
+    <section class="card drawer-panel" id="userPanel">
+      <h3>👤 Pilih atau Tambah Pengguna</h3>
+      <p>Perangkat ini dikenali lintas-browser. Setiap pengguna memiliki data log &amp; tabel 25 kolom masing-masing serta melanjutkan sesi aktifnya sendiri.</p>
+      <div class="user-chips" id="userChipsList"></div>
+      <div class="form-group">
+        <label for="newUserNameInput">Buat Profil Pengguna Baru</label>
+        <input type="text" id="newUserNameInput" placeholder="Masukkan nama pengguna (contoh: Ari)">
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-start-otw" onclick="registerOrSwitchNewUser()">✓ Gunakan Nama Ini</button>
+        <button type="button" class="btn-mini" id="btnCloseUserPanel" onclick="toggleUserPanel(false)">Tutup</button>
+      </div>
+    </section>
+
+    <!-- Panel Konfigurasi Database GitHub -->
+    <section class="card drawer-panel" id="ghPanel">
+      <h3>⚙️ Pengaturan Database GitHub</h3>
+      <p>Data disimpan ke file <code>database.json</code> &amp; <code>database.csv</code> di repositori GitHub Anda agar tidak hilang dan sinkron antarperangkat.</p>
+      <div class="form-group">
+        <label for="ghOwner">Username GitHub</label>
+        <input type="text" id="ghOwner" placeholder="contoh: ari-ntic">
+      </div>
+      <div class="form-group">
+        <label for="ghRepo">Nama Repositori</label>
+        <input type="text" id="ghRepo" placeholder="contoh: penanda-waktu">
+      </div>
+      <div class="form-group">
+        <label for="ghBranch">Branch</label>
+        <input type="text" id="ghBranch" value="main" placeholder="main">
+      </div>
+      <div class="form-group">
+        <label for="ghToken">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
+        <input type="password" id="ghToken" placeholder="github_pat_...">
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-start-otw" onclick="saveGhConfig()">💾 Simpan &amp; Hubungkan</button>
+        <button type="button" class="btn-mini" onclick="toggleGhPanel(false)">Tutup</button>
+      </div>
+    </section>
+
+    <!-- Kartu Kontrol OTW & Rehat (Dengan Perlindungan Anti-Salah Pencet) -->
     <section class="card control-section">
       <div class="rule-note">
-        ℹ️ <strong>OTW</strong> &amp; <strong>Rehat</strong> tidak berjalan bersamaan. Memulai salah satu akan otomatis menghentikan yang sedang aktif.
+        🛡️ <strong>Keamanan Sentuh:</strong> Ketuk <strong>2 kali</strong> dalam 3 detik untuk konfirmasi (aman saat geser layar). OTW &amp; Rehat otomatis bergantian jika bertabrakan.
       </div>
 
       <!-- Bagian OTW -->
@@ -447,8 +646,8 @@
         </div>
         <div class="active-timer-info" id="infoOtw">Siap mencatat waktu OTW</div>
         <div class="btn-group">
-          <button type="button" class="btn-start-otw" id="btnStartOtw" onclick="startSession('otw')">▶ Mulai OTW</button>
-          <button type="button" class="btn-stop" id="btnStopOtw" onclick="stopSession('otw')" disabled>⏹ Selesai</button>
+          <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw">▶ Mulai OTW</button>
+          <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw" disabled>⏹ Selesai</button>
         </div>
       </div>
 
@@ -460,16 +659,16 @@
         </div>
         <div class="active-timer-info" id="infoRehat">Siap mencatat waktu Rehat</div>
         <div class="btn-group">
-          <button type="button" class="btn-start-rehat" id="btnStartRehat" onclick="startSession('rehat')">▶ Mulai Rehat</button>
-          <button type="button" class="btn-stop" id="btnStopRehat" onclick="stopSession('rehat')" disabled>⏹ Selesai</button>
+          <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat">▶ Mulai Rehat</button>
+          <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat" disabled>⏹ Selesai</button>
         </div>
       </div>
     </section>
 
-    <!-- Kartu Log Jam Mulai & Selesai Hari Ini -->
+    <!-- Kartu Log Hari Ini -->
     <section class="card">
       <div class="section-header">
-        <h2 class="section-title">📋 Log Hari Ini</h2>
+        <h2 class="section-title">📋 Log Hari Ini (<span id="logUserBadge">-</span>)</h2>
         <div class="section-actions">
           <button type="button" class="btn-mini" onclick="copyTextLog()">📋 Salin Teks</button>
           <button type="button" class="btn-mini btn-mini-danger" onclick="clearTodayLogs()">🗑 Reset Hari Ini</button>
@@ -481,16 +680,16 @@
       </div>
     </section>
 
-    <!-- Kartu Database Tabel 25 Kolom (1 Sel = 1 Jam, Kosong = -) -->
+    <!-- Kartu Database Tabel 25 Kolom -->
     <section class="card">
       <div class="section-header">
         <h2 class="section-title">🗄️ Database Tabel (25 Kolom)</h2>
         <div class="section-actions">
-          <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()">📑 Salin ke Excel/Sheets</button>
+          <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()">📑 Salin Excel/Sheets</button>
           <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
         </div>
       </div>
-      <p class="db-caption">Urutan: Tanggal → Rehat 1–4 (Mulai &amp; Selesai) → OTW 1–8 (Mulai &amp; Selesai). Sel kosong otomatis diisi <strong>-</strong>.</p>
+      <p class="db-caption">Milik: <strong id="dbUserBadge">-</strong> • 1 sel = 1 jam, sel kosong = <strong>-</strong>.</p>
 
       <div class="table-scroll">
         <table class="db-table" id="dbTable">
@@ -501,15 +700,19 @@
     </section>
   </main>
 
-  <div class="toast" id="toast">Tersalin!</div>
+  <!-- Toast Notifikasi + Tombol Batalkan (Undo 10 Detik) -->
+  <div class="toast" id="toast">
+    <span id="toastMsg">Tersalin!</span>
+    <button type="button" class="btn-undo" id="btnUndo" style="display:none;" onclick="undoLastAction()">↩ Batalkan</button>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'tokyo_work_time_db_v3';
+    const STORAGE_KEY = 'tokyo_work_time_multiuser_v5';
+    const GH_CFG_KEY = 'tokyo_work_time_gh_cfg_v1';
     const TOKYO_TZ = 'Asia/Tokyo';
     const MAX_REHAT = 4;
     const MAX_OTW = 8;
 
-    // Header 25 kolom sesuai aturan
     const TABLE_HEADERS = [
       'Tanggal',
       'Rehat 1 Mulai', 'Rehat 1 Selesai',
@@ -526,13 +729,16 @@
       'OTW 8 Mulai', 'OTW 8 Selesai'
     ];
 
+    // =========================================================
+    // 1. ZONA WAKTU TOKYO (JST)
+    // =========================================================
     function getTokyoNowParts(dateObj = new Date()) {
       const dateStr = new Intl.DateTimeFormat('en-CA', {
         timeZone: TOKYO_TZ,
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
-      }).format(dateObj); // YYYY-MM-DD
+      }).format(dateObj);
 
       const timeStr = new Intl.DateTimeFormat('en-GB', {
         timeZone: TOKYO_TZ,
@@ -540,9 +746,9 @@
         minute: '2-digit',
         second: '2-digit',
         hour12: false
-      }).format(dateObj); // HH:MM:SS
+      }).format(dateObj);
 
-      const shortTimeStr = timeStr.slice(0, 5); // HH:MM
+      const shortTimeStr = timeStr.slice(0, 5);
 
       const fullDateLabel = new Intl.DateTimeFormat('id-ID', {
         timeZone: TOKYO_TZ,
@@ -561,145 +767,451 @@
       };
     }
 
-    // Struktur penyimpanan multi-tanggal:
-    // { active: { dateKey, otw, rehat }, days: { "YYYY-MM-DD": [ { id, type, startTime, endTime }, ... ] } }
-    function loadState() {
-      const todayKey = getTokyoNowParts().dateKey;
+    // =========================================================
+    // 2. PENGENALAN PERANGKAT LINTAS-BROWSER (DEVICE FINGERPRINT)
+    // =========================================================
+    function computeDeviceFingerprint() {
+      const screenW = Math.min(screen.width || 0, screen.height || 0);
+      const screenH = Math.max(screen.width || 0, screen.height || 0);
+      const dpr = Math.round((window.devicePixelRatio || 1) * 100);
+      const depth = screen.colorDepth || 24;
+      const cores = navigator.hardwareConcurrency || 0;
+      const mem = navigator.deviceMemory || 0;
+      const touch = navigator.maxTouchPoints || 0;
+      const platform = (navigator.platform || '').toLowerCase();
+
+      // Canvas ringan berbasis GPU/OS perangkat (konsisten antarbrowser di perangkat yang sama)
+      let canvasSig = '';
+      try {
+        const c = document.createElement('canvas');
+        c.width = 120;
+        c.height = 24;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 120, 24);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('JST-DEV-ID', 4, 17);
+        canvasSig = c.toDataURL().slice(-32);
+      } catch (e) {}
+
+      const rawSig = [screenW, screenH, dpr, depth, cores, mem, touch, platform, canvasSig].join('|');
+      let hash = 2166136261;
+      for (let i = 0; i < rawSig.length; i++) {
+        hash ^= rawSig.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const hexId = (hash >>> 0).toString(16).padStart(8, '0');
+      const isMobile = touch > 0 || screenW <= 600;
+      const label = `${isMobile ? 'Mobile' : 'PC'} • ${screenW}x${screenH}`;
+
+      return {
+        deviceId: 'dev_' + hexId,
+        deviceLabel: label
+      };
+    }
+
+    const DEVICE_INFO = computeDeviceFingerprint();
+
+    // =========================================================
+    // 3. STATE MULTI-USER & STORAGE
+    // =========================================================
+    function loadGhConfig() {
+      let defaultOwner = '';
+      let defaultRepo = '';
+      if (location.hostname.endsWith('.github.io')) {
+        defaultOwner = location.hostname.replace('.github.io', '');
+        const seg = location.pathname.split('/').filter(Boolean);
+        if (seg.length > 0) defaultRepo = seg[0];
+      }
+
+      try {
+        const raw = localStorage.getItem(GH_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            owner: parsed.owner || defaultOwner,
+            repo: parsed.repo || defaultRepo,
+            branch: parsed.branch || 'main',
+            token: parsed.token || ''
+          };
+        }
+      } catch (e) {}
+      return { owner: defaultOwner, repo: defaultRepo, branch: 'main', token: '' };
+    }
+
+    let ghConfig = loadGhConfig();
+
+    function loadDatabase() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.days === 'object') {
-            if (!parsed.active) parsed.active = { dateKey: todayKey, otw: null, rehat: null };
-            if (!parsed.days[todayKey]) parsed.days[todayKey] = [];
+          if (parsed && typeof parsed.users === 'object' && typeof parsed.devices === 'object') {
             return parsed;
           }
         }
       } catch (e) {}
       return {
-        active: { dateKey: todayKey, otw: null, rehat: null },
-        days: { [todayKey]: [] }
+        devices: {},
+        users: {},
+        updatedAt: 0
       };
     }
 
-    let state = loadState();
+    let db = loadDatabase();
+    let currentUserId = null;
+    let syncQueue = Promise.resolve();
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function slugifyUserId(name) {
+      const clean = String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      return 'usr_' + (clean || Date.now().toString(36));
     }
 
-    function ensureDayArray(dateKey) {
-      if (!state.days[dateKey]) {
-        state.days[dateKey] = [];
+    function getCurrentUser() {
+      if (!currentUserId || !db.users[currentUserId]) return null;
+      const u = db.users[currentUserId];
+      if (!u.active) u.active = null;
+      if (!u.days || typeof u.days !== 'object') u.days = {};
+      return u;
+    }
+
+    function ensureUserDayArray(user, dateKey) {
+      if (!user.days[dateKey]) user.days[dateKey] = [];
+      return user.days[dateKey];
+    }
+
+    function resolveDeviceUser() {
+      const devRecord = db.devices[DEVICE_INFO.deviceId];
+      if (devRecord && devRecord.lastUserId && db.users[devRecord.lastUserId]) {
+        currentUserId = devRecord.lastUserId;
+        toggleUserPanel(false);
+        return true;
       }
-      return state.days[dateKey];
+      // Jika perangkat belum dikenali, cek apakah sudah ada user terdaftar di DB
+      const userIds = Object.keys(db.users);
+      if (userIds.length === 1) {
+        bindDeviceToUser(userIds[0], false);
+        toggleUserPanel(false);
+        return true;
+      }
+      currentUserId = null;
+      toggleUserPanel(true);
+      return false;
     }
 
-    function getTodayLogs() {
-      const todayKey = getTokyoNowParts().dateKey;
-      return ensureDayArray(todayKey);
+    function bindDeviceToUser(userId, shouldSync = true) {
+      if (!db.users[userId]) return;
+      currentUserId = userId;
+      db.devices[DEVICE_INFO.deviceId] = {
+        lastUserId: userId,
+        deviceLabel: DEVICE_INFO.deviceLabel,
+        updatedAt: Date.now()
+      };
+      saveDatabase(shouldSync);
+      renderUI();
     }
 
+    function registerOrSwitchNewUser() {
+      const input = document.getElementById('newUserNameInput');
+      const rawName = input.value.trim();
+      if (!rawName) {
+        showToast('Masukkan nama pengguna terlebih dahulu');
+        return;
+      }
+
+      // Cek apakah nama sudah ada (case-insensitive)
+      const existingId = Object.keys(db.users).find(
+        id => db.users[id].name.toLowerCase() === rawName.toLowerCase()
+      );
+
+      let targetId = existingId;
+      if (!targetId) {
+        targetId = slugifyUserId(rawName);
+        if (db.users[targetId]) {
+          targetId += '_' + Math.random().toString(36).slice(2, 5);
+        }
+        const todayKey = getTokyoNowParts().dateKey;
+        db.users[targetId] = {
+          name: rawName,
+          active: null,
+          days: { [todayKey]: [] },
+          updatedAt: Date.now()
+        };
+      }
+
+      input.value = '';
+      bindDeviceToUser(targetId, true);
+      toggleUserPanel(false);
+      showToast(`Profil aktif: ${db.users[targetId].name}`);
+    }
+
+    function toggleUserPanel(forceOpen) {
+      const panel = document.getElementById('userPanel');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      document.getElementById('btnCloseUserPanel').style.display = currentUserId ? 'inline-flex' : 'none';
+      if (open) renderUserChips();
+    }
+
+    function renderUserChips() {
+      const wrap = document.getElementById('userChipsList');
+      const ids = Object.keys(db.users);
+      if (ids.length === 0) {
+        wrap.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">Belum ada pengguna terdaftar. Buat nama baru di bawah.</span>';
+        return;
+      }
+      wrap.innerHTML = ids.map(id => {
+        const u = db.users[id];
+        const isAct = id === currentUserId;
+        const badge = u.active ? ` (${u.active.type.toUpperCase()} aktif)` : '';
+        return `<button type="button" class="user-chip ${isAct ? 'active' : ''}" onclick="selectExistingUser('${id}')">👤 ${escapeHtml(u.name)}${badge}</button>`;
+      }).join('');
+    }
+
+    function selectExistingUser(userId) {
+      bindDeviceToUser(userId, true);
+      toggleUserPanel(false);
+      showToast(`Beralih ke profil ${db.users[userId].name}`);
+    }
+
+    // =========================================================
+    // 4. PERLINDUNGAN ANTI-SALAH PENCET (SCROLL GUARD, 2-TAP, COOLDOWN, UNDO)
+    // =========================================================
+    const CONFIRM_WINDOW_MS = 3000;
+    const COOLDOWN_MS = 2000;
+    const UNDO_WINDOW_MS = 10000;
+
+    let pendingConfirmAction = null;
+    let pendingConfirmTimer = null;
+    let actionCooldownUntil = 0;
+    let undoSnapshot = null;
+    let undoExpireTimer = null;
+
+    function clearPendingConfirm() {
+      pendingConfirmAction = null;
+      clearTimeout(pendingConfirmTimer);
+      document.querySelectorAll('[data-guard-action]').forEach(btn => {
+        btn.classList.remove('awaiting-confirm');
+        const act = btn.getAttribute('data-guard-action');
+        if (act === 'start-otw') btn.textContent = '▶ Mulai OTW';
+        else if (act === 'start-rehat') btn.textContent = '▶ Mulai Rehat';
+        else if (act === 'stop-otw' || act === 'stop-rehat') btn.textContent = '⏹ Selesai';
+      });
+    }
+
+    function setupTouchScrollGuard() {
+      document.querySelectorAll('[data-guard-action]').forEach(btn => {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let movedTooMuch = false;
+
+        btn.addEventListener('touchstart', e => {
+          if (e.touches && e.touches.length > 0) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            movedTooMuch = false;
+          }
+        }, { passive: true });
+
+        btn.addEventListener('touchmove', e => {
+          if (e.touches && e.touches.length > 0) {
+            const dx = Math.abs(e.touches[0].clientX - touchStartX);
+            const dy = Math.abs(e.touches[0].clientY - touchStartY);
+            if (dx > 10 || dy > 10) {
+              movedTooMuch = true;
+            }
+          }
+        }, { passive: true });
+
+        btn.addEventListener('click', e => {
+          if (movedTooMuch) {
+            movedTooMuch = false;
+            e.preventDefault();
+            return;
+          }
+          handleGuardedButtonClick(btn);
+        });
+      });
+    }
+
+    function handleGuardedButtonClick(btn) {
+      if (btn.disabled) return;
+      if (!getCurrentUser()) {
+        toggleUserPanel(true);
+        showToast('Pilih atau buat nama pengguna terlebih dahulu');
+        return;
+      }
+
+      const nowMs = Date.now();
+      if (nowMs < actionCooldownUntil) {
+        return;
+      }
+
+      const action = btn.getAttribute('data-guard-action');
+
+      // Ketukan ke-1: Masuk mode konfirmasi 3 detik
+      if (pendingConfirmAction !== action) {
+        clearPendingConfirm();
+        pendingConfirmAction = action;
+        btn.classList.add('awaiting-confirm');
+        btn.textContent = '⚠️ Ketuk lagi (3d)';
+        pendingConfirmTimer = setTimeout(() => {
+          clearPendingConfirm();
+        }, CONFIRM_WINDOW_MS);
+        return;
+      }
+
+      // Ketukan ke-2 dalam 3 detik: Eksekusi aksi & aktifkan cooldown 2 detik
+      clearPendingConfirm();
+      actionCooldownUntil = Date.now() + COOLDOWN_MS;
+
+      if (action === 'start-otw') startSession('otw');
+      else if (action === 'stop-otw') stopSession('otw');
+      else if (action === 'start-rehat') startSession('rehat');
+      else if (action === 'stop-rehat') stopSession('rehat');
+    }
+
+    function captureUndoSnapshot(description) {
+      undoSnapshot = {
+        dbCopy: JSON.parse(JSON.stringify(db)),
+        userId: currentUserId,
+        description
+      };
+      clearTimeout(undoExpireTimer);
+      undoExpireTimer = setTimeout(() => {
+        undoSnapshot = null;
+        document.getElementById('btnUndo').style.display = 'none';
+      }, UNDO_WINDOW_MS);
+    }
+
+    function undoLastAction() {
+      if (!undoSnapshot) return;
+      db = undoSnapshot.dbCopy;
+      currentUserId = undoSnapshot.userId;
+      undoSnapshot = null;
+      clearTimeout(undoExpireTimer);
+      document.getElementById('btnUndo').style.display = 'none';
+      saveDatabase(true);
+      renderUI();
+      showToast('Aksi terakhir berhasil dibatalkan', false);
+    }
+
+    // =========================================================
+    // 5. LOGIKA SESI OTW & REHAT (ANTI-TABRAKAN & SESSION RESUME)
+    // =========================================================
     function countSessionsByType(logs, type) {
       return logs.filter(item => item.type === type).length;
     }
 
-    function formatDurationLive(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      if (hrs > 0) return `${hrs} jam ${mins} mnt ${secs} dtk`;
-      if (mins > 0) return `${mins} mnt ${secs} dtk`;
-      return `${secs} dtk`;
-    }
-
-    function finalizeSession(type, nowParts) {
-      const activeData = state.active[type];
-      if (!activeData) return false;
-
-      const targetDate = state.active.dateKey || nowParts.dateKey;
-      const dayLogs = ensureDayArray(targetDate);
+    function finalizeActiveSessionForUser(user, nowParts) {
+      if (!user || !user.active) return null;
+      const finishedType = user.active.type;
+      const targetDate = user.active.dateKey || nowParts.dateKey;
+      const dayLogs = ensureUserDayArray(user, targetDate);
 
       dayLogs.push({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type: type,
-        startTime: activeData.startTime,
+        type: finishedType,
+        startTime: user.active.startTime,
         endTime: nowParts.shortTimeStr
       });
 
-      state.active[type] = null;
-      return true;
+      user.active = null;
+      return finishedType;
     }
 
     function startSession(type) {
+      const user = getCurrentUser();
+      if (!user) return;
+
       const now = getTokyoNowParts();
-      const todayLogs = ensureDayArray(now.dateKey);
+      const todayLogs = ensureUserDayArray(user, now.dateKey);
       const limit = type === 'otw' ? MAX_OTW : MAX_REHAT;
 
       if (countSessionsByType(todayLogs, type) >= limit) {
-        showToast(`Batas maksimal ${type === 'otw' ? 'OTW (8x)' : 'Rehat (4x)'} hari ini sudah tercapai.`);
+        showToast(`Batas maksimal ${type === 'otw' ? 'OTW (8x)' : 'Rehat (4x)'} hari ini tercapai`);
         return;
       }
 
-      if (state.active[type]) return;
+      if (user.active && user.active.type === type) return;
 
-      // Aturan anti-tabrakan: hentikan sesi lain yang sedang aktif
-      const otherType = type === 'otw' ? 'rehat' : 'otw';
-      const hadConflict = finalizeSession(otherType, now);
+      captureUndoSnapshot(`Mulai ${type.toUpperCase()}`);
 
-      state.active.dateKey = now.dateKey;
-      state.active[type] = {
+      // Aturan Anti-Tabrakan: Jika aktivitas lain sedang aktif, otomatis selesaikan dulu
+      const stoppedOther = finalizeActiveSessionForUser(user, now);
+
+      user.active = {
+        dateKey: now.dateKey,
+        type: type,
         startTime: now.shortTimeStr,
         startTs: now.timestamp
       };
+      user.updatedAt = Date.now();
 
-      saveState();
+      saveDatabase(true);
       renderUI();
 
-      if (hadConflict) {
-        const prevLabel = otherType === 'otw' ? 'OTW' : 'Rehat';
+      if (stoppedOther) {
+        const prevLabel = stoppedOther === 'otw' ? 'OTW' : 'Rehat';
         const nextLabel = type === 'otw' ? 'OTW' : 'Rehat';
-        showToast(`${prevLabel} otomatis selesai • Mulai ${nextLabel} (${now.shortTimeStr})`);
+        showToast(`${prevLabel} otomatis selesai • Mulai ${nextLabel} (${now.shortTimeStr})`, true);
       } else {
-        showToast(type === 'otw' ? `Mulai OTW (${now.shortTimeStr})` : `Mulai Rehat (${now.shortTimeStr})`);
+        showToast(`${type === 'otw' ? 'Mulai OTW' : 'Mulai Rehat'} (${now.shortTimeStr} JST)`, true);
       }
     }
 
     function stopSession(type) {
-      const now = getTokyoNowParts();
-      if (!finalizeSession(type, now)) return;
+      const user = getCurrentUser();
+      if (!user || !user.active || user.active.type !== type) return;
 
-      saveState();
+      captureUndoSnapshot(`Selesai ${type.toUpperCase()}`);
+
+      const now = getTokyoNowParts();
+      finalizeActiveSessionForUser(user, now);
+      user.updatedAt = Date.now();
+
+      saveDatabase(true);
       renderUI();
-      showToast(type === 'otw' ? `OTW selesai (${now.shortTimeStr})` : `Rehat selesai (${now.shortTimeStr})`);
+      showToast(`${type === 'otw' ? 'OTW selesai' : 'Rehat selesai'} (${now.shortTimeStr} JST)`, true);
     }
 
     function deleteLogItem(id) {
+      const user = getCurrentUser();
+      if (!user) return;
+      captureUndoSnapshot('Hapus log');
       const todayKey = getTokyoNowParts().dateKey;
-      state.days[todayKey] = getTodayLogs().filter(item => item.id !== id);
-      saveState();
+      user.days[todayKey] = ensureUserDayArray(user, todayKey).filter(item => item.id !== id);
+      user.updatedAt = Date.now();
+      saveDatabase(true);
       renderUI();
+      showToast('Log dihapus', true);
     }
 
     function clearTodayLogs() {
-      if (!confirm('Reset semua log OTW & Rehat untuk tanggal hari ini?')) return;
+      const user = getCurrentUser();
+      if (!user) return;
+      if (!confirm(`Reset semua log OTW & Rehat hari ini untuk ${user.name}?`)) return;
+
+      captureUndoSnapshot('Reset hari ini');
       const todayKey = getTokyoNowParts().dateKey;
-      state.active = { dateKey: todayKey, otw: null, rehat: null };
-      state.days[todayKey] = [];
-      saveState();
+      user.active = null;
+      user.days[todayKey] = [];
+      user.updatedAt = Date.now();
+      saveDatabase(true);
       renderUI();
-      showToast('Log hari ini direset');
+      showToast('Log hari ini direset', true);
     }
 
-    // Membangun 1 baris array 25 sel untuk 1 tanggal (sel kosong = "-")
+    // =========================================================
+    // 6. TABEL DATABASE 25 KOLOM (1 SEL = 1 JAM, KOSONG = "-")
+    // =========================================================
     function buildDatabaseRow(dateKey, logs) {
       const rehatList = logs.filter(item => item.type === 'rehat').slice(0, MAX_REHAT);
       const otwList = logs.filter(item => item.type === 'otw').slice(0, MAX_OTW);
 
       const row = [dateKey];
 
-      // 4 sesi Rehat = 8 sel (Mulai, Selesai)
       for (let i = 0; i < MAX_REHAT; i++) {
         if (rehatList[i]) {
           row.push(rehatList[i].startTime || '-', rehatList[i].endTime || '-');
@@ -708,7 +1220,6 @@
         }
       }
 
-      // 8 sesi OTW = 16 sel (Mulai, Selesai)
       for (let i = 0; i < MAX_OTW; i++) {
         if (otwList[i]) {
           row.push(otwList[i].startTime || '-', otwList[i].endTime || '-');
@@ -717,25 +1228,35 @@
         }
       }
 
-      return row; // Total 25 elemen
+      return row;
     }
 
-    function getAllDatabaseRows() {
+    function getUserDatabaseRows(user) {
+      if (!user) return [];
       const todayKey = getTokyoNowParts().dateKey;
-      ensureDayArray(todayKey);
+      ensureUserDayArray(user, todayKey);
+      const sortedDates = Object.keys(user.days).sort((a, b) => b.localeCompare(a));
+      return sortedDates.map(dateKey => buildDatabaseRow(dateKey, user.days[dateKey]));
+    }
 
-      // Urutkan tanggal dari terbaru ke terlama
-      const sortedDates = Object.keys(state.days).sort((a, b) => b.localeCompare(a));
-      return sortedDates.map(dateKey => buildDatabaseRow(dateKey, state.days[dateKey]));
+    function buildCsvForUser(user) {
+      const rows = getUserDatabaseRows(user);
+      const csvLines = [
+        TABLE_HEADERS.join(','),
+        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      ];
+      return '\uFEFF' + csvLines.join('\n');
     }
 
     function copyTextLog() {
+      const user = getCurrentUser();
+      if (!user) return;
       const now = getTokyoNowParts();
-      const logs = getTodayLogs();
+      const logs = ensureUserDayArray(user, now.dateKey);
       let otwCount = 0;
       let rehatCount = 0;
 
-      const lines = [`📅 Log Waktu (${now.fullDateLabel} - JST)`];
+      const lines = [`📅 Log Waktu ${user.name} (${now.fullDateLabel} - JST)`];
       if (logs.length === 0) {
         lines.push('- Belum ada log selesai.');
       } else {
@@ -755,42 +1276,229 @@
       }).catch(() => showToast('Gagal menyalin'));
     }
 
-    // Salin format Tab-Separated Values (TSV) agar saat di-paste ke Excel / Google Sheets otomatis terpisah ke 25 sel
     function copyTableTSV() {
-      const rows = getAllDatabaseRows();
+      const user = getCurrentUser();
+      if (!user) return;
+      const rows = getUserDatabaseRows(user);
       const tsvLines = [
         TABLE_HEADERS.join('\t'),
         ...rows.map(r => r.join('\t'))
       ];
       navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
-        showToast('Tabel 25 kolom disalin (siap paste ke Excel/Sheets)!');
+        showToast(`Tabel 25 kolom (${user.name}) disalin!`);
       }).catch(() => showToast('Gagal menyalin tabel'));
     }
 
     function downloadCSV() {
-      const rows = getAllDatabaseRows();
-      const csvLines = [
-        TABLE_HEADERS.join(','),
-        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      ];
-      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const user = getCurrentUser();
+      if (!user) return;
+      const blob = new Blob([buildCsvForUser(user)], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `log-waktu-tokyo-${getTokyoNowParts().dateKey}.csv`;
+      a.download = `database_${currentUserId}_${getTokyoNowParts().dateKey}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('File CSV berhasil diunduh');
+      showToast('File CSV diunduh');
     }
 
-    function showToast(msg) {
+    // =========================================================
+    // 7. SINKRONISASI DATABASE KE REPOSITORI GITHUB
+    // =========================================================
+    function setSyncStatus(type, text) {
+      const el = document.getElementById('syncStatusText');
+      el.className = 'sync-status ' + (type || '');
+      el.textContent = text;
+    }
+
+    function toggleGhPanel(forceOpen) {
+      const panel = document.getElementById('ghPanel');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      if (open) {
+        document.getElementById('ghOwner').value = ghConfig.owner;
+        document.getElementById('ghRepo').value = ghConfig.repo;
+        document.getElementById('ghBranch').value = ghConfig.branch || 'main';
+        document.getElementById('ghToken').value = ghConfig.token;
+      }
+    }
+
+    async function saveGhConfig() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() || 'main';
+      const token = document.getElementById('ghToken').value.trim();
+
+      if (!owner || !repo || !token) {
+        showToast('Isi Username, Repositori, dan Token GitHub!');
+        return;
+      }
+
+      ghConfig = { owner, repo, branch, token };
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghConfig));
+      toggleGhPanel(false);
+      await pullFromGitHub(true);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function githubGetFile(path) {
+      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${path}?ref=${encodeURIComponent(ghConfig.branch)}`;
+      const res = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${ghConfig.token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        cache: 'no-store'
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    }
+
+    async function githubPutFile(path, contentStr, message) {
+      const existing = await githubGetFile(path);
+      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${path}`;
+      const body = {
+        message: message,
+        content: utf8ToBase64(contentStr),
+        branch: ghConfig.branch
+      };
+      if (existing && existing.sha) body.sha = existing.sha;
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${ghConfig.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      return await res.json();
+    }
+
+    function saveDatabase(syncRemote = true) {
+      db.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (syncRemote) pushToGitHub();
+    }
+
+    function pushToGitHub() {
+      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) {
+        setSyncStatus('', '⚪ Mode lokal (Klik ⚙️ GitHub DB untuk simpan ke GitHub)');
+        return;
+      }
+
+      const activeUid = currentUserId;
+      const activeUser = getCurrentUser();
+
+      syncQueue = syncQueue.then(async () => {
+        setSyncStatus('busy', '🟡 Menyimpan ke GitHub...');
+        try {
+          const now = getTokyoNowParts();
+          const jsonStr = JSON.stringify(db, null, 2);
+          await githubPutFile('database.json', jsonStr, `Update database (${now.dateKey} ${now.shortTimeStr} JST)`);
+
+          if (activeUid && activeUser) {
+            await githubPutFile(`database_${activeUid}.csv`, buildCsvForUser(activeUser), `Update CSV ${activeUser.name} (${now.dateKey} JST)`);
+          }
+
+          setSyncStatus('ok', `🟢 Tersimpan di GitHub (${now.shortTimeStr} JST)`);
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('err', `🔴 Gagal simpan: ${err.message}`);
+        }
+      });
+    }
+
+    async function pullFromGitHub(manual = false) {
+      if (!ghConfig.token || !ghConfig.owner || !ghConfig.repo) {
+        setSyncStatus('', '⚪ Mode lokal (Klik ⚙️ GitHub DB untuk simpan ke GitHub)');
+        return;
+      }
+
+      setSyncStatus('busy', '🟡 Memuat database dari GitHub...');
+      try {
+        const fileData = await githubGetFile('database.json');
+        if (!fileData) {
+          await pushToGitHub();
+          if (manual) showToast('Database baru dibuat di GitHub!');
+          return;
+        }
+
+        const remote = JSON.parse(base64ToUtf8(fileData.content));
+        if (remote && typeof remote.users === 'object' && typeof remote.devices === 'object') {
+          db = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          resolveDeviceUser();
+          renderUI();
+        }
+        setSyncStatus('ok', `🟢 Sinkron (${ghConfig.owner}/${ghConfig.repo})`);
+        if (manual) showToast('Database dimuat dari GitHub');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('err', `🔴 Error GitHub: ${err.message}`);
+        if (manual) showToast('Gagal terhubung ke GitHub: ' + err.message);
+      }
+    }
+
+    // =========================================================
+    // 8. RENDER UI & TIMER REAL-TIME
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatDurationLive(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) return `${hrs} jam ${mins} mnt ${secs} dtk`;
+      if (mins > 0) return `${mins} mnt ${secs} dtk`;
+      return `${secs} dtk`;
+    }
+
+    function showToast(msg, withUndo = false) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      const msgEl = document.getElementById('toastMsg');
+      const undoBtn = document.getElementById('btnUndo');
+
+      msgEl.textContent = msg;
+      undoBtn.style.display = (withUndo && undoSnapshot) ? 'inline-flex' : 'none';
       el.classList.add('show');
+
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, withUndo ? UNDO_WINDOW_MS : 2600);
     }
 
     function updateClockAndTimers() {
@@ -798,19 +1506,20 @@
       document.getElementById('tokyoClock').textContent = now.timeStr;
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
 
-      if (state.active.otw) {
-        const elapsed = now.timestamp - state.active.otw.startTs;
+      const user = getCurrentUser();
+      if (!user || !user.active) return;
+
+      const elapsed = now.timestamp - user.active.startTs;
+      if (user.active.type === 'otw') {
         document.getElementById('infoOtw').innerHTML =
-          `Mulai: <strong>${state.active.otw.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
-      }
-      if (state.active.rehat) {
-        const elapsed = now.timestamp - state.active.rehat.startTs;
+          `Mulai: <strong>${user.active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
+      } else if (user.active.type === 'rehat') {
         document.getElementById('infoRehat').innerHTML =
-          `Mulai: <strong>${state.active.rehat.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
+          `Mulai: <strong>${user.active.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
       }
     }
 
-    function renderDatabaseTable() {
+    function renderDatabaseTable(user) {
       const thead = document.getElementById('dbTableHead');
       const tbody = document.getElementById('dbTableBody');
 
@@ -821,7 +1530,12 @@
         return `<th class="${cls}">${h}</th>`;
       }).join('') + '</tr>';
 
-      const rows = getAllDatabaseRows();
+      const rows = getUserDatabaseRows(user);
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="25" class="cell-empty">Pilih pengguna untuk melihat database tabel.</td></tr>`;
+        return;
+      }
+
       tbody.innerHTML = rows.map(row => {
         return '<tr>' + row.map((val, idx) => {
           if (idx === 0) return `<td class="col-date">${val}</td>`;
@@ -832,12 +1546,22 @@
     }
 
     function renderUI() {
-      const todayLogs = getTodayLogs();
+      const user = getCurrentUser();
+      document.getElementById('deviceInfoLabel').textContent = `${DEVICE_INFO.deviceLabel} (${DEVICE_INFO.deviceId})`;
+      document.getElementById('activeUserLabel').textContent = user ? `👤 ${user.name}` : '👤 Belum pilih pengguna';
+      document.getElementById('logUserBadge').textContent = user ? user.name : '-';
+      document.getElementById('dbUserBadge').textContent = user ? user.name : '-';
+
+      const todayKey = getTokyoNowParts().dateKey;
+      const todayLogs = user ? ensureUserDayArray(user, todayKey) : [];
       const otwCount = countSessionsByType(todayLogs, 'otw');
       const rehatCount = countSessionsByType(todayLogs, 'rehat');
 
       document.getElementById('countOtwLabel').textContent = `(${otwCount}/${MAX_OTW})`;
       document.getElementById('countRehatLabel').textContent = `(${rehatCount}/${MAX_REHAT})`;
+
+      const isOtwActive = !!(user && user.active && user.active.type === 'otw');
+      const isRehatActive = !!(user && user.active && user.active.type === 'rehat');
 
       // Status OTW
       const boxOtw = document.getElementById('boxOtw');
@@ -845,7 +1569,7 @@
       const btnStartOtw = document.getElementById('btnStartOtw');
       const btnStopOtw = document.getElementById('btnStopOtw');
 
-      if (state.active.otw) {
+      if (isOtwActive) {
         boxOtw.classList.add('otw-active');
         statusOtw.textContent = 'Sedang OTW';
         statusOtw.className = 'status-pill running-otw';
@@ -855,7 +1579,7 @@
         boxOtw.classList.remove('otw-active');
         statusOtw.textContent = otwCount >= MAX_OTW ? 'Maksimal (8/8)' : 'Standby';
         statusOtw.className = 'status-pill';
-        btnStartOtw.disabled = otwCount >= MAX_OTW;
+        btnStartOtw.disabled = !user || otwCount >= MAX_OTW;
         btnStopOtw.disabled = true;
         document.getElementById('infoOtw').textContent = otwCount >= MAX_OTW
           ? 'Kuota OTW hari ini penuh (8 sesi)'
@@ -868,7 +1592,7 @@
       const btnStartRehat = document.getElementById('btnStartRehat');
       const btnStopRehat = document.getElementById('btnStopRehat');
 
-      if (state.active.rehat) {
+      if (isRehatActive) {
         boxRehat.classList.add('rehat-active');
         statusRehat.textContent = 'Sedang Rehat';
         statusRehat.className = 'status-pill running-rehat';
@@ -878,14 +1602,14 @@
         boxRehat.classList.remove('rehat-active');
         statusRehat.textContent = rehatCount >= MAX_REHAT ? 'Maksimal (4/4)' : 'Standby';
         statusRehat.className = 'status-pill';
-        btnStartRehat.disabled = rehatCount >= MAX_REHAT;
+        btnStartRehat.disabled = !user || rehatCount >= MAX_REHAT;
         btnStopRehat.disabled = true;
         document.getElementById('infoRehat').textContent = rehatCount >= MAX_REHAT
           ? 'Kuota Rehat hari ini penuh (4 sesi)'
           : 'Siap mencatat waktu Rehat';
       }
 
-      // Daftar Log Hari Ini (terbaru di atas)
+      // Daftar Log Hari Ini
       let oIdx = 0;
       let rIdx = 0;
       const numberedLogs = todayLogs.map(item => {
@@ -913,12 +1637,20 @@
         `).join('');
       }
 
-      renderDatabaseTable();
+      if (document.getElementById('userPanel').classList.contains('open')) {
+        renderUserChips();
+      }
+
+      renderDatabaseTable(user);
       updateClockAndTimers();
     }
 
+    // Inisialisasi Aplikasi
+    setupTouchScrollGuard();
+    resolveDeviceUser();
     renderUI();
     setInterval(updateClockAndTimers, 1000);
+    pullFromGitHub(false);
   </script>
 </body>
 </html>
