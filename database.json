@@ -1,9 +1,9 @@
 {
   "devices": {
     "dev_863ed5d3": {
-      "lastUserId": "usr_mx6xg3du",
+      "lastUserId": "usr_mx6xqz03",
       "deviceLabel": "Mobile • 375x667",
-      "updatedAt": 1796264402469
+      "updatedAt": 1796264910006
     }
   },
   "users": {
@@ -14,7 +14,15 @@
         "2026-12-03": []
       },
       "updatedAt": 1796264402469
+    },
+    "usr_mx6xqz03": {
+      "name": "マイ",
+      "active": null,
+      "days": {
+        "2026-12-03": []
+      },
+      "updatedAt": 1796264910006
     }
   },
-  "updatedAt": 1796264402469
+  "updatedAt": 1796264910006
 }
