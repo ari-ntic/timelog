@@ -1553,7 +1553,7 @@
     }
 
     // =========================================================
-    // 4. PERLINDUNGAN ANTI-SALAH PENCET (SCROLL GUARD, 2-TAP, COOLDOWN, UNDO)
+    // 4. INPUT TOMBOL WAKTU DAN UNDO
     // =========================================================
     const UNDO_WINDOW_MS = 10000;
     const TOUCH_HOLD_MS = 180;
@@ -1570,6 +1570,8 @@
     }
 
     function setupTimeButtons() {
+      // A touch can still produce a mouse-style click after the save finishes.
+      let suppressTouchClick = false;
       for (const button of document.querySelectorAll('[data-guard-action]')) {
         const [verb, type] = button.dataset.guardAction.split('-');
         let origin = null;
@@ -1582,7 +1584,11 @@
           if (button.disabled) return;
           saveTime(verb === 'start' ? 'startSession' : 'stopSession', {type});
         };
+        button.addEventListener('pointerdown', event => {
+          if (event.pointerType === 'mouse' || event.pointerType === 'pen') suppressTouchClick = false;
+        });
         button.addEventListener('touchstart', event => {
+          suppressTouchClick = true;
           cancelHold();
           origin = event.touches.length === 1 ? event.changedTouches[0] : null;
           if (!origin || button.disabled) return;
@@ -1614,6 +1620,8 @@
         });
         button.addEventListener('click', event => {
           if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
+          // Keyboard and assistive activations do not have a click count.
+          if (suppressTouchClick && event.detail !== 0) return;
           activate();
         });
       }
