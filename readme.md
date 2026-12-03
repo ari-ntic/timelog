@@ -1,65 +1,143 @@
 # ⏱️ Penanda Waktu Kerja — Tokyo (JST)
 
-Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting secara statis di **GitHub Pages**. Sistem ini berfungsi untuk menandai jam **Mulai** dan **Selesai** aktivitas **OTW** (perjalanan kerja) dan **Rehat** (istirahat) secara berulang dalam satu hari menggunakan standar waktu **Tokyo, Jepang (JST / UTC+9)**, lengkap dengan struktur database tabel **25 kolom**.
+Aplikasi web satu halaman (`index.html`) yang dirancang untuk di-hosting di **GitHub Pages** dengan penyimpanan database langsung ke repositori **GitHub** (`database.json` & `database.csv`). Sistem ini digunakan untuk mencatat jam **Mulai** dan **Selesai** aktivitas **OTW** (perjalanan kerja) dan **Rehat** (istirahat) secara berulang dalam satu hari menggunakan zona waktu **Tokyo, Jepang (JST / UTC+9)**, dilengkapi sistem pengenalan perangkat lintas-browser, isolasi data per pengguna, serta kelanjutan sesi (*session resume*).
 
 ---
 
-## ✨ Daftar Fitur & Aturan Lengkap Sistem
-
-### 1. Standar Zona Waktu Tokyo (`Asia/Tokyo` / JST)
-- **Kunci Zona Waktu Jepang (`UTC+9`):** Jam digital utama maupun seluruh stempel waktu pencatatan (`HH:MM` dan `YYYY-MM-DD`) dikunci secara otomatis ke zona waktu `Asia/Tokyo` menggunakan API `Intl.DateTimeFormat`.
-- **Independen dari Perangkat:** Pencatatan tetap mengacu pada jam Tokyo secara akurat meskipun pengaturan jam atau zona waktu pada HP maupun PC pengguna berbeda.
-
-### 2. Pencatatan Multi-Sesi Harian (Tanpa Akumulasi Harian)
-- Mendukung pencatatan aktivitas berulang dalam satu hari dengan batas kuota harian sesuai kapasitas kolom tabel:
-  - **Waktu Rehat:** Maksimal **4 sesi** per hari (`Rehat 1` s.d. `Rehat 4`).
-  - **Waktu OTW:** Maksimal **8 sesi** per hari (`OTW 1` s.d. `OTW 8`).
-- Setiap sesi yang selesai langsung dicatat jam **Mulai** dan jam **Selesai**-nya (`HH:MM JST`) ke daftar **Log Hari Ini** tanpa menghitung akumulasi total durasi harian.
-
-### 3. Aturan Anti-Tabrakan (*Mutual Exclusion* & *Auto-Stop*)
-- **Tidak Bisa Berjalan Bersamaan:** Karena waktu **OTW** juga dihitung sebagai waktu kerja, aktivitas **OTW** dan **Rehat** tidak diperbolehkan aktif secara bersamaan.
-- **Penghentian Otomatis (*Auto-Stop*):**
-  - Jika **OTW** sedang aktif berjalan lalu pengguna menekan tombol **`▶ Mulai Rehat`**, sistem secara otomatis menghentikan sesi **OTW** pada menit tersebut, menyimpannya ke log dan database, lalu langsung memulai sesi **Rehat**.
-  - Aturan yang sama berlaku sebaliknya: jika **Rehat** sedang aktif lalu pengguna menekan tombol **`▶ Mulai OTW`**, sesi **Rehat** otomatis dihentikan dan dicatat sebelum sesi **OTW** dimulai.
-
-### 4. Struktur Database Tabel 25 Kolom (`1 Sel = 1 Jam`, `Kosong = -`)
-- Setiap baris pada tabel database mewakili **1 tanggal Tokyo (`YYYY-MM-DD`)** dan tersusun dari kiri ke kanan sebanyak **25 kolom**:
-  - **Kolom 1:** `Tanggal` (`YYYY-MM-DD`)
-  - **Kolom 2 – 9 (8 kolom / 4 sesi Rehat):** `Rehat 1 Mulai`, `Rehat 1 Selesai`, `Rehat 2 Mulai`, `Rehat 2 Selesai`, `Rehat 3 Mulai`, `Rehat 3 Selesai`, `Rehat 4 Mulai`, `Rehat 4 Selesai`
-  - **Kolom 10 – 25 (16 kolom / 8 sesi OTW):** `OTW 1 Mulai`, `OTW 1 Selesai`, `OTW 2 Mulai`, `OTW 2 Selesai`, `OTW 3 Mulai`, `OTW 3 Selesai`, `OTW 4 Mulai`, `OTW 4 Selesai`, `OTW 5 Mulai`, `OTW 5 Selesai`, `OTW 6 Mulai`, `OTW 6 Selesai`, `OTW 7 Mulai`, `OTW 7 Selesai`, `OTW 8 Mulai`, `OTW 8 Selesai`
-- **Aturan Pengisian Sel:**
-  - Setiap jam **Mulai** dan jam **Selesai** ditulis terpisah di **1 sel masing-masing** dalam format `HH:MM`.
-  - Sel sesi yang tidak terpakai pada tanggal tersebut (misalnya dalam sehari hanya rehat 1 kali) otomatis diisi tanda hubung **`-`**.
-
-| Tanggal | Rehat 1 Mulai | Rehat 1 Selesai | Rehat 2 Mulai | Rehat 2 Selesai | ... | OTW 1 Mulai | OTW 1 Selesai | OTW 2 Mulai | OTW 2 Selesai | ... | OTW 8 Selesai |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `2026-12-03` | `12:00` | `13:00` | `-` | `-` | ... | `07:45` | `08:25` | `17:30` | `18:10` | ... | `-` |
-
-### 5. Penyimpanan Lokal & Utilitas Ekspor Data
-- **Persistensi Otomatis (`localStorage`):** Seluruh sesi aktif dan riwayat tabel multi-hari tersimpan otomatis di memori browser perangkat sehingga aman saat halaman di-refresh atau ditutup.
-- **Utilitas Log & Spreadsheet:**
-  - **`📋 Salin Teks`:** Menyalin ringkasan log jam mulai–selesai hari ini dalam format teks rapi untuk dikirim ke WhatsApp/LINE.
-  - **`📑 Salin ke Excel/Sheets`:** Menyalin seluruh isi tabel 25 kolom (termasuk header dan sel berisi `-`) dalam format *Tab-Separated* (TSV) sehingga saat di-paste ke Microsoft Excel atau Google Sheets langsung terpisah presisi ke 25 sel.
-  - **`⬇ CSV`:** Mengunduh seluruh data tabel 25 kolom dalam bentuk file `.csv` (UTF-8).
-  - **`✕` & `🗑 Reset Hari Ini`:** Menghapus satu catatan tertentu atau mereset seluruh catatan pada tanggal berjalan.
-
-### 6. Desain Antarmuka 1 Kolom & Dukungan *Pinch-to-Zoom*
-- **Konsisten di PC & HP:** Menggunakan tata letak **1 kolom tunggal** dengan lebar fleksibel (`max-width: 480px`) yang selalu berada presisi di tengah layar baik saat dibuka di monitor PC maupun layar ponsel.
-- **Cubit untuk Perbesar Tulisan (*Pinch-to-Zoom*):** Konfigurasi `<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">` memastikan pengguna dapat mencubit layar HP untuk memperbesar ukuran tulisan dengan leluasa.
+## 📋 Daftar Isi
+1. [Spesifikasi Antarmuka & Tampilan (UI/UX)](#1-spesifikasi-antarmuka--tampilan-uiux)
+2. [Standar Waktu & Pencatatan Sesi](#2-standar-waktu--pencatatan-sesi)
+3. [Aturan Anti-Tabrakan (Mutual Exclusion & Auto-Stop)](#3-aturan-anti-tabrakan-mutual-exclusion--auto-stop)
+4. [Aturan Multi-User, Pengenalan Perangkat, & Kelanjutan Sesi](#4-aturan-multi-user-pengenalan-perangkat--kelanjutan-sesi)
+5. [Struktur Database Tabel (25 Kolom) & JSON](#5-struktur-database-tabel-25-kolom--json)
+6. [Arsitektur Penyimpanan & Sinkronisasi GitHub](#6-arsitektur-penyimpanan--sinkronisasi-github)
+7. [Alur Kerja Lengkap Pengguna & Sistem](#7-alur-kerja-lengkap-pengguna--sistem)
+8. [Panduan Deployment & Rekonstruksi Ulang](#8-panduan-deployment--rekonstruksi-ulang)
 
 ---
 
-## 🔄 Alur Penggunaan Sistem
+## 1. Spesifikasi Antarmuka & Tampilan (UI/UX)
 
-1. **Memulai Aktivitas:** Tekan **`▶ Mulai OTW`** atau **`▶ Mulai Rehat`**. Kartu aktivitas akan menyala dan menampilkan jam mulai (JST) beserta penghitung waktu berjalan.
-2. **Mengakhiri Aktivitas:** Tekan **`⏹ Selesai`** pada aktivitas yang sedang berjalan. Jam selesai otomatis tercatat ke daftar **Log Hari Ini** dan langsung mengisi kolom yang sesuai pada **Database Tabel (25 Kolom)**.
-3. **Berpindah Aktivitas Langsung (Anti-Tabrakan):** Jika sedang **OTW** lalu langsung menekan **`▶ Mulai Rehat`** (atau sebaliknya), sistem otomatis menyelesaikan sesi sebelumnya dan memulai sesi baru pada menit yang sama.
-4. **Mengambil Data Tabel:** Gulir ke bagian **Database Tabel (25 Kolom)**, lalu gunakan tombol **`📑 Salin ke Excel/Sheets`** atau **`⬇ CSV`** untuk memindahkan data ke spreadsheet.
+1. **Tata Letak 1 Kolom Tunggal (PC & HP Identik):**
+   - Seluruh komponen aplikasi disusun dalam **1 kolom vertikal tunggal** dengan lebar fleksibel (`width: 100%; max-width: 480px`) yang selalu berada presisi di tengah layar (`display: flex; justify-content: center;`) baik saat dibuka di monitor PC maupun layar ponsel.
+2. **Dukungan Cubit untuk Perbesar Tulisan (*Pinch-to-Zoom*):**
+   - Tag meta *viewport* wajib dikonfigurasi tanpa penguncian skala:
+     ```html
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+     ```
+   - Pengguna pada perangkat ponsel dapat mencubit layar (*pinch-to-zoom*) untuk memperbesar tulisan dengan leluasa.
+3. **Elemen Antarmuka Utama:**
+   - **Kartu Header Jam Tokyo & Status Sinkronisasi:** Menampilkan jam digital real-time (`HH:MM:SS`), tanggal lengkap bahasa Indonesia dalam waktu Tokyo (`JST`), identitas pengguna aktif, indikator status sinkronisasi GitHub, serta tombol pengaturan (`⚙️ GitHub DB`) dan muat ulang (`↻`).
+   - **Kartu Kontrol Aktivitas (OTW & Rehat):** Berisi informasi aturan anti-tabrakan, kotak kontrol **Waktu OTW** (kuota `0/8`), dan kotak kontrol **Waktu Rehat** (kuota `0/4`), masing-masing dilengkapi tombol **`▶ Mulai`** dan **`⏹ Selesai`**.
+   - **Kartu Log Hari Ini:** Menampilkan daftar kronologis sesi yang telah selesai pada tanggal Tokyo berjalan (terbaru di paling atas) lengkap dengan jam mulai, jam selesai (`HH:MM JST`), dan tombol hapus satuan (`✕`), serta tombol **`📋 Salin Teks`** dan **`🗑 Reset Hari Ini`**.
+   - **Kartu Database Tabel (25 Kolom):** Menampilkan tabel horizontal yang dapat digulir (*horizontal scroll*) dengan kolom `Tanggal` menempel di kiri (`position: sticky; left: 0`), dilengkapi tombol **`📑 Salin Excel/Sheets`** dan **`⬇ CSV`**.
 
 ---
 
-## 📁 Struktur Repositori
+## 2. Standar Waktu & Pencatatan Sesi
 
-```text
-├── index.html   # Aplikasi utama (HTML, CSS, & JavaScript terintegrasi dalam 1 file)
-└── README.md    # Dokumentasi spesifikasi, aturan sistem, & struktur tabel 25 kolom
+1. **Kunci Zona Waktu Tokyo (`Asia/Tokyo` / JST / UTC+9):**
+   - Seluruh pembacaan tanggal (`YYYY-MM-DD`) dan jam (`HH:MM` serta `HH:MM:SS`) wajib menggunakan `Intl.DateTimeFormat` dengan opsi `timeZone: 'Asia/Tokyo'`.
+   - Sistem tidak bergantung pada pengaturan jam atau zona waktu lokal perangkat pengguna.
+2. **Kuota & Multi-Sesi Harian:**
+   - Dalam satu hari tanggal Tokyo, pengguna dapat melakukan pencatatan berkali-kali dengan batas maksimal sesuai kapasitas database:
+     - **Waktu Rehat:** Maksimal **4 sesi** per hari (`Rehat 1` s.d. `Rehat 4`).
+     - **Waktu OTW:** Maksimal **8 sesi** per hari (`OTW 1` s.d. `OTW 8`).
+   - Jika kuota harian sudah penuh (`4/4` atau `8/8`), tombol **`▶ Mulai`** pada kategori tersebut otomatis dinonaktifkan (`disabled`).
+3. **Tanpa Akumulasi Harian:**
+   - Sistem tidak menghitung atau menampilkan penjumlahan total durasi kerja/OTW/Rehat harian. Fokus pencatatan adalah stempel **Jam Mulai** dan **Jam Selesai** per sesi.
+
+---
+
+## 3. Aturan Anti-Tabrakan (*Mutual Exclusion* & *Auto-Stop*)
+
+1. **Tidak Bisa Berjalan Bersamaan:**
+   - Karena waktu **OTW** juga dihitung sebagai bagian dari waktu kerja, status **OTW** dan **Rehat** tidak diperbolehkan aktif secara bersamaan.
+2. **Penghentian Otomatis (*Auto-Stop*):**
+   - Apabila **OTW** sedang aktif berjalan lalu pengguna menekan tombol **`▶ Mulai Rehat`**, sistem wajib:
+     1. Menghentikan sesi **OTW** yang sedang berjalan pada menit tersebut (`HH:MM JST`).
+     2. Menyimpan sesi **OTW** tersebut ke daftar log dan baris tabel database tanggal berjalan.
+     3. Langsung memulai sesi **Rehat** pada menit yang sama (`HH:MM JST`).
+     4. Menampilkan notifikasi singkat (*toast*) bahwa OTW otomatis dihentikan dan Rehat dimulai.
+   - Aturan yang sama berlaku persis secara kebalikan apabila **Rehat** sedang aktif lalu tombol **`▶ Mulai OTW`** ditekan.
+
+---
+
+## 4. Aturan Multi-User, Pengenalan Perangkat, & Kelanjutan Sesi
+
+1. **Isolasi Data Per Pengguna (*Multi-User Separation*):**
+   - Setiap pengguna memiliki profil dan ruang penyimpanan terpisah (`users[userId]`) yang berisi nama pengguna, status sesi aktif, daftar log harian, dan tabel database 25 kolom miliknya sendiri.
+   - Aktivitas atau penghapusan log oleh satu pengguna tidak memengaruhi data pengguna lain.
+2. **Identifikasi & Penyimpanan Perangkat (*Device Fingerprint*):**
+   - Sistem menghasilkan **ID Perangkat (*Device ID*)** secara deterministik berdasarkan kombinasi karakteristik perangkat keras dan lingkungan perangkat (bukan bergantung pada *cookie* satu browser), meliputi:
+     - Resolusi layar (`screen.width` × `screen.height`) & kedalaman warna (`screen.colorDepth`)
+     - Rasio piksel layar (`window.devicePixelRatio`)
+     - Platform sistem operasi (`navigator.platform` / OS family)
+     - Jumlah inti prosesor (`navigator.hardwareConcurrency`) & memori perangkat (`navigator.deviceMemory`)
+     - Dukungan sentuhan (`navigator.maxTouchPoints`) & *Canvas fingerprint* ringan
+   - Pemetaan perangkat disimpan di objek `devices[deviceId]` pada database (`{ lastUserId, deviceLabel, updatedAt }`).
+3. **Pengenalan Lintas-Browser di Perangkat yang Sama:**
+   - Karena *Device ID* dihitung dari karakteristik perangkat yang sama, apabila pengguna membuka web melalui **Browser A** (misalnya Chrome) lalu berpindah ke **Browser B** (misalnya Safari, Firefox, atau Edge) pada **HP atau PC yang sama**, sistem otomatis mencocokkan `deviceId` dan langsung mengenali serta memuat profil pengguna yang terhubung dengan perangkat tersebut tanpa perlu mendaftar ulang.
+   - Pengguna tetap disediakan tombol ganti/tambah pengguna apabila satu perangkat digunakan bergantian oleh lebih dari satu orang.
+4. **Melanjutkan Sesi yang Sedang Berjalan (*Session Resume*):**
+   - Status sesi aktif (`active: { dateKey, type, startTime, startTs }`) disimpan melekat pada objek masing-masing pengguna (`users[userId].active`), baik di `localStorage` maupun di file `database.json` pada GitHub.
+   - Jika pengguna menutup browser, me-refresh halaman, berpindah ke browser lain di perangkat yang sama, atau membuka akunnya di perangkat lain saat sesi **OTW** atau **Rehat** masih berjalan:
+     - Sistem otomatis memulihkan status aktif (`Sedang OTW` atau `Sedang Rehat`).
+     - Penghitung waktu berjalan (*live timer*) langsung melanjutkan hitungan selisih dari `startTs` awal hingga waktu Tokyo saat ini, dan tombol **`⏹ Selesai`** tetap siap digunakan untuk menutup sesi tersebut.
+
+---
+
+## 5. Struktur Database Tabel (25 Kolom) & JSON
+
+### A. Struktur Tabel 25 Kolom (`database.csv` & Tampilan Tabel Web)
+Setiap baris mewakili **1 tanggal Tokyo (`YYYY-MM-DD`)** untuk masing-masing pengguna, terdiri dari **25 kolom** dengan urutan baku dari kiri ke kanan:
+
+| No. Kolom | Nama Header Kolom | Keterangan Isi |
+| :---: | :--- | :--- |
+| **1** | `Tanggal` | Tanggal waktu Tokyo format `YYYY-MM-DD` |
+| **2 – 3** | `Rehat 1 Mulai`, `Rehat 1 Selesai` | Jam mulai & selesai Rehat ke-1 (`HH:MM`), atau `-` jika kosong |
+| **4 – 5** | `Rehat 2 Mulai`, `Rehat 2 Selesai` | Jam mulai & selesai Rehat ke-2 (`HH:MM`), atau `-` jika kosong |
+| **6 – 7** | `Rehat 3 Mulai`, `Rehat 3 Selesai` | Jam mulai & selesai Rehat ke-3 (`HH:MM`), atau `-` jika kosong |
+| **8 – 9** | `Rehat 4 Mulai`, `Rehat 4 Selesai` | Jam mulai & selesai Rehat ke-4 (`HH:MM`), atau `-` jika kosong |
+| **10 – 11** | `OTW 1 Mulai`, `OTW 1 Selesai` | Jam mulai & selesai OTW ke-1 (`HH:MM`), atau `-` jika kosong |
+| **12 – 13** | `OTW 2 Mulai`, `OTW 2 Selesai` | Jam mulai & selesai OTW ke-2 (`HH:MM`), atau `-` jika kosong |
+| **14 – 15** | `OTW 3 Mulai`, `OTW 3 Selesai` | Jam mulai & selesai OTW ke-3 (`HH:MM`), atau `-` jika kosong |
+| **16 – 17** | `OTW 4 Mulai`, `OTW 4 Selesai` | Jam mulai & selesai OTW ke-4 (`HH:MM`), atau `-` jika kosong |
+| **18 – 19** | `OTW 5 Mulai`, `OTW 5 Selesai` | Jam mulai & selesai OTW ke-5 (`HH:MM`), atau `-` jika kosong |
+| **20 – 21** | `OTW 6 Mulai`, `OTW 6 Selesai` | Jam mulai & selesai OTW ke-6 (`HH:MM`), atau `-` jika kosong |
+| **22 – 23** | `OTW 7 Mulai`, `OTW 7 Selesai` | Jam mulai & selesai OTW ke-7 (`HH:MM`), atau `-` jika kosong |
+| **24 – 25** | `OTW 8 Mulai`, `OTW 8 Selesai` | Jam mulai & selesai OTW ke-8 (`HH:MM`), atau `-` jika kosong |
+
+**Aturan Wajib Pengisian Sel Tabel:**
+- **1 Sel = 1 Jam:** Jam mulai dan jam selesai tidak digabung dalam satu sel, melainkan dipisah ke kolom `... Mulai` dan `... Selesai` masing-masing (`HH:MM`).
+- **Sel Kosong = `-`:** Apabila pada suatu tanggal hanya tercatat 1 kali Rehat dan 2 kali OTW, maka seluruh sel sisa (`Rehat 2 Mulai` s.d. `Rehat 4 Selesai` dan `OTW 3 Mulai` s.d. `OTW 8 Selesai`) otomatis diisi karakter tanda hubung **`-`**.
+
+### B. Struktur Master Database JSON (`database.json` di GitHub)
+```json
+{
+  "devices": {
+    "dev_a1b2c3d4": {
+      "lastUserId": "usr_ari",
+      "deviceLabel": "Mobile • 412x915",
+      "updatedAt": 1796262600000
+    }
+  },
+  "users": {
+    "usr_ari": {
+      "name": "Ari",
+      "active": {
+        "dateKey": "2026-12-03",
+        "type": "otw",
+        "startTime": "08:15",
+        "startTs": 1796253300000
+      },
+      "days": {
+        "2026-12-03": [
+          { "id": "log_01", "type": "rehat", "startTime": "10:00", "endTime": "10:15" },
+          { "id": "log_02", "type": "otw", "startTime": "07:30", "endTime": "08:00" }
+        ]
+      },
+      "updatedAt": 1796262600000
+    }
+  }
+}
