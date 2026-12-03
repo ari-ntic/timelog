@@ -684,6 +684,15 @@
     #timeEditor::backdrop { background:#0f172a66; }
     #timeEditor form { display:grid; gap:14px; }
     #timeEditor input { font:inherit; padding:8px; }
+    #manualLogPanel { margin-top:12px; }
+    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .manual-date input { min-height:40px; border:1px solid #b8cbd1; border-radius:8px; padding:6px 9px; color:inherit; font:inherit; background:#fff; }
+    .manual-slots { width:100%; border-collapse:collapse; margin-top:8px; }
+    .manual-slots th,.manual-slots td { padding:5px; text-align:center; border-bottom:1px solid #e1eaee; }
+    .manual-slots th:first-child { text-align:left; }
+    .manual-slots .time-edit { width:100%; min-height:40px; }
+    #timeEditor form .btn-group { flex-wrap:wrap; }
+    #manualTimeError { color:#9d3128; margin:0; }
     [hidden] { display:none !important; }
       .account-selection { display:flex; flex-direction:column; gap:12px; width:100%; }
     .account-selection h2 { font-size:1.35rem; letter-spacing:-.025em; margin:0; }
@@ -983,6 +992,7 @@
         <div class="section-header">
           <h2 class="section-title" id="timeLogTitle" tabindex="-1"><span data-copy>Log waktu</span></h2>
           <div class="section-actions">
+            <button type="button" class="btn-mini btn-mini-primary" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit manual</button>
             <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()"><span data-copy>📑 Salin Excel/Sheets</span></button>
             <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
           </div>
@@ -990,7 +1000,18 @@
         <p class="db-caption"><span data-copy>Milik:</span> <strong id="dbUserBadge">-</strong></p>
 
         <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
-        <div class="table-scroll">
+        <section id="manualLogPanel" hidden>
+          <div class="manual-date">
+            <label for="manualLogDate" data-copy>Tanggal (JST)</label>
+            <input type="date" id="manualLogDate">
+          </div>
+          <p class="db-caption" data-copy>Pilih tanggal, lalu ketuk jam yang ingin diisi, diubah, atau dihapus.</p>
+          <table class="manual-slots">
+            <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
+            <tbody id="manualLogBody"></tbody>
+          </table>
+        </section>
+        <div class="table-scroll" id="normalLogPanel">
           <table class="db-table" id="dbTable">
             <thead id="dbTableHead"></thead>
             <tbody id="dbTableBody"></tbody>
@@ -1003,7 +1024,9 @@
     <form>
       <label for="manualTime"></label>
       <input id="manualTime" type="time" required>
+      <p id="manualTimeError" role="alert" hidden></p>
       <div class="btn-group">
+        <button type="button" id="clearManualTime" class="btn-mini btn-mini-danger" hidden><span data-copy>Hapus jam</span></button>
         <button type="button" class="btn-mini" onclick="this.closest('dialog').close()"><span data-copy>Batal</span></button>
         <button type="submit" class="btn-start-otw"><span data-copy>Simpan jam</span></button>
       </div>
@@ -1105,6 +1128,17 @@
   "Waktu tercatat.": "Time recorded.",
   "Perubahan dibatalkan.": "Change undone.",
   "Isi jam": "Enter time",
+  "Edit manual": "Edit times",
+  "Selesai edit": "Done editing",
+  "Tanggal (JST)": "Date (JST)",
+  "Sesi": "Session",
+  "Pilih tanggal, lalu ketuk jam yang ingin diisi, diubah, atau dihapus.": "Select a date, then tap a time to add, change, or clear it.",
+  "Pilih tanggal yang valid.": "Select a valid date.",
+  "Hapus jam": "Clear time",
+  "Hapus jam {time} pada {date}?": "Clear {time} on {date}?",
+  "Jam dihapus.": "Time cleared.",
+  "Gagal menyimpan jam. Coba lagi.": "Could not save the time. Try again.",
+  "Tanggal atau jam tidak valid.": "Invalid date or time.",
   "Tabel disalin!": "Table copied.",
   "Gagal menyalin tabel": "Could not copy the table.",
   "File CSV diunduh": "CSV downloaded.",
@@ -1639,10 +1673,14 @@
         applyServerResponse(response);
         undoId = response.undoId || null;
         setSyncStatus('ok', t('Terhubung ke database'));
-        showToast(action === 'editTime' ? t('Jam disimpan.') : t('Waktu tercatat.'), Boolean(undoId));
+        const message = action === 'editTimeManual' && args.value === '-' ? 'Jam dihapus.'
+          : action === 'editTime' || action === 'editTimeManual' ? 'Jam disimpan.' : 'Waktu tercatat.';
+        showToast(t(message), Boolean(undoId));
+        return { ok:true };
       } catch (err) {
         setSyncStatus('err', err.message);
         showToast(err.message);
+        return { ok:false, error:err.message };
       } finally {
         timeActionPending = false;
         if (appState.status === 'LOADING') refreshFromServer();
@@ -1665,7 +1703,19 @@
       }
     }
 
+    let manualLogMode = false;
+
     function renderLogTable(rows) {
+      const toggle = document.getElementById('toggleManualLog');
+      toggle.setAttribute('aria-expanded', String(manualLogMode));
+      toggle.textContent = t(manualLogMode ? 'Selesai edit' : 'Edit manual');
+      document.getElementById('manualLogPanel').hidden = !manualLogMode;
+      document.getElementById('normalLogPanel').hidden = manualLogMode;
+      if (manualLogMode) {
+        document.getElementById('dbEmpty').hidden = true;
+        renderManualLog(rows);
+        return;
+      }
       const hasTime = value => Boolean(value && value !== '-');
       const pairs = [];
       for (let col = 1; col < TABLE_HEADERS.length; col += 2) {
@@ -1709,21 +1759,85 @@
       }
     }
 
-    function openTimeEditor(dateKey, column, expected) {
+    function renderManualLog(rows) {
+      const date = document.getElementById('manualLogDate');
+      date.max = getTokyoNowParts().dateKey;
+      const body = document.getElementById('manualLogBody');
+      body.replaceChildren();
+      if (!date.value || !date.validity.valid) {
+        const invalid = body.insertRow().insertCell();
+        invalid.colSpan = 3;
+        invalid.textContent = t('Pilih tanggal yang valid.');
+        return;
+      }
+      const day = date.value;
+      const values = rows.find(row => row[0] === day) || [];
+      for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
+        const tr = body.insertRow();
+        const label = document.createElement('th');
+        label.scope = 'row';
+        label.textContent = tableHeading(column, false);
+        tr.append(label);
+        for (const index of [column, column + 1]) {
+          const value = values[index] || '-';
+          const other = values[index === column ? column + 1 : column] || '-';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'time-edit';
+          button.textContent = value === '-' ? t('Isi jam') : value;
+          button.setAttribute('aria-label', tableHeading(index) + ' · ' + button.textContent);
+          button.onclick = () => openTimeEditor(day, index, value, other);
+          tr.insertCell().append(button);
+        }
+      }
+    }
+
+    function openTimeEditor(dateKey, column, expected, expectedOther) {
+      if (timeActionPending) return;
+      const manual = expectedOther !== undefined;
       const dialog = document.getElementById('timeEditor');
-      dialog.querySelector('label').textContent = tableHeading(column) + ' · ' + dateKey + ' (JST)';
-      const input = dialog.querySelector('input');
-      input.value = '';
-      dialog.querySelector('form').onsubmit = event => {
-        event.preventDefault();
-        dialog.close();
-        saveTime('editTime',{dateKey,column,expected,value:input.value});
+      const form = dialog.querySelector('form');
+      const input = document.getElementById('manualTime');
+      const error = document.getElementById('manualTimeError');
+      const clear = document.getElementById('clearManualTime');
+      const controls = [...form.querySelectorAll('button'), input];
+      form.querySelector('label').textContent = tableHeading(column) + ' · ' + dateKey + ' (JST)';
+      input.value = manual && expected !== '-' ? expected : '';
+      clear.hidden = !manual || expected === '-';
+      error.hidden = true;
+
+      async function apply(value) {
+        if (timeActionPending) return;
+        if (manual && value === expected) { dialog.close(); return; }
+        error.hidden = true;
+        controls.forEach(control => control.disabled = true);
+        form.setAttribute('aria-busy', 'true');
+        try {
+          const result = await saveTime(manual ? 'editTimeManual' : 'editTime', {
+            dateKey, column, expected, expectedOther, value
+          });
+          if (result?.ok) {
+            dialog.close();
+            if (manualLogMode) document.getElementById('manualLogDate').focus({preventScroll:true});
+          } else {
+            error.textContent = result?.error || t('Gagal menyimpan jam. Coba lagi.');
+            error.hidden = false;
+          }
+        } finally {
+          form.removeAttribute('aria-busy');
+          controls.forEach(control => control.disabled = false);
+        }
+      }
+      clear.onclick = () => {
+        if (confirm(t('Hapus jam {time} pada {date}?', {time:expected, date:dateKey}))) void apply('-');
       };
+      form.onsubmit = event => { event.preventDefault(); void apply(input.value); };
+      dialog.oncancel = event => { if (timeActionPending) event.preventDefault(); };
       dialog.showModal();
       input.focus();
     }
 
-        function parseTodaySessionsFromContext() {
+    function parseTodaySessionsFromContext() {
       if (!appState.context || !Array.isArray(appState.context.rows25)) {
         return { rehat: [], otw: [] };
       }
@@ -1854,6 +1968,7 @@
       document.getElementById('openTimeLog').hidden = !authorized || showLog;
       document.getElementById('authorizedMainArea').hidden = showLog;
       document.getElementById('timeLogView').hidden = !showLog;
+      if (!showLog) manualLogMode = false;
       document.body.classList.toggle('time-home', !showLog && (authorized || appState.status === 'LOADING'));
       updateHomeFit();
     }
@@ -1871,6 +1986,15 @@
         if (history.state?.fromTimerHome) history.back();
         else navigate('', 'openTimeLog');
       };
+      const editToggle = document.getElementById('toggleManualLog');
+      const editDate = document.getElementById('manualLogDate');
+      editToggle.onclick = () => {
+        manualLogMode = !manualLogMode;
+        if (manualLogMode) editDate.value = getTokyoNowParts().dateKey;
+        renderLogTable(appState.context?.rows25 || []);
+        if (manualLogMode) editDate.focus({preventScroll:true});
+      };
+      editDate.oninput = () => renderLogTable(appState.context?.rows25 || []);
       window.addEventListener('popstate', renderAll);
       window.addEventListener('resize', updateHomeFit);
       window.visualViewport?.addEventListener('resize', updateHomeFit);
