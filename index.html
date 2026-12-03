@@ -110,6 +110,16 @@
       gap: 14px;
     }
 
+    .rule-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+
     .tracker-box {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -221,35 +231,7 @@
     }
     .btn-stop:hover:not(:disabled) { background: var(--stop-hover); }
 
-    /* Ringkasan & Riwayat */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .summary-item {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      text-align: center;
-    }
-
-    .summary-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .summary-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    /* Log Riwayat Harian */
     .log-header {
       display: flex;
       justify-content: space-between;
@@ -330,7 +312,7 @@
     .type-rehat .log-item-badge { color: var(--rehat-primary); }
 
     .log-item-time {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -368,6 +350,8 @@
       transition: all 0.25s ease;
       z-index: 100;
       box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 90%;
     }
 
     .toast.show {
@@ -391,13 +375,17 @@
 
     <!-- Kartu Tombol Mulai & Selesai -->
     <section class="card control-section">
+      <div class="rule-note">
+        ℹ️ <strong>OTW</strong> &amp; <strong>Rehat</strong> tidak berjalan bersamaan. Memulai salah satu akan otomatis menghentikan yang sedang aktif.
+      </div>
+
       <!-- Bagian OTW -->
       <div class="tracker-box" id="boxOtw">
         <div class="tracker-header">
           <div class="tracker-title">🚗 Waktu OTW</div>
           <span class="status-pill" id="statusOtw">Standby</span>
         </div>
-        <div class="active-timer-info" id="infoOtw">Belum dimulai</div>
+        <div class="active-timer-info" id="infoOtw">Siap mencatat waktu OTW</div>
         <div class="btn-group">
           <button type="button" class="btn-start-otw" id="btnStartOtw" onclick="startSession('otw')">▶ Mulai OTW</button>
           <button type="button" class="btn-stop" id="btnStopOtw" onclick="stopSession('otw')" disabled>⏹ Selesai</button>
@@ -410,7 +398,7 @@
           <div class="tracker-title">☕ Waktu Rehat</div>
           <span class="status-pill" id="statusRehat">Standby</span>
         </div>
-        <div class="active-timer-info" id="infoRehat">Belum dimulai</div>
+        <div class="active-timer-info" id="infoRehat">Siap mencatat waktu Rehat</div>
         <div class="btn-group">
           <button type="button" class="btn-start-rehat" id="btnStartRehat" onclick="startSession('rehat')">▶ Mulai Rehat</button>
           <button type="button" class="btn-stop" id="btnStopRehat" onclick="stopSession('rehat')" disabled>⏹ Selesai</button>
@@ -418,29 +406,18 @@
       </div>
     </section>
 
-    <!-- Kartu Ringkasan & Catatan Harian -->
+    <!-- Kartu Log Jam Mulai & Selesai -->
     <section class="card">
-      <div class="summary-grid">
-        <div class="summary-item">
-          <div class="summary-label">Total OTW Hari Ini</div>
-          <div class="summary-value" id="totalOtwText" style="color: var(--otw-primary);">0 mnt</div>
-        </div>
-        <div class="summary-item">
-          <div class="summary-label">Total Rehat Hari Ini</div>
-          <div class="summary-value" id="totalRehatText" style="color: var(--rehat-primary);">0 mnt</div>
-        </div>
-      </div>
-
       <div class="log-header">
-        <h2 class="log-title">📋 Catatan Hari Ini</h2>
+        <h2 class="log-title">📋 Log Jam Mulai &amp; Selesai</h2>
         <div class="log-actions">
-          <button type="button" class="btn-mini" onclick="copySummary()">📋 Salin Rekap</button>
+          <button type="button" class="btn-mini" onclick="copySummary()">📋 Salin Log</button>
           <button type="button" class="btn-mini btn-mini-danger" onclick="clearTodayLogs()">🗑 Reset</button>
         </div>
       </div>
 
       <div class="log-list" id="logList">
-        <div class="log-empty">Belum ada catatan OTW atau Rehat hari ini.</div>
+        <div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>
       </div>
     </section>
   </main>
@@ -448,10 +425,10 @@
   <div class="toast" id="toast">Tersalin!</div>
 
   <script>
-    const STORAGE_KEY = 'tokyo_work_time_tracker_v1';
+    const STORAGE_KEY = 'tokyo_work_time_tracker_v2';
     const TOKYO_TZ = 'Asia/Tokyo';
 
-    // Format tanggal & jam khusus Tokyo
+    // Mengambil waktu & tanggal khusus zona waktu Tokyo (JST)
     function getTokyoNowParts(dateObj = new Date()) {
       const dateStr = new Intl.DateTimeFormat('en-CA', {
         timeZone: TOKYO_TZ,
@@ -511,12 +488,12 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function formatDuration(ms) {
+    function formatDurationLive(ms) {
       const totalSec = Math.max(0, Math.floor(ms / 1000));
       const hrs = Math.floor(totalSec / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
-      if (hrs > 0) return `${hrs} jam ${mins} mnt`;
+      if (hrs > 0) return `${hrs} jam ${mins} mnt ${secs} dtk`;
       if (mins > 0) return `${mins} mnt ${secs} dtk`;
       return `${secs} dtk`;
     }
@@ -529,42 +506,60 @@
       return `${mins} mnt`;
     }
 
+    // Fungsi internal untuk menghentikan sesi dan mencatatnya ke log
+    function finalizeSession(type, nowParts) {
+      const activeData = state.active[type];
+      if (!activeData) return false;
+
+      const durationMs = Math.max(0, nowParts.timestamp - activeData.startTs);
+      state.logs.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        type: type,
+        startTime: activeData.startTime,
+        endTime: nowParts.shortTimeStr,
+        durationMs: durationMs
+      });
+      state.active[type] = null;
+      return true;
+    }
+
+    // Aturan Anti-Tabrakan: Memulai satu aktivitas akan otomatis menghentikan aktivitas lain yang sedang aktif
     function startSession(type) {
       const now = getTokyoNowParts();
       if (state.dateKey !== now.dateKey) {
         state = { dateKey: now.dateKey, active: { otw: null, rehat: null }, logs: [] };
       }
+
       if (state.active[type]) return;
+
+      const otherType = type === 'otw' ? 'rehat' : 'otw';
+      const hadConflict = finalizeSession(otherType, now);
 
       state.active[type] = {
         startTime: now.shortTimeStr,
         startFull: now.timeStr,
         startTs: now.timestamp
       };
+
       saveState();
       renderUI();
-      showToast(type === 'otw' ? 'Mulai OTW dicatat' : 'Mulai Rehat dicatat');
+
+      if (hadConflict) {
+        const prevLabel = otherType === 'otw' ? 'OTW' : 'Rehat';
+        const nextLabel = type === 'otw' ? 'OTW' : 'Rehat';
+        showToast(`${prevLabel} otomatis selesai • Mulai ${nextLabel} (${now.shortTimeStr})`);
+      } else {
+        showToast(type === 'otw' ? `Mulai OTW (${now.shortTimeStr})` : `Mulai Rehat (${now.shortTimeStr})`);
+      }
     }
 
     function stopSession(type) {
-      const activeData = state.active[type];
-      if (!activeData) return;
-
       const now = getTokyoNowParts();
-      const durationMs = Math.max(0, now.timestamp - activeData.startTs);
+      if (!finalizeSession(type, now)) return;
 
-      state.logs.unshift({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type: type,
-        startTime: activeData.startTime,
-        endTime: now.shortTimeStr,
-        durationMs: durationMs
-      });
-
-      state.active[type] = null;
       saveState();
       renderUI();
-      showToast(type === 'otw' ? 'OTW selesai dicatat' : 'Rehat selesai dicatat');
+      showToast(type === 'otw' ? `OTW selesai (${now.shortTimeStr})` : `Rehat selesai (${now.shortTimeStr})`);
     }
 
     function deleteLogItem(id) {
@@ -574,12 +569,12 @@
     }
 
     function clearTodayLogs() {
-      if (!confirm('Hapus semua catatan waktu hari ini?')) return;
+      if (!confirm('Hapus semua log waktu hari ini?')) return;
       const todayKey = getTokyoNowParts().dateKey;
       state = { dateKey: todayKey, active: { otw: null, rehat: null }, logs: [] };
       saveState();
       renderUI();
-      showToast('Catatan hari ini direset');
+      showToast('Log hari ini direset');
     }
 
     function copySummary() {
@@ -587,31 +582,24 @@
       const ordered = [...state.logs].reverse();
       let otwCount = 0;
       let rehatCount = 0;
-      let totalOtwMs = 0;
-      let totalRehatMs = 0;
 
-      const lines = [`📅 Rekap Waktu (${now.fullDateLabel} - JST)`];
+      const lines = [`📅 Log Waktu (${now.fullDateLabel} - JST)`];
       if (ordered.length === 0) {
-        lines.push('- Belum ada catatan selesai.');
+        lines.push('- Belum ada log selesai.');
       } else {
         ordered.forEach(item => {
           if (item.type === 'otw') {
             otwCount++;
-            totalOtwMs += item.durationMs;
-            lines.push(`🚗 OTW #${otwCount}: ${item.startTime} - ${item.endTime} (${formatDurationCompact(item.durationMs)})`);
+            lines.push(`🚗 OTW #${otwCount}: ${item.startTime} - ${item.endTime} JST (${formatDurationCompact(item.durationMs)})`);
           } else {
             rehatCount++;
-            totalRehatMs += item.durationMs;
-            lines.push(`☕ Rehat #${rehatCount}: ${item.startTime} - ${item.endTime} (${formatDurationCompact(item.durationMs)})`);
+            lines.push(`☕ Rehat #${rehatCount}: ${item.startTime} - ${item.endTime} JST (${formatDurationCompact(item.durationMs)})`);
           }
         });
-        lines.push('');
-        lines.push(`Total OTW: ${formatDurationCompact(totalOtwMs)}`);
-        lines.push(`Total Rehat: ${formatDurationCompact(totalRehatMs)}`);
       }
 
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        showToast('Rekap disalin ke clipboard!');
+        showToast('Log disalin ke clipboard!');
       }).catch(() => {
         showToast('Gagal menyalin teks');
       });
@@ -622,7 +610,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     function updateClockAndTimers() {
@@ -630,16 +618,15 @@
       document.getElementById('tokyoClock').textContent = now.timeStr;
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
 
-      // Update durasi berjalan jika OTW atau Rehat sedang aktif
       if (state.active.otw) {
         const elapsed = now.timestamp - state.active.otw.startTs;
         document.getElementById('infoOtw').innerHTML =
-          `Mulai: <strong>${state.active.otw.startTime}</strong> • Berjalan: <strong>${formatDuration(elapsed)}</strong>`;
+          `Mulai: <strong>${state.active.otw.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
       }
       if (state.active.rehat) {
         const elapsed = now.timestamp - state.active.rehat.startTs;
         document.getElementById('infoRehat').innerHTML =
-          `Mulai: <strong>${state.active.rehat.startTime}</strong> • Berjalan: <strong>${formatDuration(elapsed)}</strong>`;
+          `Mulai: <strong>${state.active.rehat.startTime} JST</strong> • Berjalan: <strong>${formatDurationLive(elapsed)}</strong>`;
       }
     }
 
@@ -662,7 +649,7 @@
         statusOtw.className = 'status-pill';
         btnStartOtw.disabled = false;
         btnStopOtw.disabled = true;
-        document.getElementById('infoOtw').textContent = 'Siap mencatat waktu OTW berikutnya';
+        document.getElementById('infoOtw').textContent = 'Siap mencatat waktu OTW';
       }
 
       // Status Rehat
@@ -683,14 +670,10 @@
         statusRehat.className = 'status-pill';
         btnStartRehat.disabled = false;
         btnStopRehat.disabled = true;
-        document.getElementById('infoRehat').textContent = 'Siap mencatat waktu Rehat berikutnya';
+        document.getElementById('infoRehat').textContent = 'Siap mencatat waktu Rehat';
       }
 
-      // Total & Daftar Log
-      let totalOtwMs = 0;
-      let totalRehatMs = 0;
-
-      // Hitung nomor urut kronologis per kategori
+      // Penomoran kronologis per kategori
       const chronological = [...state.logs].reverse();
       let otwIdx = 0;
       let rehatIdx = 0;
@@ -699,30 +682,25 @@
       chronological.forEach(item => {
         if (item.type === 'otw') {
           otwIdx++;
-          totalOtwMs += item.durationMs;
           numberedMap[item.id] = `🚗 OTW #${otwIdx}`;
         } else {
           rehatIdx++;
-          totalRehatMs += item.durationMs;
           numberedMap[item.id] = `☕ Rehat #${rehatIdx}`;
         }
       });
 
-      document.getElementById('totalOtwText').textContent = formatDurationCompact(totalOtwMs);
-      document.getElementById('totalRehatText').textContent = formatDurationCompact(totalRehatMs);
-
       const logList = document.getElementById('logList');
       if (state.logs.length === 0) {
-        logList.innerHTML = '<div class="log-empty">Belum ada catatan OTW atau Rehat hari ini.</div>';
+        logList.innerHTML = '<div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>';
       } else {
         logList.innerHTML = state.logs.map(item => `
           <div class="log-item type-${item.type}">
             <div class="log-item-main">
               <span class="log-item-badge">${numberedMap[item.id]}</span>
               <span class="log-item-time">${item.startTime} — ${item.endTime} JST</span>
-              <span class="log-item-dur">Durasi: ${formatDurationCompact(item.durationMs)}</span>
+              <span class="log-item-dur">Durasi sesi: ${formatDurationCompact(item.durationMs)}</span>
             </div>
-            <button type="button" class="btn-delete-item" title="Hapus catatan ini" onclick="deleteLogItem('${item.id}')">✕</button>
+            <button type="button" class="btn-delete-item" title="Hapus log ini" onclick="deleteLogItem('${item.id}')">✕</button>
           </div>
         `).join('');
       }
