@@ -734,6 +734,26 @@
       .tracker-box .btn-group { gap:6px; }
       .tracker-box button { min-height:44px; padding:5px; font-size:.82rem; border-radius:9px; }
     }
+    .log-navigation { min-height:44px; white-space:nowrap; }
+    #openTimeLog { background:#eaf5ff; color:#18385c; }
+    #backToTimers { margin-bottom:12px; }
+    #timeLogView { min-width:0; }
+    body.time-home { min-height:100dvh; padding-bottom:12px; overscroll-behavior-y:none; }
+    body.time-home-fitted { overflow:hidden; }
+    @media (max-width:600px) {
+      body.time-home { padding-bottom:8px; }
+      body.time-home .app-container { min-height:calc(100dvh - 16px); }
+      body.time-home #authorizedMainArea { flex:1; }
+      body.time-home .control-section { flex:1; }
+      body.time-home .tracker-box { flex:1; display:flex; flex-direction:column; justify-content:center; }
+    }
+    @media (orientation:landscape) and (max-height:520px) and (min-width:560px) {
+      body.time-home .app-container { max-width:920px; }
+      body.time-home .clock-card { padding:8px 12px; }
+      body.time-home .control-section { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:7px; }
+      body.time-home .tracker-box { padding:8px; }
+      body.time-home .tracker-box button { min-height:44px; padding:4px; }
+    }
   </style>
 </head>
 <body>
@@ -762,6 +782,7 @@
         <span class="sync-status" id="syncStatusText"><span data-copy>🟡 Menghubungkan ke database...</span></span>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data" data-copy-title>↻</button>
+          <button type="button" class="btn-header-mini log-navigation" id="openTimeLog" hidden><span data-copy>Lihat log</span></button>
           <button type="button" id="languagePicker" aria-label="Ganti bahasa ke English">
             <span aria-hidden="true">🌍</span>
             <span id="languageCode" aria-hidden="true">ID</span>
@@ -872,9 +893,12 @@
         </div>
       </section>
 
-      <section class="card">
+    </div>
+
+      <section class="card" id="timeLogView" hidden>
+        <button type="button" class="btn-mini btn-mini-primary log-navigation" id="backToTimers"><span aria-hidden="true">←</span> <span data-copy>Kembali ke timer</span></button>
         <div class="section-header">
-          <h2 class="section-title"><span data-copy>Log waktu</span></h2>
+          <h2 class="section-title" id="timeLogTitle" tabindex="-1"><span data-copy>Log waktu</span></h2>
           <div class="section-actions">
             <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()"><span data-copy>📑 Salin Excel/Sheets</span></button>
             <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
@@ -890,7 +914,6 @@
           </table>
         </div>
       </section>
-    </div>
   </main>
 
   <dialog id="timeEditor">
@@ -958,6 +981,8 @@
   "Mulai bekerja": "Start work",
   "Selesai bekerja": "Finish work",
   "Log waktu": "Time log",
+  "Lihat log": "View log",
+  "Kembali ke timer": "Back to timers",
   "📑 Salin Excel/Sheets": "📑 Copy for Excel/Sheets",
   "Milik:": "Account:",
   "Memuat log…": "Loading time log…",
@@ -1723,6 +1748,44 @@
       }
     }
 
+    function updateHomeFit() {
+      const body = document.body;
+      const root = document.documentElement;
+      const height = window.visualViewport?.height ?? root.clientHeight;
+      // Preserve access to controls if the user zooms or opens an extra panel.
+      const fits = body.classList.contains('time-home') && body.scrollHeight <= height + 1;
+      body.classList.toggle('time-home-fitted', fits);
+    }
+
+    function renderTimeRoute() {
+      const authorized = appState.status === 'AUTHORIZED' && Boolean(appState.context);
+      const showLog = authorized && location.hash === '#log';
+      document.getElementById('openTimeLog').hidden = !authorized || showLog;
+      document.getElementById('authorizedMainArea').hidden = showLog;
+      document.getElementById('timeLogView').hidden = !showLog;
+      document.body.classList.toggle('time-home', !showLog && (authorized || appState.status === 'LOADING'));
+      updateHomeFit();
+    }
+
+    function setupTimeRoute() {
+      const navigate = (hash, focusId) => {
+        const method = hash ? 'pushState' : 'replaceState';
+        history[method](hash ? {fromTimerHome:true} : null, '', location.pathname + location.search + hash);
+        renderAll();
+        window.scrollTo(0, 0);
+        document.getElementById(focusId).focus({preventScroll:true});
+      };
+      document.getElementById('openTimeLog').onclick = () => navigate('#log', 'timeLogTitle');
+      document.getElementById('backToTimers').onclick = () => {
+        if (history.state?.fromTimerHome) history.back();
+        else navigate('', 'openTimeLog');
+      };
+      window.addEventListener('popstate', renderAll);
+      window.addEventListener('resize', updateHomeFit);
+      window.visualViewport?.addEventListener('resize', updateHomeFit);
+      new ResizeObserver(updateHomeFit).observe(document.querySelector('.app-container'));
+    }
+
     function renderAll() {
       const shortTok = getDeviceToken().slice(-4).toUpperCase();
       document.getElementById('deviceInfoLabel').textContent = `${CLIENT_DEVICE.deviceInfo} (#${shortTok})`;
@@ -1850,7 +1913,7 @@
         document.getElementById('btnStartKerja').disabled = Boolean(work);
         if (!work) document.getElementById('infoKerja').textContent = t('Siap mencatat waktu kerja');
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
-        renderLogTable(ctx.rows25 || []);
+        if (location.hash === '#log') renderLogTable(ctx.rows25 || []);
       } else if (appState.status === 'PENDING_APPROVAL') {
         document.getElementById('activeUserLabel').textContent = t('⏳ Menunggu konfirmasi perangkat');
         btnDevices.style.display = 'none';
@@ -1898,12 +1961,14 @@
         }
       }
 
+      renderTimeRoute();
       updateClockAndTimers();
     }
 
     // Inisialisasi
     initializeLanguage();
     setupTimeButtons();
+    setupTimeRoute();
     renderAll();
     updateClockAndTimers();
     setInterval(updateClockAndTimers, 1000);
