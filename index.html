@@ -633,7 +633,7 @@
 
     table.db-table tbody td.cell-empty { color: #94a3b8; }
 
-    /* Toast dengan Tombol Undo 10 Detik */
+    /* Toast dengan Tombol Undo 5 Detik */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -684,16 +684,30 @@
     #timeEditor::backdrop { background:#0f172a66; }
     #timeEditor form { display:grid; gap:14px; }
     #timeEditor input { font:inherit; padding:8px; }
-    #manualLogPanel { margin-top:12px; }
-    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .log-edit-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 4px; }
+    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:auto; }
     .manual-date input { min-height:40px; border:1px solid #b8cbd1; border-radius:8px; padding:6px 9px; color:inherit; font:inherit; background:#fff; }
     .manual-slots { width:100%; border-collapse:collapse; margin-top:8px; }
     .manual-slots th,.manual-slots td { padding:5px; text-align:center; border-bottom:1px solid #e1eaee; }
     .manual-slots th:first-child { text-align:left; }
-    .manual-slots .time-edit { width:100%; min-height:40px; }
+    .manual-slots { table-layout:fixed; }
+    .manual-slots th:first-child { width:18%; overflow-wrap:anywhere; }
+    .manual-cell,.manual-cell-form { display:flex; align-items:center; gap:3px; width:100%; min-width:0; }
+    .manual-cell .time-edit { min-width:0; min-height:40px; flex:1; padding-inline:3px; font-variant-numeric:tabular-nums; }
+    .manual-cell .time-edit[data-filled] { background:#f3f7f7; border-color:#c4d4d7; color:#214746; }
+    .manual-cell-form input { min-width:0; flex:1; min-height:40px; width:3.4rem; border:1px solid #9bb8b9; border-radius:7px; padding:3px; font:inherit; text-align:center; }
+    .manual-icon { display:inline-grid; place-items:center; flex:none; min-width:34px; min-height:40px; padding:0; border:1px solid #d7e3e6; border-radius:8px; background:#fff; color:#1e625b; font-size:17px; }
+    .manual-clear { color:#992f29; }
+    @media (max-width:390px) {
+      .manual-slots td,.manual-slots th { padding-inline:2px; }
+      .manual-cell-form { flex-wrap:wrap; }
+      .manual-cell-form input { flex-basis:100%; }
+    }
     #timeEditor form .btn-group { flex-wrap:wrap; }
     #manualTimeError { color:#9d3128; margin:0; }
     [hidden] { display:none !important; }
+    body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    input, textarea, [contenteditable="true"] { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
       .account-selection { display:flex; flex-direction:column; gap:12px; width:100%; }
     .account-selection h2 { font-size:1.35rem; letter-spacing:-.025em; margin:0; }
     .account-selection .account-device { margin:4px 0 0; color:#526881; overflow-wrap:anywhere; }
@@ -992,20 +1006,21 @@
         <div class="section-header">
           <h2 class="section-title" id="timeLogTitle" tabindex="-1"><span data-copy>Log waktu</span></h2>
           <div class="section-actions">
-            <button type="button" class="btn-mini btn-mini-primary" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit manual</button>
             <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()"><span data-copy>📑 Salin Excel/Sheets</span></button>
             <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
           </div>
         </div>
         <p class="db-caption"><span data-copy>Milik:</span> <strong id="dbUserBadge">-</strong></p>
 
-        <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
-        <section id="manualLogPanel" hidden>
-          <div class="manual-date">
+        <div class="log-edit-bar">
+          <button type="button" class="btn-mini btn-mini-primary" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit Log</button>
+          <div class="manual-date" id="manualDateControls" hidden>
             <label for="manualLogDate" data-copy>Tanggal (JST)</label>
             <input type="date" id="manualLogDate">
           </div>
-          <p class="db-caption" data-copy>Pilih tanggal, lalu ketuk jam yang ingin diisi, diubah, atau dihapus.</p>
+        </div>
+        <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
+        <section id="manualLogPanel" hidden>
           <table class="manual-slots">
             <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
             <tbody id="manualLogBody"></tbody>
@@ -1026,7 +1041,6 @@
       <input id="manualTime" type="time" required>
       <p id="manualTimeError" role="alert" hidden></p>
       <div class="btn-group">
-        <button type="button" id="clearManualTime" class="btn-mini btn-mini-danger" hidden><span data-copy>Hapus jam</span></button>
         <button type="button" class="btn-mini" onclick="this.closest('dialog').close()"><span data-copy>Batal</span></button>
         <button type="submit" class="btn-start-otw"><span data-copy>Simpan jam</span></button>
       </div>
@@ -1128,14 +1142,13 @@
   "Waktu tercatat.": "Time recorded.",
   "Perubahan dibatalkan.": "Change undone.",
   "Isi jam": "Enter time",
-  "Edit manual": "Edit times",
+  "Edit Log": "Edit log",
   "Selesai edit": "Done editing",
   "Tanggal (JST)": "Date (JST)",
   "Sesi": "Session",
-  "Pilih tanggal, lalu ketuk jam yang ingin diisi, diubah, atau dihapus.": "Select a date, then tap a time to add, change, or clear it.",
   "Pilih tanggal yang valid.": "Select a valid date.",
   "Hapus jam": "Clear time",
-  "Hapus jam {time} pada {date}?": "Clear {time} on {date}?",
+  "Ketik jam sebagai 4 angka, misalnya 0830.": "Enter four digits, for example 0830.",
   "Jam dihapus.": "Time cleared.",
   "Gagal menyimpan jam. Coba lagi.": "Could not save the time. Try again.",
   "Tanggal atau jam tidak valid.": "Invalid date or time.",
@@ -1589,7 +1602,7 @@
     // =========================================================
     // 4. INPUT TOMBOL WAKTU DAN UNDO
     // =========================================================
-    const UNDO_WINDOW_MS = 10000;
+    const UNDO_WINDOW_MS = 5000;
     const TOUCH_HOLD_MS = 180;
     let timeActionPending = false;
     let refreshVersion = 0;
@@ -1690,7 +1703,7 @@
     async function undoLastAction() {
       if (!undoId || timeActionPending) return;
       const id = undoId;
-      undoId = null;
+      dismissUndo();
       timeActionPending = true;
       refreshVersion++;
       try {
@@ -1708,8 +1721,9 @@
     function renderLogTable(rows) {
       const toggle = document.getElementById('toggleManualLog');
       toggle.setAttribute('aria-expanded', String(manualLogMode));
-      toggle.textContent = t(manualLogMode ? 'Selesai edit' : 'Edit manual');
+      toggle.textContent = t(manualLogMode ? 'Selesai edit' : 'Edit Log');
       document.getElementById('manualLogPanel').hidden = !manualLogMode;
+      document.getElementById('manualDateControls').hidden = !manualLogMode;
       document.getElementById('normalLogPanel').hidden = manualLogMode;
       if (manualLogMode) {
         document.getElementById('dbEmpty').hidden = true;
@@ -1759,10 +1773,12 @@
       }
     }
 
-    function renderManualLog(rows) {
+    function renderManualLog(rows, force = false) {
       const date = document.getElementById('manualLogDate');
       date.max = getTokyoNowParts().dateKey;
       const body = document.getElementById('manualLogBody');
+      if (!force && body.dataset.date === date.value && body.querySelector('.manual-cell-form')) return;
+      body.dataset.date = date.value;
       body.replaceChildren();
       if (!date.value || !date.validity.valid) {
         const invalid = body.insertRow().insertCell();
@@ -1772,6 +1788,7 @@
       }
       const day = date.value;
       const values = rows.find(row => row[0] === day) || [];
+      let closeEditor = null;
       for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
         const tr = body.insertRow();
         const label = document.createElement('th');
@@ -1781,45 +1798,133 @@
         for (const index of [column, column + 1]) {
           const value = values[index] || '-';
           const other = values[index === column ? column + 1 : column] || '-';
+          const cell = tr.insertCell();
+          const actions = document.createElement('div');
+          actions.className = 'manual-cell';
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'time-edit';
+          if (value !== '-') button.dataset.filled = '';
+          button.dataset.logColumn = index;
           button.textContent = value === '-' ? t('Isi jam') : value;
           button.setAttribute('aria-label', tableHeading(index) + ' · ' + button.textContent);
-          button.onclick = () => openTimeEditor(day, index, value, other);
-          tr.insertCell().append(button);
+          const save = async newValue => {
+            const result = await saveTime('editTimeManual', {
+              dateKey:day, column:index, expected:value, expectedOther:other, value:newValue
+            });
+            if (result?.ok && manualLogMode && date.value === day && body.querySelector('.manual-cell-form')) {
+              renderManualLog(appState.context?.rows25 || [], true);
+            }
+            return result;
+          };
+          actions.append(button);
+          if (value !== '-') {
+            const clear = makeManualIcon('×', 'Hapus jam', index);
+            clear.classList.add('manual-clear');
+            clear.onclick = async () => {
+              if (timeActionPending) return;
+              clear.disabled = true;
+              try { await save('-'); }
+              finally { clear.disabled = false; }
+            };
+            actions.append(clear);
+          }
+          button.onclick = () => {
+            if (timeActionPending) return;
+            closeEditor?.();
+            closeEditor = openInlineTime(cell, actions, day, index, value, save);
+          };
+          cell.append(actions);
         }
       }
     }
 
-    function openTimeEditor(dateKey, column, expected, expectedOther) {
+    function makeManualIcon(symbol, label, index) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'manual-icon';
+      button.textContent = symbol;
+      button.title = t(label);
+      button.setAttribute('aria-label', t(label) + ' · ' + tableHeading(index));
+      return button;
+    }
+
+    function openInlineTime(cell, actions, day, index, existing, save) {
+      const form = document.createElement('form');
+      form.className = 'manual-cell-form';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.enterKeyHint = 'done';
+      input.autocomplete = 'off';
+      input.maxLength = 5;
+      input.placeholder = 'HHMM';
+      input.value = existing === '-' ? '' : existing.replace(':', '');
+      input.setAttribute('aria-label', tableHeading(index) + ' · ' + t('Ketik jam sebagai 4 angka, misalnya 0830.'));
+      const apply = makeManualIcon('✓', 'Simpan jam', index);
+      apply.type = 'submit';
+      const cancel = makeManualIcon('↩', 'Batal', index);
+      function close() {
+        if (form.parentElement === cell) cell.replaceChildren(actions);
+      }
+      function cancelEdit() {
+        close();
+        renderManualLog(appState.context?.rows25 || [], true);
+        document.querySelector('#manualLogBody [data-log-column="' + index + '"]')?.focus({preventScroll:true});
+      }
+      cancel.onclick = cancelEdit;
+      form.onkeydown = event => {
+        if (event.key === 'Escape' && !timeActionPending) { event.preventDefault(); cancelEdit(); }
+      };
+      input.oninput = () => input.setCustomValidity('');
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (timeActionPending) return;
+        const digits = input.value.normalize('NFKC').trim().replace(':', '');
+        if (!/^(?:[01][0-9]|2[0-3])[0-5][0-9]$/.test(digits)) {
+          input.setCustomValidity(t('Ketik jam sebagai 4 angka, misalnya 0830.'));
+          input.reportValidity();
+          return;
+        }
+        const value = digits.slice(0, 2) + ':' + digits.slice(2);
+        if (value === existing) { cancelEdit(); return; }
+        [input, apply, cancel].forEach(control => control.disabled = true);
+        try {
+          const result = await save(value);
+          if (result?.ok && document.getElementById('manualLogDate').value === day) {
+            document.querySelector('#manualLogBody [data-log-column="' + index + '"]')?.focus({preventScroll:true});
+          }
+        } finally {
+          [input, apply, cancel].forEach(control => control.disabled = false);
+        }
+      };
+      form.append(input, apply, cancel);
+      cell.replaceChildren(form);
+      input.focus({preventScroll:true});
+      input.select();
+      return close;
+    }
+
+    function openTimeEditor(dateKey, column, expected) {
       if (timeActionPending) return;
-      const manual = expectedOther !== undefined;
       const dialog = document.getElementById('timeEditor');
       const form = dialog.querySelector('form');
       const input = document.getElementById('manualTime');
       const error = document.getElementById('manualTimeError');
-      const clear = document.getElementById('clearManualTime');
       const controls = [...form.querySelectorAll('button'), input];
       form.querySelector('label').textContent = tableHeading(column) + ' · ' + dateKey + ' (JST)';
-      input.value = manual && expected !== '-' ? expected : '';
-      clear.hidden = !manual || expected === '-';
+      input.value = '';
       error.hidden = true;
-
-      async function apply(value) {
+      form.onsubmit = async event => {
+        event.preventDefault();
         if (timeActionPending) return;
-        if (manual && value === expected) { dialog.close(); return; }
         error.hidden = true;
         controls.forEach(control => control.disabled = true);
         form.setAttribute('aria-busy', 'true');
         try {
-          const result = await saveTime(manual ? 'editTimeManual' : 'editTime', {
-            dateKey, column, expected, expectedOther, value
-          });
-          if (result?.ok) {
-            dialog.close();
-            if (manualLogMode) document.getElementById('manualLogDate').focus({preventScroll:true});
-          } else {
+          const result = await saveTime('editTime',{dateKey,column,expected,value:input.value});
+          if (result?.ok) dialog.close();
+          else {
             error.textContent = result?.error || t('Gagal menyimpan jam. Coba lagi.');
             error.hidden = false;
           }
@@ -1827,11 +1932,7 @@
           form.removeAttribute('aria-busy');
           controls.forEach(control => control.disabled = false);
         }
-      }
-      clear.onclick = () => {
-        if (confirm(t('Hapus jam {time} pada {date}?', {time:expected, date:dateKey}))) void apply('-');
       };
-      form.onsubmit = event => { event.preventDefault(); void apply(input.value); };
       dialog.oncancel = event => { if (timeActionPending) event.preventDefault(); };
       dialog.showModal();
       input.focus();
@@ -1916,20 +2017,28 @@
       return `${secs} dtk`;
     }
 
+    function dismissUndo() {
+      undoId = null;
+      clearTimeout(window._toastTimer);
+      document.getElementById('btnUndo').style.display = 'none';
+      document.getElementById('toast').classList.remove('show');
+    }
+
     function showToast(msg, withUndo = false) {
       const el = document.getElementById('toast');
-      const msgEl = document.getElementById('toastMsg');
-      const undoBtn = document.getElementById('btnUndo');
-
-      msgEl.textContent = msg;
-      undoBtn.style.display = (withUndo && undoId) ? 'inline-flex' : 'none';
+      const undoButton = document.getElementById('btnUndo');
+      const showUndo = withUndo && Boolean(undoId);
+      if (!showUndo) undoId = null;
+      document.getElementById('toastMsg').textContent = msg;
+      undoButton.style.display = showUndo ? 'inline-flex' : 'none';
       el.classList.add('show');
 
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        el.classList.remove('show');
-        if (withUndo) undoId = null;
-      }, withUndo ? UNDO_WINDOW_MS : 2600);
+      window._toastTimer = setTimeout(dismissUndo, showUndo ? UNDO_WINDOW_MS : 2600);
+    }
+
+    function dismissUndoOutside(event) {
+      if (undoId && !document.getElementById('btnUndo').contains(event.target)) dismissUndo();
     }
 
     function updateClockAndTimers() {
@@ -2184,6 +2293,8 @@
     initializeLanguage();
     setupTimeButtons();
     setupTimeRoute();
+    document.addEventListener('pointerdown', dismissUndoOutside, true);
+    document.addEventListener('click', dismissUndoOutside, true);
     renderAll();
     updateClockAndTimers();
     setInterval(updateClockAndTimers, 1000);
