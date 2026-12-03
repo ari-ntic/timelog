@@ -19,7 +19,6 @@
       --rehat-soft: #fffbeb;
       --stop-primary: #dc2626;
       --stop-hover: #b91c1c;
-      --confirm-bg: #0f172a;
       --radius-lg: 18px;
       --radius-md: 12px;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
@@ -480,18 +479,6 @@
     }
     .btn-reject:hover:not(:disabled) { background: #fecaca; }
 
-    button.awaiting-confirm {
-      background: var(--confirm-bg) !important;
-      color: #fde047 !important;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
-      animation: pulseConfirm 0.9s infinite alternate;
-    }
-
-    @keyframes pulseConfirm {
-      from { transform: scale(1); }
-      to { transform: scale(1.02); }
-    }
-
     /* Log Riwayat Harian */
     .section-header {
       display: flex;
@@ -685,6 +672,17 @@
       white-space: nowrap;
     }
     .btn-undo:hover { background: #fde047; }
+      [data-guard-action] { touch-action: manipulation; user-select:none; -webkit-touch-callout:none; }
+    #boxKerja { border-color:#a7d6bf; background:#f1fbf6; }
+    .db-table .th-kerja { background:#dcf4e8; color:#145b41; }
+    .db-table td { font-variant-numeric:tabular-nums; }
+    .db-table td.time-incomplete { background:#fff2d6; color:#864900; }
+    .time-edit { color:#763d00; background:#ffde9c; border:1px solid #da9d48; padding:6px 10px; }
+    #timeEditor { margin:auto; padding:20px; border:1px solid #cbd5e1; border-radius:14px; color:#172b41; }
+    #timeEditor::backdrop { background:#0f172a66; }
+    #timeEditor form { display:grid; gap:14px; }
+    #timeEditor input { font:inherit; padding:8px; }
+    [hidden] { display:none !important; }
   </style>
 </head>
 <body>
@@ -786,9 +784,6 @@
     <div id="authorizedMainArea" style="display:none;flex-direction:column;gap:16px;">
       <!-- Kartu Kontrol OTW & Rehat -->
       <section class="card control-section">
-        <div class="rule-note">
-          🛡️ <strong>Keamanan Sentuh:</strong> Ketuk <strong>2 kali</strong> dalam 3 detik untuk konfirmasi (aman saat geser layar). OTW &amp; Rehat otomatis bergantian jika bertabrakan.
-        </div>
 
         <!-- Bagian OTW -->
         <div class="tracker-box" id="boxOtw">
@@ -799,7 +794,7 @@
           <div class="active-timer-info" id="infoOtw">Siap mencatat waktu OTW</div>
           <div class="btn-group">
             <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw">▶ Mulai OTW</button>
-            <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw" disabled>⏹ Selesai</button>
+            <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw">⏹ Selesai</button>
           </div>
         </div>
 
@@ -812,37 +807,33 @@
           <div class="active-timer-info" id="infoRehat">Siap mencatat waktu Rehat</div>
           <div class="btn-group">
             <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat">▶ Mulai Rehat</button>
-            <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat" disabled>⏹ Selesai</button>
+            <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat">⏹ Selesai</button>
+          </div>
+        </div>
+        <div class="tracker-box" id="boxKerja">
+          <div class="tracker-header">
+            <div class="tracker-title">Waktu Kerja</div>
+            <span class="status-pill" id="statusKerja">Standby</span>
+          </div>
+          <div class="active-timer-info" id="infoKerja">Siap mencatat waktu kerja</div>
+          <div class="btn-group">
+            <button type="button" class="btn-start-otw" id="btnStartKerja" data-guard-action="start-kerja">Mulai bekerja</button>
+            <button type="button" class="btn-stop" data-guard-action="stop-kerja">Selesai bekerja</button>
           </div>
         </div>
       </section>
 
-      <!-- Kartu Log Hari Ini -->
       <section class="card">
         <div class="section-header">
-          <h2 class="section-title">📋 Log Hari Ini (<span id="logUserBadge">-</span>)</h2>
-          <div class="section-actions">
-            <button type="button" class="btn-mini" onclick="copyTextLog()">📋 Salin Teks</button>
-            <button type="button" class="btn-mini btn-mini-danger" onclick="resetTodayLogs()">🗑 Reset Hari Ini</button>
-          </div>
-        </div>
-
-        <div class="log-list" id="logList">
-          <div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>
-        </div>
-      </section>
-
-      <!-- Kartu Database Tabel 25 Kolom -->
-      <section class="card">
-        <div class="section-header">
-          <h2 class="section-title">🗄️ Database Tabel (25 Kolom)</h2>
+          <h2 class="section-title">Log waktu</h2>
           <div class="section-actions">
             <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()">📑 Salin Excel/Sheets</button>
             <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
           </div>
         </div>
-        <p class="db-caption">Milik: <strong id="dbUserBadge">-</strong> • Tersimpan di Google Spreadsheet (1 sel = 1 jam, kosong = <strong>-</strong>).</p>
+        <p class="db-caption">Milik: <strong id="dbUserBadge">-</strong></p>
 
+        <p id="dbEmpty" class="db-caption">Memuat log…</p>
         <div class="table-scroll">
           <table class="db-table" id="dbTable">
             <thead id="dbTableHead"></thead>
@@ -853,6 +844,16 @@
     </div>
   </main>
 
+  <dialog id="timeEditor">
+    <form>
+      <label for="manualTime"></label>
+      <input id="manualTime" type="time" required>
+      <div class="btn-group">
+        <button type="button" class="btn-mini" onclick="this.closest('dialog').close()">Batal</button>
+        <button type="submit" class="btn-start-otw">Simpan jam</button>
+      </div>
+    </form>
+  </dialog>
   <!-- Toast Notifikasi + Tombol Batalkan (Undo 10 Detik) -->
   <div class="toast" id="toast">
     <span id="toastMsg">Tersalin!</span>
@@ -884,7 +885,9 @@
       'OTW 5 Mulai', 'OTW 5 Selesai',
       'OTW 6 Mulai', 'OTW 6 Selesai',
       'OTW 7 Mulai', 'OTW 7 Selesai',
-      'OTW 8 Mulai', 'OTW 8 Selesai'
+      'OTW 8 Mulai', 'OTW 8 Selesai',
+      'Kerja 1 Mulai', 'Kerja 1 Selesai', 'Kerja 2 Mulai', 'Kerja 2 Selesai',
+      'Kerja 3 Mulai', 'Kerja 3 Selesai', 'Kerja 4 Mulai', 'Kerja 4 Selesai'
     ];
 
     // =========================================================
@@ -1071,6 +1074,8 @@
     }
 
     async function refreshFromServer(manual = false) {
+      if (timeActionPending) return;
+      const version = ++refreshVersion;
       if (!getGasUrl()) {
         setSyncStatus('err', '🔴 URL Apps Script belum diisi (Klik ⚙️)');
         toggleApiPanel(true);
@@ -1080,10 +1085,12 @@
       if (manual) setSyncStatus('busy', '🟡 Menyinkronkan...');
       try {
         const res = await callGasApi('bootstrap');
+        if (version !== refreshVersion) return;
         applyServerResponse(res);
         setSyncStatus('ok', `🟢 Terhubung ke Spreadsheet (${getTokyoNowParts().shortTimeStr} JST)`);
         if (manual) showToast('Data berhasil disegarkan');
       } catch (err) {
+        if (version !== refreshVersion) return;
         console.error(err);
         setSyncStatus('err', `🔴 ${err.message}`);
         if (manual) showToast(err.message);
@@ -1096,6 +1103,7 @@
 
       if (res.status) {
         appState.status = res.status;
+        if (res.status !== 'AUTHORIZED') appState.context = null;
       }
       if (res.pendingRequest) {
         appState.pendingRequest = res.pendingRequest;
@@ -1226,198 +1234,130 @@
     // =========================================================
     // 4. PERLINDUNGAN ANTI-SALAH PENCET (SCROLL GUARD, 2-TAP, COOLDOWN, UNDO)
     // =========================================================
-    const CONFIRM_WINDOW_MS = 3000;
-    const COOLDOWN_MS = 2000;
     const UNDO_WINDOW_MS = 10000;
+    const TOUCH_HOLD_MS = 180;
+    let timeActionPending = false;
+    let refreshVersion = 0;
+    let undoId = null;
 
-    let pendingConfirmAction = null;
-    let pendingConfirmTimer = null;
-    let actionCooldownUntil = 0;
-    let undoSnapshot = null;
-    let undoExpireTimer = null;
-
-    function clearPendingConfirm() {
-      pendingConfirmAction = null;
-      clearTimeout(pendingConfirmTimer);
-      document.querySelectorAll('[data-guard-action]').forEach(btn => {
-        btn.classList.remove('awaiting-confirm');
-        const act = btn.getAttribute('data-guard-action');
-        if (act === 'start-otw') btn.textContent = '▶ Mulai OTW';
-        else if (act === 'start-rehat') btn.textContent = '▶ Mulai Rehat';
-        else if (act === 'stop-otw' || act === 'stop-rehat') btn.textContent = '⏹ Selesai';
-      });
-    }
-
-    function setupTouchScrollGuard() {
-      document.querySelectorAll('[data-guard-action]').forEach(btn => {
-        let touchStartX = 0;
-        let touchStartY = 0;
-        let movedTooMuch = false;
-
-        btn.addEventListener('touchstart', e => {
-          if (e.touches && e.touches.length > 0) {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-            movedTooMuch = false;
-          }
-        }, { passive: true });
-
-        btn.addEventListener('touchmove', e => {
-          if (e.touches && e.touches.length > 0) {
-            const dx = Math.abs(e.touches[0].clientX - touchStartX);
-            const dy = Math.abs(e.touches[0].clientY - touchStartY);
-            if (dx > 10 || dy > 10) movedTooMuch = true;
-          }
-        }, { passive: true });
-
-        btn.addEventListener('click', e => {
-          if (movedTooMuch) {
-            movedTooMuch = false;
-            e.preventDefault();
-            return;
-          }
-          handleGuardedButtonClick(btn);
+    function setupTimeButtons() {
+      for (const button of document.querySelectorAll('[data-guard-action]')) {
+        let touchStarted = null;
+        button.addEventListener('pointerdown', event => {
+          touchStarted = event.pointerType === 'touch' ? performance.now() : null;
         });
-      });
-    }
-
-    function handleGuardedButtonClick(btn) {
-      if (btn.disabled || appState.status !== 'AUTHORIZED') return;
-      if (Date.now() < actionCooldownUntil) return;
-
-      const action = btn.getAttribute('data-guard-action');
-
-      // Ketukan ke-1: Konfirmasi 3 detik
-      if (pendingConfirmAction !== action) {
-        clearPendingConfirm();
-        pendingConfirmAction = action;
-        btn.classList.add('awaiting-confirm');
-        btn.textContent = '⚠️ Ketuk lagi (3d)';
-        pendingConfirmTimer = setTimeout(() => {
-          clearPendingConfirm();
-        }, CONFIRM_WINDOW_MS);
-        return;
+        button.addEventListener('pointercancel', () => { touchStarted = Infinity; });
+        button.addEventListener('contextmenu', event => {
+          if (touchStarted !== null) event.preventDefault();
+        });
+        button.addEventListener('click', event => {
+          const duration = touchStarted === null ? 0 : performance.now() - touchStarted;
+          const isTouch = event.pointerType === 'touch' || touchStarted !== null;
+          touchStarted = null;
+          if (event.detail !== 0 && isTouch && duration < TOUCH_HOLD_MS) return;
+          const [verb, type] = button.dataset.guardAction.split('-');
+          saveTime(verb === 'start' ? 'startSession' : 'stopSession', {type});
+        });
       }
-
-      // Ketukan ke-2 dalam 3 detik: Eksekusi & Cooldown 2 detik
-      clearPendingConfirm();
-      actionCooldownUntil = Date.now() + COOLDOWN_MS;
-
-      if (action === 'start-otw') executeStartSession('otw');
-      else if (action === 'stop-otw') executeStopSession('otw');
-      else if (action === 'start-rehat') executeStartSession('rehat');
-      else if (action === 'stop-rehat') executeStopSession('rehat');
     }
 
-    function captureUndoSnapshot() {
-      if (!appState.context) return;
-      undoSnapshot = {
-        activeSession: JSON.parse(JSON.stringify(appState.context.activeSession)),
-        rows25: JSON.parse(JSON.stringify(appState.context.rows25))
-      };
-      clearTimeout(undoExpireTimer);
-      undoExpireTimer = setTimeout(() => {
-        undoSnapshot = null;
-        document.getElementById('btnUndo').style.display = 'none';
-      }, UNDO_WINDOW_MS);
+    async function saveTime(action, args) {
+      if (timeActionPending || !['LOADING','AUTHORIZED'].includes(appState.status)) return;
+      timeActionPending = true;
+      refreshVersion++;
+      setSyncStatus('busy', 'Menyimpan ke Spreadsheet…');
+      try {
+        const response = await callGasApi(action, {
+          ...args, actionId:crypto.randomUUID(), pressedAt:Date.now()
+        });
+        applyServerResponse(response);
+        undoId = response.undoId || null;
+        setSyncStatus('ok', 'Terhubung ke Spreadsheet');
+        showToast(action === 'editTime' ? 'Jam disimpan.' : 'Waktu tercatat.', Boolean(undoId));
+      } catch (err) {
+        setSyncStatus('err', err.message);
+        showToast(err.message);
+      } finally {
+        timeActionPending = false;
+        if (appState.status === 'LOADING') refreshFromServer();
+      }
     }
 
     async function undoLastAction() {
-      if (!undoSnapshot) return;
-      const snap = undoSnapshot;
-      undoSnapshot = null;
-      clearTimeout(undoExpireTimer);
-      document.getElementById('btnUndo').style.display = 'none';
-
-      setSyncStatus('busy', '🟡 Membatalkan aksi terakhir...');
+      if (!undoId || timeActionPending) return;
+      const id = undoId;
+      undoId = null;
+      timeActionPending = true;
+      refreshVersion++;
       try {
-        const res = await callGasApi('restoreSnapshot', { snapshot: snap });
-        applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Aksi terakhir dibatalkan');
-        showToast('Perubahan berhasil dibatalkan', false);
+        applyServerResponse(await callGasApi('undoTime', {undoId:id}));
+        showToast('Perubahan dibatalkan.');
       } catch (err) {
-        setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
+      } finally {
+        timeActionPending = false;
       }
     }
 
-    // =========================================================
-    // 5. AKSI MULAI, SELESAI, HAPUS LOG, & RESET HARI INI
-    // =========================================================
-    async function executeStartSession(type) {
-      captureUndoSnapshot();
-      setSyncStatus('busy', '🟡 Mencatat ke Spreadsheet...');
-      try {
-        const res = await callGasApi('startSession', { type });
-        applyServerResponse(res);
-        const nowShort = (res.tokyoNow && res.tokyoNow.timeShort) || getTokyoNowParts().shortTimeStr;
-        setSyncStatus('ok', `🟢 Tersimpan (${nowShort} JST)`);
-
-        if (res.autoStoppedType) {
-          const prevLabel = res.autoStoppedType === 'otw' ? 'OTW' : 'Rehat';
-          const nextLabel = type === 'otw' ? 'OTW' : 'Rehat';
-          showToast(`${prevLabel} otomatis selesai • Mulai ${nextLabel} (${nowShort})`, true);
-        } else {
-          showToast(`${type === 'otw' ? 'Mulai OTW' : 'Mulai Rehat'} (${nowShort} JST)`, true);
+    function renderLogTable(rows) {
+      const hasTime = value => Boolean(value && value !== '-');
+      const pairs = [];
+      for (let col = 1; col < TABLE_HEADERS.length; col += 2) {
+        if (rows.some(row => hasTime(row[col]) || hasTime(row[col+1]))) pairs.push(col);
+      }
+      const filledRows = rows.filter(row => pairs.some(col => hasTime(row[col]) || hasTime(row[col+1])));
+      document.getElementById('dbEmpty').hidden = filledRows.length > 0;
+      document.getElementById('dbTable').hidden = filledRows.length === 0;
+      document.getElementById('dbTableHead').innerHTML =
+        '<tr><th scope="col" rowspan="2">Tanggal</th>' + pairs.map(col => {
+          const style = col < 9 ? 'th-rehat' : col < 25 ? 'th-otw' : 'th-kerja';
+          return '<th class="' + style + '" scope="colgroup" colspan="2">' +
+            TABLE_HEADERS[col].replace(' Mulai','') + '</th>';
+        }).join('') + '</tr><tr>' +
+        pairs.map(() => '<th scope="col">Mulai</th><th scope="col">Selesai</th>').join('') + '</tr>';
+      const tbody = document.getElementById('dbTableBody');
+      tbody.replaceChildren();
+      for (const row of filledRows) {
+        const tr = tbody.insertRow();
+        const date = tr.insertCell();
+        date.className = 'col-date';
+        date.textContent = row[0];
+        for (const col of pairs) {
+          for (const index of [col,col+1]) {
+            const td = tr.insertCell();
+            const value = row[index];
+            const other = row[index === col ? col+1 : col];
+            td.textContent = hasTime(value) ? value : '—';
+            if (hasTime(value) === hasTime(other)) continue;
+            td.classList.add('time-incomplete');
+            if (hasTime(value)) continue;
+            const edit = document.createElement('button');
+            edit.type = 'button';
+            edit.className = 'time-edit';
+            edit.textContent = 'Isi jam';
+            edit.setAttribute('aria-label', TABLE_HEADERS[index] + ' ' + row[0]);
+            edit.onclick = () => openTimeEditor(row[0],index,other);
+            td.replaceChildren(edit);
+          }
         }
-      } catch (err) {
-        setSyncStatus('err', `🔴 ${err.message}`);
-        showToast(err.message);
       }
     }
 
-    async function executeStopSession(type) {
-      captureUndoSnapshot();
-      setSyncStatus('busy', '🟡 Menyimpan jam selesai...');
-      try {
-        const res = await callGasApi('stopSession', { type });
-        applyServerResponse(res);
-        const nowShort = (res.tokyoNow && res.tokyoNow.timeShort) || getTokyoNowParts().shortTimeStr;
-        setSyncStatus('ok', `🟢 Tersimpan (${nowShort} JST)`);
-        showToast(`${type === 'otw' ? 'OTW selesai' : 'Rehat selesai'} (${nowShort} JST)`, true);
-      } catch (err) {
-        setSyncStatus('err', `🔴 ${err.message}`);
-        showToast(err.message);
-      }
+    function openTimeEditor(dateKey, column, expected) {
+      const dialog = document.getElementById('timeEditor');
+      dialog.querySelector('label').textContent = TABLE_HEADERS[column] + ' · ' + dateKey + ' (JST)';
+      const input = dialog.querySelector('input');
+      input.value = '';
+      dialog.querySelector('form').onsubmit = event => {
+        event.preventDefault();
+        dialog.close();
+        saveTime('editTime',{dateKey,column,expected,value:input.value});
+      };
+      dialog.showModal();
+      input.focus();
     }
 
-    async function deleteLogEntry(type, index) {
-      captureUndoSnapshot();
-      const todayKey = getTokyoNowParts().dateKey;
-      setSyncStatus('busy', '🟡 Menghapus catatan...');
-      try {
-        const res = await callGasApi('deleteLogEntry', { dateKey: todayKey, type, index });
-        applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Catatan dihapus');
-        showToast('Catatan dihapus', true);
-      } catch (err) {
-        setSyncStatus('err', `🔴 ${err.message}`);
-        showToast(err.message);
-      }
-    }
-
-    async function resetTodayLogs() {
-      const user = appState.context && appState.context.user;
-      if (!user) return;
-      if (!confirm(`Reset semua log OTW & Rehat hari ini untuk ${user.name}?`)) return;
-
-      captureUndoSnapshot();
-      setSyncStatus('busy', '🟡 Mereset hari ini...');
-      try {
-        const res = await callGasApi('resetToday');
-        applyServerResponse(res);
-        setSyncStatus('ok', '🟢 Log hari ini direset');
-        showToast('Log hari ini direset', true);
-      } catch (err) {
-        setSyncStatus('err', `🔴 ${err.message}`);
-        showToast(err.message);
-      }
-    }
-
-    // =========================================================
-    // 6. PARSING TABEL 25 KOLOM & UTILITAS EKSPOR
-    // =========================================================
-    function parseTodaySessionsFromContext() {
+        function parseTodaySessionsFromContext() {
       if (!appState.context || !Array.isArray(appState.context.rows25)) {
         return { rehat: [], otw: [] };
       }
@@ -1446,28 +1386,6 @@
       return { rehat, otw };
     }
 
-    function copyTextLog() {
-      if (!appState.context) return;
-      const now = getTokyoNowParts();
-      const { rehat, otw } = parseTodaySessionsFromContext();
-      const lines = [`📅 Log Waktu ${appState.context.user.name} (${now.fullDateLabel} - JST)`];
-
-      if (otw.length === 0 && rehat.length === 0) {
-        lines.push('- Belum ada log selesai hari ini.');
-      } else {
-        otw.forEach((item, idx) => {
-          lines.push(`🚗 OTW #${idx + 1}: ${item.startTime} - ${item.endTime} JST`);
-        });
-        rehat.forEach((item, idx) => {
-          lines.push(`☕ Rehat #${idx + 1}: ${item.startTime} - ${item.endTime} JST`);
-        });
-      }
-
-      navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        showToast('Log teks disalin!');
-      }).catch(() => showToast('Gagal menyalin'));
-    }
-
     function copyTableTSV() {
       if (!appState.context) return;
       const rows = appState.context.rows25 || [];
@@ -1476,7 +1394,7 @@
         ...rows.map(r => r.join('\t'))
       ];
       navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
-        showToast('Tabel 25 kolom disalin!');
+        showToast('Tabel disalin!');
       }).catch(() => showToast('Gagal menyalin tabel'));
     }
 
@@ -1524,12 +1442,13 @@
       const undoBtn = document.getElementById('btnUndo');
 
       msgEl.textContent = msg;
-      undoBtn.style.display = (withUndo && undoSnapshot) ? 'inline-flex' : 'none';
+      undoBtn.style.display = (withUndo && undoId) ? 'inline-flex' : 'none';
       el.classList.add('show');
 
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         el.classList.remove('show');
+        if (withUndo) undoId = null;
       }, withUndo ? UNDO_WINDOW_MS : 2600);
     }
 
@@ -1538,6 +1457,9 @@
       document.getElementById('tokyoClock').textContent = now.timeStr;
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
 
+      const work = appState.context?.activeWorkSession;
+      if (work) document.getElementById('infoKerja').textContent =
+        'Mulai: ' + work.startTime + ' JST · Berjalan: ' + formatDurationLive(now.timestamp - work.startTs);
       const active = appState.context && appState.context.activeSession;
       if (!active) return;
 
@@ -1561,6 +1483,7 @@
       const btnDevices = document.getElementById('btnDevicesMenu');
       const approvalBanner = document.getElementById('approvalBanner');
 
+      if (appState.status === 'LOADING') mainArea.style.display = 'flex';
       if (appState.status === 'AUTHORIZED' && appState.context) {
         const ctx = appState.context;
         document.getElementById('activeUserLabel').textContent = `👤 ${ctx.user.name}`;
@@ -1612,7 +1535,6 @@
         }).join('');
 
         // Render Status OTW & Rehat
-        document.getElementById('logUserBadge').textContent = ctx.user.name;
         document.getElementById('dbUserBadge').textContent = ctx.user.name;
 
         const { rehat, otw } = parseTodaySessionsFromContext();
@@ -1638,7 +1560,7 @@
           statusOtw.textContent = otw.length >= MAX_OTW ? 'Maksimal (8/8)' : 'Standby';
           statusOtw.className = 'status-pill';
           btnStartOtw.disabled = otw.length >= MAX_OTW;
-          btnStopOtw.disabled = true;
+          btnStopOtw.disabled = false;
           document.getElementById('infoOtw').textContent = otw.length >= MAX_OTW
             ? 'Kuota OTW hari ini penuh (8 sesi)'
             : 'Siap mencatat waktu OTW';
@@ -1660,51 +1582,18 @@
           statusRehat.textContent = rehat.length >= MAX_REHAT ? 'Maksimal (4/4)' : 'Standby';
           statusRehat.className = 'status-pill';
           btnStartRehat.disabled = rehat.length >= MAX_REHAT;
-          btnStopRehat.disabled = true;
+          btnStopRehat.disabled = false;
           document.getElementById('infoRehat').textContent = rehat.length >= MAX_REHAT
             ? 'Kuota Rehat hari ini penuh (4 sesi)'
             : 'Siap mencatat waktu Rehat';
         }
 
-        // Render Daftar Log Hari Ini
-        const logList = document.getElementById('logList');
-        const combined = [
-          ...otw.map((item, i) => ({ ...item, type: 'otw', label: `🚗 OTW #${i + 1}` })),
-          ...rehat.map((item, i) => ({ ...item, type: 'rehat', label: `☕ Rehat #${i + 1}` }))
-        ];
-
-        if (combined.length === 0) {
-          logList.innerHTML = '<div class="log-empty">Belum ada log OTW atau Rehat hari ini.</div>';
-        } else {
-          logList.innerHTML = combined.map(item => `
-            <div class="log-item type-${item.type}">
-              <div class="log-item-main">
-                <span class="log-item-badge">${item.label}</span>
-                <span class="log-item-time">${item.startTime} — ${item.endTime} JST</span>
-              </div>
-              <button type="button" class="btn-delete-item" title="Hapus log ini" onclick="deleteLogEntry('${item.type}', ${item.index})">✕</button>
-            </div>
-          `).join('');
-        }
-
-        // Render Tabel Database 25 Kolom
-        const thead = document.getElementById('dbTableHead');
-        const tbody = document.getElementById('dbTableBody');
-        thead.innerHTML = '<tr>' + TABLE_HEADERS.map((h, idx) => {
-          let cls = '';
-          if (idx >= 1 && idx <= 8) cls = 'th-rehat';
-          else if (idx >= 9) cls = 'th-otw';
-          return `<th class="${cls}">${h}</th>`;
-        }).join('') + '</tr>';
-
-        tbody.innerHTML = (ctx.rows25 || []).map(row => {
-          return '<tr>' + row.map((val, idx) => {
-            if (idx === 0) return `<td class="col-date">${escapeHtml(val)}</td>`;
-            const isEmpty = val === '-';
-            return `<td class="${isEmpty ? 'cell-empty' : ''}">${escapeHtml(val)}</td>`;
-          }).join('') + '</tr>';
-        }).join('');
-
+        const work = ctx.activeWorkSession;
+        document.getElementById('statusKerja').textContent = work ? 'Sedang bekerja' : 'Standby';
+        document.getElementById('btnStartKerja').disabled = Boolean(work);
+        if (!work) document.getElementById('infoKerja').textContent = 'Siap mencatat waktu kerja';
+        document.getElementById('dbEmpty').textContent = 'Belum ada jam tercatat.';
+        renderLogTable(ctx.rows25 || []);
       } else if (appState.status === 'PENDING_APPROVAL') {
         document.getElementById('activeUserLabel').textContent = '⏳ Menunggu konfirmasi perangkat';
         btnDevices.style.display = 'none';
@@ -1745,7 +1634,8 @@
     }
 
     // Inisialisasi
-    setupTouchScrollGuard();
+    setupTimeButtons();
+    renderAll();
     updateClockAndTimers();
     setInterval(updateClockAndTimers, 1000);
     refreshFromServer(false);
