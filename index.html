@@ -683,6 +683,21 @@
     #timeEditor form { display:grid; gap:14px; }
     #timeEditor input { font:inherit; padding:8px; }
     [hidden] { display:none !important; }
+      .account-selection { display:flex; flex-direction:column; gap:12px; width:100%; }
+    .account-selection h2 { font-size:1.35rem; letter-spacing:-.025em; margin:0; }
+    .account-selection .account-device { margin:4px 0 0; color:#526881; overflow-wrap:anywhere; }
+    .account-option { border:1px solid #d7e2ee; border-radius:14px; background:#fff; }
+    .account-option[open] { border-color:#adc5e5; }
+    .account-option summary { display:flex; align-items:center; justify-content:space-between; gap:12px;
+      list-style:none; padding:14px; cursor:pointer; border-radius:inherit; }
+    .account-option summary::-webkit-details-marker { display:none; }
+    .account-option summary::after { content:'+'; color:#24559c; font-size:1.2rem; }
+    .account-option[open] summary::after { content:'−'; }
+    .account-option summary small { display:block; margin-top:3px; color:#526881; }
+    .account-fields { display:grid; gap:10px; padding:12px 14px 14px; border-top:1px solid #e6edf5; }
+    .account-fields > p { margin:0; color:#435a74; }
+    .account-fields .existing-user-btn { min-height:44px; gap:8px; }
+    .account-request { color:#24559c; font-size:.8rem; text-align:right; }
   </style>
 </head>
 <body>
@@ -746,25 +761,34 @@
 
     <!-- Layar Perangkat Baru (Tanpa Login: Pilih Nama Terdaftar untuk Konfirmasi atau Buat Nama Baru) -->
     <section class="card onboarding-card" id="onboardingSection" style="display:none;">
-      <div id="onboardingSelectView">
-        <h2>👋 Perangkat Baru Terdeteksi</h2>
-        <p style="margin-top:4px;">Info perangkat ini: <strong id="onboardingDeviceText">-</strong></p>
-        <p style="margin-top:6px;">Jika Anda <strong>sudah punya akun</strong> di perangkat lain, pilih nama Anda di bawah untuk mengirim permintaan konfirmasi ke perangkat lama Anda:</p>
+      <div id="onboardingSelectView" class="account-selection">
+        <header>
+          <h2>Siapkan perangkat ini</h2>
+          <p class="account-device" id="onboardingDeviceText"></p>
+        </header>
 
-        <div class="existing-user-list" id="existingUsersContainer" style="margin-top:10px;"></div>
+        <details class="account-option" id="existingAccountOption" name="account-mode" open>
+          <summary><span><strong>Masuk dengan akun lama</strong><small>Lanjutkan catatan dari perangkat lain.</small></span></summary>
+          <div class="account-fields">
+            <p>Pilih nama, lalu setujui permintaan di perangkat yang sudah terdaftar.</p>
+            <div class="existing-user-list" id="existingUsersContainer"></div>
+          </div>
+        </details>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
-
-        <p>Atau jika Anda <strong>pengguna baru</strong>, daftarkan nama Anda:</p>
-        <div class="form-group" style="margin-top:8px;">
-          <label for="newUserNameInput">Nama Pengguna Baru</label>
-          <input type="text" id="newUserNameInput" placeholder="Contoh: Ari">
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <label for="newDeviceLabelInput">Label Perangkat Ini (Opsional)</label>
-          <input type="text" id="newDeviceLabelInput" placeholder="Contoh: HP Kerja / Laptop Rumah">
-        </div>
-        <button type="button" class="btn-start-otw" style="width:100%;margin-top:12px;" onclick="registerNewUser()">✓ Daftar &amp; Mulai Gunakan</button>
+        <details class="account-option" id="newAccountOption" name="account-mode">
+          <summary><span><strong>Buat akun baru</strong><small>Mulai catatan waktu atas nama sendiri.</small></span></summary>
+          <form class="account-fields" onsubmit="event.preventDefault(); registerNewUser()">
+            <div class="form-group">
+              <label for="newUserNameInput">Nama pengguna</label>
+              <input type="text" id="newUserNameInput" placeholder="Contoh: Ari" required>
+            </div>
+            <div class="form-group">
+              <label for="newDeviceLabelInput">Label perangkat (opsional)</label>
+              <input type="text" id="newDeviceLabelInput" placeholder="Contoh: HP kerja">
+            </div>
+            <button type="submit" class="btn-start-otw">Daftar dan mulai</button>
+          </form>
+        </details>
       </div>
 
       <!-- Tampilan Menunggu Persetujuan dari Perangkat Lama (Tanpa Batas Waktu) -->
@@ -1003,13 +1027,21 @@
 
     function saveGasUrl() {
       const val = document.getElementById('gasUrlInput').value.trim();
-      if (!val || !val.startsWith('https://script.google.com/')) {
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(val)) {
         showToast('Masukkan URL Google Apps Script yang valid');
         return;
       }
+      if (timeActionPending) {
+        showToast('Tunggu hingga pencatatan selesai.');
+        return;
+      }
+      if (val === getGasUrl()) {
+        toggleApiPanel(false);
+        refreshFromServer(true);
+        return;
+      }
       localStorage.setItem(GAS_URL_STORAGE_KEY, val);
-      toggleApiPanel(false);
-      refreshFromServer(true);
+      location.reload();
     }
 
     function toggleApiPanel(forceOpen) {
@@ -1240,19 +1272,30 @@
     let refreshVersion = 0;
     let undoId = null;
 
+    function createActionId() {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+    }
+
     function setupTimeButtons() {
       for (const button of document.querySelectorAll('[data-guard-action]')) {
         let touchStarted = null;
         button.addEventListener('pointerdown', event => {
           touchStarted = event.pointerType === 'touch' ? performance.now() : null;
         });
-        button.addEventListener('pointercancel', () => { touchStarted = Infinity; });
+        button.addEventListener('pointercancel', event => {
+          if (event.pointerType === 'touch') touchStarted = Infinity;
+        });
         button.addEventListener('contextmenu', event => {
           if (touchStarted !== null) event.preventDefault();
         });
         button.addEventListener('click', event => {
           const duration = touchStarted === null ? 0 : performance.now() - touchStarted;
-          const isTouch = event.pointerType === 'touch' || touchStarted !== null;
+          // Pointer down identifies touch even on browsers that send a plain MouseEvent on click.
+          const isTouch = touchStarted !== null;
           touchStarted = null;
           if (event.detail !== 0 && isTouch && duration < TOUCH_HOLD_MS) return;
           const [verb, type] = button.dataset.guardAction.split('-');
@@ -1268,7 +1311,7 @@
       setSyncStatus('busy', 'Menyimpan ke Spreadsheet…');
       try {
         const response = await callGasApi(action, {
-          ...args, actionId:crypto.randomUUID(), pressedAt:Date.now()
+          ...args, actionId:createActionId(), pressedAt:Date.now()
         });
         applyServerResponse(response);
         undoId = response.undoId || null;
@@ -1618,15 +1661,26 @@
         document.getElementById('onboardingPendingView').style.display = 'none';
 
         const container = document.getElementById('existingUsersContainer');
-        if (!appState.users || appState.users.length === 0) {
-          container.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px;border:1px dashed var(--border);border-radius:8px;">Belum ada akun terdaftar. Silakan buat nama baru di bawah.</div>';
-        } else {
-          container.innerHTML = appState.users.map(u => `
-            <button type="button" class="existing-user-btn" onclick="requestLinkToExistingUser('${u.userId}', '${escapeHtml(u.name)}')">
-              <span>👤 ${escapeHtml(u.name)}</span>
-              <span style="font-size:0.76rem;color:#2563eb;">Minta Konfirmasi →</span>
-            </button>
-          `).join('');
+        const users = appState.users || [];
+        if (!container.dataset.ready) {
+          document.getElementById('existingAccountOption').open = users.length > 0;
+          document.getElementById('newAccountOption').open = users.length === 0;
+          container.dataset.ready = 'true';
+        }
+        container.replaceChildren();
+        if (!users.length) container.textContent = 'Belum ada akun terdaftar.';
+        for (const user of users) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'existing-user-btn';
+          const name = document.createElement('span');
+          name.textContent = user.name;
+          const action = document.createElement('span');
+          action.className = 'account-request';
+          action.textContent = 'Minta konfirmasi →';
+          button.append(name, action);
+          button.onclick = () => requestLinkToExistingUser(user.userId, user.name);
+          container.append(button);
         }
       }
 
