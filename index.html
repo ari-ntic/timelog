@@ -673,7 +673,9 @@
     }
     .btn-undo:hover { background: #fde047; }
       [data-guard-action] { touch-action: manipulation; user-select:none; -webkit-touch-callout:none; }
-    #boxKerja { border-color:#a7d6bf; background:#f1fbf6; }
+    .tracker-box.kerja-active { border-color:#167450; background:#eef9f2; }
+    .status-pill.running-kerja, .btn-start-kerja { background:#167450; color:white; }
+    .btn-start-kerja:hover:not(:disabled) { background:#115c40; }
     .db-table .th-kerja { background:#dcf4e8; color:#145b41; }
     .db-table td { font-variant-numeric:tabular-nums; }
     .db-table td.time-incomplete { background:#fff2d6; color:#864900; }
@@ -698,10 +700,40 @@
     .account-fields > p { margin:0; color:#435a74; }
     .account-fields .existing-user-btn { min-height:44px; gap:8px; }
     .account-request { color:#24559c; font-size:.8rem; text-align:right; }
-      #languagePicker { display:inline-flex; align-items:center; gap:4px; padding:0 7px;
-      border:1px solid var(--border); border-radius:8px; background:white; }
-    #languageSelect { font:inherit; font-size:.78rem; font-weight:700; color:#243c59;
-      border:0; background:transparent; min-height:32px; cursor:pointer; }
+    #languagePicker {
+      min-width:44px;
+      min-height:44px;
+      padding:6px 9px;
+      border:1px solid #7da4cc;
+      border-radius:12px;
+      background:#eaf5ff;
+      color:#18385c;
+      box-shadow:0 2px 5px #030d2150;
+      font-size:1.15rem;
+      line-height:1;
+    }
+    #languagePicker:hover { background:#d7eaff; }
+    #languagePicker:focus-visible { outline:2px solid #9edcff; outline-offset:2px; }
+    #languageCode { font-size:.66rem; font-weight:800; }
+    [data-guard-action].holding { box-shadow:inset 0 0 0 2px #ffffff90; }
+    @media (max-width:600px) {
+      body { padding:8px 10px 64px; }
+      .app-container { gap:8px; }
+      .clock-card { padding:9px 11px; border-radius:14px; }
+      .tz-badge { margin-bottom:3px; padding:2px 8px; font-size:.66rem; }
+      .tokyo-time { font-size:2rem; }
+      .tokyo-date { margin-top:2px; font-size:.80rem; }
+      .clock-card .user-device-bar { margin-top:6px; padding:4px 7px; }
+      .clock-card .sync-bar { margin-top:5px; padding-top:0; }
+      .control-section { padding:7px; gap:6px; border-radius:14px; }
+      .tracker-box { padding:7px 8px; }
+      .tracker-header { margin-bottom:1px; }
+      .tracker-title { font-size:.91rem; }
+      .status-pill { padding:1px 7px; font-size:.69rem; }
+      .active-timer-info { margin-bottom:4px; font-size:.75rem; }
+      .tracker-box .btn-group { gap:6px; }
+      .tracker-box button { min-height:44px; padding:5px; font-size:.82rem; border-radius:9px; }
+    }
   </style>
 </head>
 <body>
@@ -730,12 +762,10 @@
         <span class="sync-status" id="syncStatusText"><span data-copy>🟡 Menghubungkan ke database...</span></span>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data dari Spreadsheet" data-copy-title>↻</button>
-          <label id="languagePicker" title="Bahasa / Language">
-            <span aria-hidden="true">🌐</span>
-            <select id="languageSelect" aria-label="Bahasa / Language">
-              <option value="id">ID</option><option value="en">EN</option>
-            </select>
-          </label>
+          <button type="button" id="languagePicker" aria-label="Ganti bahasa ke English">
+            <span aria-hidden="true">🌍</span>
+            <span id="languageCode" aria-hidden="true">ID</span>
+          </button>
           <button type="button" class="btn-header-mini" onclick="toggleApiPanel()" title="Pengaturan URL Apps Script" data-copy-title>⚙️</button>
         </div>
       </div>
@@ -851,7 +881,7 @@
           </div>
           <div class="active-timer-info" id="infoKerja"><span data-copy>Siap mencatat waktu kerja</span></div>
           <div class="btn-group">
-            <button type="button" class="btn-start-otw" id="btnStartKerja" data-guard-action="start-kerja"><span data-copy>Mulai bekerja</span></button>
+            <button type="button" class="btn-start-kerja" id="btnStartKerja" data-guard-action="start-kerja"><span data-copy>Mulai bekerja</span></button>
             <button type="button" class="btn-stop" data-guard-action="stop-kerja"><span data-copy>Selesai bekerja</span></button>
           </div>
         </div>
@@ -1065,9 +1095,8 @@
     }
 
     function initializeLanguage() {
-      const picker = document.getElementById('languageSelect');
+      const picker = document.getElementById('languagePicker');
       try { language = localStorage.getItem('tokyo_tracker_language') === 'en' ? 'en' : 'id'; } catch (_) {}
-      picker.value = language;
       const texts = Array.from(document.querySelectorAll('[data-copy]'), node => [node, node.textContent]);
       const attributes = [];
       for (const attr of ['title','placeholder']) {
@@ -1077,16 +1106,20 @@
       }
       const apply = () => {
         document.documentElement.lang = language;
+        document.getElementById('languageCode').textContent = language.toUpperCase();
+        const label = language === 'en' ? 'Switch language to Indonesian' : 'Ganti bahasa ke English';
+        picker.setAttribute('aria-label', label);
+        picker.title = label;
         document.title = t('Penanda Waktu Kerja — Tokyo (JST)');
         for (const [node, source] of texts) node.textContent = t(source);
         for (const [node, attr, source] of attributes) node.setAttribute(attr, t(source));
       };
       apply();
-      picker.onchange = () => {
+      picker.onclick = () => {
         const status = document.getElementById('syncStatusText');
         const message = status.textContent;
         const source = Object.keys(translations).find(key => translations[key] === message) || message;
-        language = picker.value;
+        language = language === 'en' ? 'id' : 'en';
         try { localStorage.setItem('tokyo_tracker_language', language); } catch (_) {}
         apply();
         renderAll();
@@ -1495,24 +1528,50 @@
 
     function setupTimeButtons() {
       for (const button of document.querySelectorAll('[data-guard-action]')) {
-        let touchStarted = null;
-        button.addEventListener('pointerdown', event => {
-          touchStarted = event.pointerType === 'touch' ? performance.now() : null;
-        });
-        button.addEventListener('pointercancel', event => {
-          if (event.pointerType === 'touch') touchStarted = Infinity;
+        const [verb, type] = button.dataset.guardAction.split('-');
+        let origin = null;
+        let holdTimer;
+        const cancelHold = () => {
+          clearTimeout(holdTimer);
+          button.classList.remove('holding');
+        };
+        const activate = () => {
+          if (button.disabled) return;
+          saveTime(verb === 'start' ? 'startSession' : 'stopSession', {type});
+        };
+        button.addEventListener('touchstart', event => {
+          cancelHold();
+          origin = event.touches.length === 1 ? event.changedTouches[0] : null;
+          if (!origin || button.disabled) return;
+          button.classList.add('holding');
+          holdTimer = setTimeout(() => {
+            cancelHold();
+            activate();
+          }, TOUCH_HOLD_MS);
+        }, {passive:true});
+        button.addEventListener('touchmove', event => {
+          if (!origin) return;
+          const finger = event.touches[0];
+          if (event.touches.length !== 1 ||
+              Math.hypot(finger.clientX - origin.clientX, finger.clientY - origin.clientY) > 8) {
+            cancelHold();
+          }
+        }, {passive:true});
+        button.addEventListener('touchend', event => {
+          if (origin && event.cancelable) event.preventDefault();
+          origin = null;
+          cancelHold();
+        }, {passive:false});
+        button.addEventListener('touchcancel', () => {
+          origin = null;
+          cancelHold();
         });
         button.addEventListener('contextmenu', event => {
-          if (touchStarted !== null) event.preventDefault();
+          if (origin) event.preventDefault();
         });
         button.addEventListener('click', event => {
-          const duration = touchStarted === null ? 0 : performance.now() - touchStarted;
-          // Pointer down identifies touch even on browsers that send a plain MouseEvent on click.
-          const isTouch = touchStarted !== null;
-          touchStarted = null;
-          if (event.detail !== 0 && isTouch && duration < TOUCH_HOLD_MS) return;
-          const [verb, type] = button.dataset.guardAction.split('-');
-          saveTime(verb === 'start' ? 'startSession' : 'stopSession', {type});
+          if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
+          activate();
         });
       }
     }
@@ -1845,7 +1904,10 @@
         }
 
         const work = ctx.activeWorkSession;
-        document.getElementById('statusKerja').textContent = work ? t('Sedang bekerja') : t('Standby');
+        document.getElementById('boxKerja').classList.toggle('kerja-active', Boolean(work));
+        const workStatus = document.getElementById('statusKerja');
+        workStatus.className = work ? 'status-pill running-kerja' : 'status-pill';
+        workStatus.textContent = work ? t('Sedang bekerja') : t('Standby');
         document.getElementById('btnStartKerja').disabled = Boolean(work);
         if (!work) document.getElementById('infoKerja').textContent = t('Siap mencatat waktu kerja');
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
