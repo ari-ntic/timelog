@@ -600,7 +600,8 @@
     }
 
     table.db-table {
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       width: max-content;
       min-width: 100%;
       font-size: 0.82rem;
@@ -610,7 +611,9 @@
 
     table.db-table th,
     table.db-table td {
-      border: 1px solid var(--border);
+      border: 0;
+      border-inline-end: 1px solid var(--border);
+      border-block-end: 1px solid var(--border);
       padding: 8px 10px;
       white-space: nowrap;
     }
@@ -623,13 +626,14 @@
     table.db-table thead th.th-rehat { background: #92400e; }
     table.db-table thead th.th-otw { background: #1e40af; }
 
-    table.db-table tbody td.col-date {
-      font-weight: 700;
-      background: #f8fafc;
+    table.db-table .col-date {
       position: sticky;
       left: 0;
       z-index: 1;
+      font-weight: 700;
     }
+    table.db-table thead th.col-date { z-index: 2; }
+    table.db-table tbody td.col-date { background: #f8fafc; }
 
     table.db-table tbody td.cell-empty { color: #94a3b8; }
 
@@ -684,8 +688,9 @@
     #timeEditor::backdrop { background:#0f172a66; }
     #timeEditor form { display:grid; gap:14px; }
     #timeEditor input { font:inherit; padding:8px; }
-    .log-edit-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 4px; }
-    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:auto; }
+    .log-table-card { min-width:0; margin-top:10px; padding:clamp(6px,2vw,12px); border:1px solid var(--border); border-radius:var(--radius-md); background:#f7fafb; }
+    .log-edit-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; margin-bottom:6px; }
+    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:auto; }
     .manual-date input { min-height:40px; border:1px solid #b8cbd1; border-radius:8px; padding:6px 9px; color:inherit; font:inherit; background:#fff; }
     .manual-slots { width:100%; border-collapse:collapse; margin-top:8px; }
     .manual-slots th,.manual-slots td { padding:5px; text-align:center; border-bottom:1px solid #e1eaee; }
@@ -1012,25 +1017,27 @@
         </div>
         <p class="db-caption"><span data-copy>Milik:</span> <strong id="dbUserBadge">-</strong></p>
 
-        <div class="log-edit-bar">
-          <button type="button" class="btn-mini btn-mini-primary" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit Log</button>
-          <div class="manual-date" id="manualDateControls" hidden>
-            <label for="manualLogDate" data-copy>Tanggal (JST)</label>
-            <input type="date" id="manualLogDate">
+        <div class="log-table-card">
+          <div class="log-edit-bar">
+            <div class="manual-date" id="manualDateControls" hidden>
+              <label for="manualLogDate" data-copy>Tanggal (JST)</label>
+              <input type="date" id="manualLogDate">
+            </div>
+            <button type="button" class="btn-mini btn-mini-primary" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit Log</button>
           </div>
-        </div>
-        <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
-        <section id="manualLogPanel" hidden>
-          <table class="manual-slots">
-            <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
-            <tbody id="manualLogBody"></tbody>
-          </table>
-        </section>
-        <div class="table-scroll" id="normalLogPanel">
-          <table class="db-table" id="dbTable">
-            <thead id="dbTableHead"></thead>
-            <tbody id="dbTableBody"></tbody>
-          </table>
+          <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
+          <section id="manualLogPanel" hidden>
+            <table class="manual-slots">
+              <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
+              <tbody id="manualLogBody"></tbody>
+            </table>
+          </section>
+          <div class="table-scroll" id="normalLogPanel">
+            <table class="db-table" id="dbTable">
+              <thead id="dbTableHead"></thead>
+              <tbody id="dbTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
   </main>
@@ -1739,7 +1746,7 @@
       document.getElementById('dbEmpty').hidden = filledRows.length > 0;
       document.getElementById('dbTable').hidden = filledRows.length === 0;
       document.getElementById('dbTableHead').innerHTML =
-        '<tr><th scope="col" rowspan="2">' + t('Tanggal') + '</th>' + pairs.map(col => {
+        '<tr><th class="col-date" scope="col" rowspan="2">' + t('Tanggal') + '</th>' + pairs.map(col => {
           const style = col < 9 ? 'th-rehat' : col < 25 ? 'th-otw' : 'th-kerja';
           return '<th class="' + style + '" scope="colgroup" colspan="2">' +
             tableHeading(col, false) + '</th>';
@@ -2101,7 +2108,6 @@
         manualLogMode = !manualLogMode;
         if (manualLogMode) editDate.value = getTokyoNowParts().dateKey;
         renderLogTable(appState.context?.rows25 || []);
-        if (manualLogMode) editDate.focus({preventScroll:true});
       };
       editDate.oninput = () => renderLogTable(appState.context?.rows25 || []);
       window.addEventListener('popstate', renderAll);
