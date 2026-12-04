@@ -102,25 +102,6 @@
       color: #cbd5e1;
     }
 
-    .user-device-bar {
-      margin-top: 14px;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .user-info-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
     .user-name-label {
       font-size: 0.92rem;
       font-weight: 700;
@@ -785,7 +766,6 @@
       .tz-badge { margin-bottom:3px; padding:2px 8px; font-size:.66rem; }
       .tokyo-time { font-size:2rem; }
       .tokyo-date { margin-top:2px; font-size:.80rem; }
-      .clock-card .user-device-bar { margin-top:6px; padding:4px 7px; }
       .clock-card .sync-bar { margin-top:5px; padding-top:0; }
       .control-section { padding:7px; gap:6px; border-radius:14px; }
       .tracker-box { padding:7px 8px; }
@@ -915,28 +895,42 @@
       .time-home .tracker-box .status-pill { font-size:.69rem; }
       .time-home .tracker-box button { padding:5px; font-size:.85rem; }
     }
+    /* Baris atas kartu jam: badge zona waktu + tombol pengguna */
+    .clock-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .clock-top .tz-badge { margin-bottom:0; min-width:0; }
+    .btn-user {
+      min-height:40px;
+      max-width:50%;
+      padding:5px 12px 5px 9px;
+      gap:6px;
+      font-size:.82rem;
+      color:#fff;
+      background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:999px;
+    }
+    .btn-user:hover { background:rgba(255,255,255,.24); }
+    .btn-user svg { flex:none; }
+    .btn-user:focus-visible { outline:2px solid #9edcff; outline-offset:2px; }
   </style>
 </head>
 <body>
 
   <main class="app-container">
-    <!-- Kartu Jam Tokyo, Info Pengguna & Perangkat, Status Spreadsheet -->
+    <!-- Kartu Jam Tokyo, Tombol Pengguna, Status Spreadsheet -->
     <section class="card clock-card">
-      <div class="tz-badge">
-        <span class="live-dot"></span>
-        <span>TOKYO TIME (JST / UTC+9)</span>
+      <div class="clock-top">
+        <div class="tz-badge">
+          <span class="live-dot"></span>
+          <span>TOKYO TIME (JST / UTC+9)</span>
+        </div>
+        <button type="button" class="btn-user" id="btnDevicesMenu" style="display:none;" onclick="toggleDevicesPanel()" title="Perangkat saya" data-copy-title>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg>
+          <span class="user-name-label" id="activeUserLabel"></span>
+        </button>
       </div>
       <div class="tokyo-time" id="tokyoClock">--:--:--</div>
       <div class="tokyo-date" id="tokyoDate"><span data-copy>Memuat tanggal Tokyo...</span></div>
-
-      <!-- Info Pengguna & Info Perangkat/Browser saat ini (Informatif, bukan pengunci browser) -->
-      <div class="user-device-bar">
-        <div class="user-info-text">
-          <span class="user-name-label" id="activeUserLabel"><span data-copy>👤 Memeriksa perangkat...</span></span>
-          <span class="device-info-label" id="deviceInfoLabel"><span data-copy>Perangkat: mendeteksi...</span></span>
-        </div>
-        <button type="button" class="btn-header-mini" id="btnDevicesMenu" style="display:none;" onclick="toggleDevicesPanel()"><span data-copy>📱 Perangkat Saya</span></button>
-      </div>
 
       <!-- Status Sinkronisasi Google Spreadsheet -->
       <div class="sync-bar">
@@ -1013,7 +1007,7 @@
 
     <!-- Area Utama Aplikasi (Muncul Setelah Perangkat Diotorisasi) -->
     <div id="authorizedMainArea" style="display:none;flex-direction:column;gap:16px;">
-      <!-- Kartu Kontrol OTW & Rehat -->
+      <!-- Kartu Kontrol OTW, Rehat & Kerja -->
       <section class="card control-section">
 
         <!-- Bagian OTW -->
@@ -1041,15 +1035,17 @@
             <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat"><span data-copy>⏹ Selesai</span></button>
           </div>
         </div>
+
+        <!-- Bagian Kerja -->
         <div class="tracker-box" id="boxKerja">
           <div class="tracker-header">
-            <div class="tracker-title"><span data-copy>Waktu Kerja</span></div>
+            <div class="tracker-title"><span data-copy>💼 Waktu Kerja</span> <small id="countKerjaLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
             <span class="status-pill" id="statusKerja"><span data-copy>Standby</span></span>
           </div>
           <div class="active-timer-info" id="infoKerja"><span data-copy>Siap mencatat waktu kerja</span></div>
           <div class="btn-group">
-            <button type="button" class="btn-start-kerja" id="btnStartKerja" data-guard-action="start-kerja"><span data-copy>Mulai bekerja</span></button>
-            <button type="button" class="btn-stop" data-guard-action="stop-kerja"><span data-copy>Selesai bekerja</span></button>
+            <button type="button" class="btn-start-kerja" id="btnStartKerja" data-guard-action="start-kerja"><span data-copy>▶ Mulai Kerja</span></button>
+            <button type="button" class="btn-stop" id="btnStopKerja" data-guard-action="stop-kerja"><span data-copy>⏹ Selesai</span></button>
           </div>
         </div>
       </section>
@@ -1117,6 +1113,7 @@
   "👤 Memeriksa perangkat...": "👤 Checking this device…",
   "Perangkat: mendeteksi...": "Identifying this device…",
   "📱 Perangkat Saya": "📱 My devices",
+  "Perangkat saya": "My devices",
   "🟡 Menghubungkan ke database...": "🟡 Connecting to the database…",
   "Segarkan data": "Refresh data",
   "Pengaturan URL Apps Script": "Apps Script URL settings",
@@ -1147,16 +1144,15 @@
   "← Pilih Nama Lain": "← Choose another name",
   "🚗 Waktu OTW": "🚗 Travel time",
   "☕ Waktu Rehat": "☕ Break time",
-  "Waktu Kerja": "Work time",
+  "💼 Waktu Kerja": "💼 Work time",
   "Standby": "Ready",
   "Siap mencatat waktu OTW": "Ready to record travel time",
   "Siap mencatat waktu Rehat": "Ready to record break time",
   "Siap mencatat waktu kerja": "Ready to record work time",
   "▶ Mulai OTW": "▶ Start travel",
   "▶ Mulai Rehat": "▶ Start break",
+  "▶ Mulai Kerja": "▶ Start work",
   "⏹ Selesai": "⏹ Finish",
-  "Mulai bekerja": "Start work",
-  "Selesai bekerja": "Finish work",
   "Log waktu": "Time log",
   "Lihat log": "View log",
   "Kembali ke timer": "Back to timers",
@@ -1219,6 +1215,7 @@
   "Maksimal (4/4)": "Full (4/4)",
   "Kuota OTW hari ini penuh (8 sesi)": "All 8 travel slots are used today.",
   "Kuota Rehat hari ini penuh (4 sesi)": "All 4 break slots are used today.",
+  "Kuota Kerja hari ini penuh (4 sesi)": "All 4 work slots are used today.",
   "Belum ada jam tercatat.": "No times recorded yet.",
   "⏳ Menunggu konfirmasi perangkat": "⏳ Waiting for device approval",
   "Pengguna": "User",
@@ -1337,6 +1334,7 @@
     const TOKYO_TZ = 'Asia/Tokyo';
     const MAX_REHAT = 4;
     const MAX_OTW = 8;
+    const MAX_KERJA = 4;
 
     const TABLE_HEADERS = [
       t('Tanggal'),
@@ -1997,11 +1995,11 @@
 
     function parseTodaySessionsFromContext() {
       if (!appState.context || !Array.isArray(appState.context.rows25)) {
-        return { rehat: [], otw: [] };
+        return { rehat: [], otw: [], kerja: [] };
       }
       const todayKey = getTokyoNowParts().dateKey;
       const todayRow = appState.context.rows25.find(r => r[0] === todayKey);
-      if (!todayRow) return { rehat: [], otw: [] };
+      if (!todayRow) return { rehat: [], otw: [], kerja: [] };
 
       const rehat = [];
       for (let i = 0; i < MAX_REHAT; i++) {
@@ -2021,7 +2019,16 @@
         }
       }
 
-      return { rehat, otw };
+      const kerja = [];
+      for (let i = 0; i < MAX_KERJA; i++) {
+        const s = todayRow[25 + i * 2];
+        const e = todayRow[26 + i * 2];
+        if ((s && s !== '-') || (e && e !== '-')) {
+          kerja.push({ index: i, startTime: s || '-', endTime: e || '-' });
+        }
+      }
+
+      return { rehat, otw, kerja };
     }
 
     function copyTableTSV() {
@@ -2201,7 +2208,6 @@
 
     function renderAll() {
       const shortTok = getDeviceToken().slice(-4).toUpperCase();
-      document.getElementById('deviceInfoLabel').textContent = `${CLIENT_DEVICE.deviceInfo} (#${shortTok})`;
       document.getElementById('onboardingDeviceText').textContent = `${CLIENT_DEVICE.deviceInfo} (#${shortTok})`;
 
       const onboardingSec = document.getElementById('onboardingSection');
@@ -2212,7 +2218,7 @@
       if (appState.status === 'LOADING') mainArea.style.display = 'flex';
       if (appState.status === 'AUTHORIZED' && appState.context) {
         const ctx = appState.context;
-        document.getElementById('activeUserLabel').textContent = `👤 ${ctx.user.name}`;
+        document.getElementById('activeUserLabel').textContent = ctx.user.name;
         btnDevices.style.display = 'inline-flex';
         onboardingSec.style.display = 'none';
         mainArea.style.display = 'flex';
@@ -2264,12 +2270,13 @@
           button.onclick = () => renameSpecificDevice(device.deviceToken, device.customLabel);
         });
 
-        // Render Status OTW & Rehat
+        // Render Status OTW, Rehat & Kerja
         document.getElementById('dbUserBadge').textContent = ctx.user.name;
 
-        const { rehat, otw } = parseTodaySessionsFromContext();
+        const { rehat, otw, kerja } = parseTodaySessionsFromContext();
         document.getElementById('countOtwLabel').textContent = `(${otw.length}/${MAX_OTW})`;
         document.getElementById('countRehatLabel').textContent = `(${rehat.length}/${MAX_REHAT})`;
+        document.getElementById('countKerjaLabel').textContent = `(${kerja.length}/${MAX_KERJA})`;
 
         const isOtwActive = !!(ctx.activeSession && ctx.activeSession.type === 'otw');
         const isRehatActive = !!(ctx.activeSession && ctx.activeSession.type === 'rehat');
@@ -2313,20 +2320,20 @@
         }
 
         const work = ctx.activeWorkSession;
+        const kerjaFull = kerja.length >= MAX_KERJA;
         document.getElementById('boxKerja').classList.toggle('kerja-active', Boolean(work));
         const workStatus = document.getElementById('statusKerja');
         workStatus.className = work ? 'status-pill running-kerja' : 'status-pill';
-        workStatus.textContent = work ? t('Sedang bekerja') : t('Standby');
-        document.getElementById('btnStartKerja').disabled = Boolean(work);
+        workStatus.textContent = work ? t('Sedang bekerja') : kerjaFull ? t('Maksimal (4/4)') : t('Standby');
+        document.getElementById('btnStartKerja').disabled = Boolean(work) || kerjaFull;
         renderActivityPoints(ctx, {
           otw:otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh (8 sesi)' : 'Siap mencatat waktu OTW',
           rehat:rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh (4 sesi)' : 'Siap mencatat waktu Rehat',
-          kerja:'Siap mencatat waktu kerja'
+          kerja:kerjaFull ? 'Kuota Kerja hari ini penuh (4 sesi)' : 'Siap mencatat waktu kerja'
         });
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
         if (location.hash === '#log') renderLogTable(ctx.rows25 || []);
       } else if (appState.status === 'PENDING_APPROVAL') {
-        document.getElementById('activeUserLabel').textContent = t('⏳ Menunggu konfirmasi perangkat');
         btnDevices.style.display = 'none';
         approvalBanner.style.display = 'none';
         mainArea.style.display = 'none';
@@ -2340,7 +2347,6 @@
           t('Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.', {name:'<strong>'+escapeHtml(targetName)+'</strong>', approve:'<strong>'+t('Konfirmasi')+'</strong>'});
 
       } else if (appState.status === 'UNREGISTERED') {
-        document.getElementById('activeUserLabel').textContent = t('👤 Perangkat belum terdaftar');
         btnDevices.style.display = 'none';
         approvalBanner.style.display = 'none';
         mainArea.style.display = 'none';
