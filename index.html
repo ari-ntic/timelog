@@ -6,7 +6,7 @@
   <title>Penanda Waktu Kerja — Tokyo (JST)</title>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #edf1f4;
       --bg-card: #ffffff;
       --text-main: #0f172a;
       --text-muted: #64748b;
@@ -44,7 +44,7 @@
     /* 1 Kolom Tunggal Presisi di Tengah (PC & HP Identik) */
     .app-container {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -583,8 +583,8 @@
       border-collapse: separate;
       border-spacing: 0;
       width: max-content;
-      min-width: 100%;
-      font-size: 0.82rem;
+      margin-inline: auto;
+      font-size: 0.8rem;
       font-variant-numeric: tabular-nums;
       text-align: center;
     }
@@ -594,19 +594,23 @@
       border: 0;
       border-inline-end: 1px solid #e4ebef;
       border-block-end: 1px solid #e4ebef;
-      padding: clamp(7px,1.4vw,11px) clamp(7px,1.7vw,13px);
+      padding: 7px 6px;
       white-space: nowrap;
     }
 
     table.db-table thead th {
-      background:#eef3f6;
-      color:#344b59;
-      font-weight:650;
+      background:#f3f6f8;
+      color:#36515d;
+      font-weight:750;
     }
-    table.db-table thead tr:nth-child(2) th { color:#4c606d; font-size:.76rem; }
-    table.db-table thead th.th-rehat { background:#f5ece2; color:#6a421e; }
-    table.db-table thead th.th-otw { background:#e8eff9; color:#294c72; }
-    table.db-table thead th.th-kerja { background:#e7f2ee; color:#255846; }
+    table.db-table thead tr:nth-child(2) th { background:#f3f6f8; color:#4c606d; font-size:.72rem; font-weight:650; }
+    table.db-table thead th.th-rehat { background:#fbe9d0; color:#6a3d0a; }
+    table.db-table thead th.th-otw { background:#dbe8fb; color:#1f4478; }
+    table.db-table thead th.th-kerja { background:#d5eedd; color:#1b5a35; }
+    /* Pemisah antar pasangan Mulai/Selesai */
+    table.db-table thead th[colspan],
+    table.db-table thead tr:nth-child(2) th:nth-child(odd),
+    table.db-table tbody td:nth-child(even) { border-inline-start:1px solid #b9c9d2; }
     table.db-table tbody tr:nth-child(even) { background:#f8fafc; }
     table.db-table tbody tr:last-child td { border-block-end:0; }
     table.db-table tr > :last-child { border-inline-end:0; }
@@ -618,8 +622,8 @@
       font-weight: 700;
     }
     table.db-table .col-date { box-shadow:2px 0 3px #28414d12; }
-    table.db-table thead th.col-date { z-index:2; background:#e4edf3; color:#243e4e; }
-    table.db-table tbody td.col-date { background:#eff4f7; color:#243e4e; }
+    table.db-table thead th.col-date { z-index:2; background:#dfe9ee; color:#193643; }
+    table.db-table tbody td.col-date { background:#eef3f6; color:#193643; font-weight:800; padding-inline:8px; }
 
     table.db-table tbody td.cell-empty { color: #94a3b8; }
 
@@ -669,16 +673,17 @@
     .db-table td { font-variant-numeric:tabular-nums; }
     .db-table td.time-incomplete { background:#fff2d6; color:#864900; }
     .time-edit { color:#763d00; background:#ffde9c; border:1px solid #da9d48; padding:6px 10px; }
+    table.db-table .time-edit { padding:3px 7px; font-size:.74rem; border-radius:7px; }
     #timeEditor { margin:auto; padding:20px; border:1px solid #cbd5e1; border-radius:14px; color:#172b41; }
     #timeEditor::backdrop { background:#0f172a66; }
     #timeEditor form { display:grid; gap:14px; }
     #timeEditor input { font:inherit; padding:8px; }
     .log-table-card {
       min-width:0;
-      margin-top:10px;
+      margin-top:8px;
       overflow:hidden;
-      border:1px solid #d2dfe6;
-      border-radius:14px;
+      border:1px solid #d4dfe5;
+      border-radius:12px;
       background:#fff;
     }
     .log-edit-bar {
@@ -687,9 +692,9 @@
       align-items:center;
       justify-content:flex-end;
       gap:8px;
-      padding:8px 10px;
-      background:#f7fafb;
-      border-bottom:1px solid #dce6ec;
+      padding:6px 8px;
+      background:#f3f6f8;
+      border-bottom:1px solid #d4dfe5;
     }
     #toggleManualLog {
       min-height:36px;
@@ -701,17 +706,17 @@
       white-space:nowrap;
     }
     #toggleManualLog:hover { background:#eaf2f6; }
-    #toggleManualLog[aria-expanded="true"] { background:#294e60; border-color:#294e60; color:#fff; }
+    #toggleManualLog[aria-expanded="true"] { background:#21665c; border-color:#21665c; color:#fff; }
     #toggleManualLog:focus-visible { outline:2px solid #426f86; outline-offset:2px; }
     #dbEmpty { margin:0; padding:20px 12px; text-align:center; }
-    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:auto; color:#344b59; font-size:.78rem; }
+    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:auto; color:#36515d; font-size:.78rem; font-weight:650; }
     .manual-date input { min-height:36px; min-width:0; border:1px solid #bdcfd9; border-radius:8px; padding:4px 6px; color:inherit; font:inherit; background:#fff; }
     .manual-slots { width:100%; border-collapse:collapse; table-layout:fixed; }
     .manual-slots th,.manual-slots td { padding:6px; text-align:center; border-bottom:1px solid #e4ebef; }
-    .manual-slots thead th { background:#eef3f6; color:#344b59; }
+    .manual-slots thead th { background:#f3f6f8; color:#36515d; font-weight:750; }
     .manual-slots tbody tr:nth-child(even) { background:#f8fafc; }
     .manual-slots tbody tr:last-child > * { border-bottom:0; }
-    .manual-slots th:first-child { width:20%; text-align:left; padding-inline-start:9px; overflow-wrap:anywhere; }
+    .manual-slots th:first-child { width:20%; text-align:center; padding-inline:6px; overflow-wrap:anywhere; }
     .manual-cell,.manual-cell-form { display:flex; align-items:center; gap:3px; width:100%; min-width:0; }
     .manual-cell .time-edit { min-width:0; min-height:40px; flex:1; padding-inline:3px; font-variant-numeric:tabular-nums; }
     .manual-cell .time-edit[data-filled] { background:#f3f7f7; border-color:#c4d4d7; color:#214746; }
@@ -779,7 +784,32 @@
     .log-navigation { min-height:44px; white-space:nowrap; }
     #openTimeLog { background:#eaf5ff; color:#18385c; }
     #backToTimers { margin-bottom:12px; }
-    #timeLogView { min-width:0; }
+    #timeLogView {
+      min-width:0;
+      padding:12px;
+      background:#fff;
+      border:1px solid #d4dfe5;
+      border-radius:14px;
+      box-shadow:0 2px 5px #2939440a;
+    }
+    #timeLogView .section-header { margin-bottom:6px; }
+    #timeLogView .section-title { font-size:1.08rem; font-weight:800; color:#192832; }
+    #timeLogView .db-caption { color:#465b68; margin-bottom:8px; }
+    #timeLogView .db-caption strong { color:#193643; }
+    /* Tombol log: gaya sama dengan tombol panel utama */
+    #timeLogView .btn-mini {
+      min-height:40px;
+      padding:6px 12px;
+      font-size:.84rem;
+      font-weight:750;
+      border-radius:9px;
+      background:#fff;
+      color:#2d4552;
+      border:1px solid #becfd7;
+    }
+    #timeLogView .btn-mini:hover:not(:disabled) { background:#eef3f5; }
+    #timeLogView .btn-mini-primary { background:#304652; color:#fff; border-color:#304652; }
+    #timeLogView .btn-mini-primary:hover:not(:disabled) { background:#22343e; }
     body.time-home { min-height:100dvh; padding-bottom:12px; overscroll-behavior-y:none; }
     body.time-home-fitted { overflow:hidden; }
     @media (max-width:600px) {
@@ -798,7 +828,6 @@
     }
     /* Recording screen */
     body.time-home { background:#edf1f4; color:#192832; }
-    .time-home .app-container { max-width:520px; }
     .time-home .clock-card {
       padding:18px 20px 13px;
       background:#22343e;
@@ -809,8 +838,12 @@
     .time-home .tokyo-date { color:#e0e9ec; }
     .time-home .sync-bar { color:#e4edf0; }
     .time-home .control-section { padding:0; border:0; background:transparent; box-shadow:none; gap:9px; }
+    .time-home #boxOtw   { --timer-accent:#2563eb; --timer-soft:#dbeafe; }
+    .time-home #boxRehat { --timer-accent:#d97706; --timer-soft:#fde6bd; }
+    .time-home #boxKerja { --timer-accent:#16a34a; --timer-soft:#d2f2dd; }
     .time-home .tracker-box {
       --timer-accent:#21665c;
+      --timer-soft:#d6ece5;
       position:relative;
       padding:13px 15px;
       color:#192832;
@@ -820,20 +853,28 @@
       box-shadow:0 2px 5px #2939440a;
     }
     .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) {
-      background:#edf7f3;
-      border-color:#73a89c;
-      box-shadow:inset 4px 0 var(--timer-accent),0 2px 5px #2939440a;
+      background:var(--timer-soft);
+      border-color:var(--timer-accent);
+      box-shadow:
+        inset 8px 0 var(--timer-accent),
+        0 0 0 3px color-mix(in srgb, var(--timer-accent) 28%, transparent),
+        0 6px 16px color-mix(in srgb, var(--timer-accent) 25%, transparent);
     }
     .time-home .tracker-header { margin-bottom:3px; }
-    .time-home .tracker-title { font-size:1.08rem; line-height:1.3; font-weight:800; }
+    .time-home .tracker-title { font-size:1.08rem; line-height:1.3; font-weight:800; color:#10222b; }
     .time-home .active-timer-info { font-size:.90rem; color:#465b68; line-height:1.35; margin-bottom:9px; }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .active-timer-info { color:#234e46; font-weight:650; }
+    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .active-timer-info { color:#10222b; font-weight:700; }
     .time-home .tracker-box.tracker-recent {
-      border-color:#9eb8c4;
-      background:#f5f9fb;
-      box-shadow:inset 4px 0 #557c90,0 2px 5px #2939440a;
+      background:color-mix(in srgb, var(--timer-accent) 7%, #fff);
+      border-color:color-mix(in srgb, var(--timer-accent) 40%, #d4dfe5);
+      box-shadow:
+        inset 4px 0 color-mix(in srgb, var(--timer-accent) 55%, #fff),
+        0 2px 5px #2939440a;
     }
-    .time-home .tracker-box .status-pill.recent-log { background:#dfedf4; color:#264a60; }
+    .time-home .tracker-box .status-pill.recent-log {
+      background:color-mix(in srgb, var(--timer-accent) 16%, #fff);
+      color:#233640;
+    }
     .time-home .activity-points {
       display:flex;
       align-items:baseline;
@@ -883,7 +924,7 @@
       color:white;
       border-color:var(--timer-accent);
     }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) button[data-guard-action^="stop-"]:hover { background:#19574d; }
+    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) button[data-guard-action^="stop-"]:hover { background:var(--timer-accent); filter:brightness(.9); }
     .time-home .tracker-box button:focus-visible { outline:2px solid #22685e; outline-offset:2px; }
     .time-home .tracker-box button.holding { box-shadow:inset 0 0 0 2px #79b3a5; }
     @media (max-width:600px), (max-height:520px) and (orientation:landscape) {
@@ -899,7 +940,7 @@
     .clock-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
     .clock-top .tz-badge { margin-bottom:0; min-width:0; }
     .btn-user {
-      min-height:25px;
+      min-height:40px;
       max-width:50%;
       padding:5px 12px 5px 9px;
       gap:6px;
@@ -912,40 +953,6 @@
     .btn-user:hover { background:rgba(255,255,255,.24); }
     .btn-user svg { flex:none; }
     .btn-user:focus-visible { outline:2px solid #9edcff; outline-offset:2px; }
-   
-    /* Warna per panel */
-    .time-home #boxOtw   { --timer-accent:#2563eb; --timer-soft:#dbeafe; }
-    .time-home #boxRehat { --timer-accent:#d97706; --timer-soft:#fde6bd; }
-    .time-home #boxKerja { --timer-accent:#16a34a; --timer-soft:#d2f2dd; }
-
-    /* Panel AKTIF: kuat */
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) {
-      background:var(--timer-soft);
-      border-color:var(--timer-accent);
-      box-shadow:
-        inset 8px 0 var(--timer-accent),
-        0 0 0 3px color-mix(in srgb, var(--timer-accent) 28%, transparent),
-        0 6px 16px color-mix(in srgb, var(--timer-accent) 25%, transparent);
-    }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .tracker-title { color:#10222b; }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .active-timer-info { color:#10222b; font-weight:700; }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) button[data-guard-action^="stop-"]:hover {
-      background:var(--timer-accent);
-      filter:brightness(.9);
-    }
-
-    /* Panel TERAKHIR DICATAT: lembut */
-    .time-home .tracker-box.tracker-recent {
-      background:color-mix(in srgb, var(--timer-accent) 7%, #fff);
-      border-color:color-mix(in srgb, var(--timer-accent) 40%, #d4dfe5);
-      box-shadow:
-        inset 4px 0 color-mix(in srgb, var(--timer-accent) 55%, #fff),
-        0 2px 5px #2939440a;
-    }
-    .time-home .tracker-box .status-pill.recent-log {
-      background:color-mix(in srgb, var(--timer-accent) 16%, #fff);
-      color:#233640;
-    }
   </style>
 </head>
 <body>
