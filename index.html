@@ -912,6 +912,40 @@
     .btn-user:hover { background:rgba(255,255,255,.24); }
     .btn-user svg { flex:none; }
     .btn-user:focus-visible { outline:2px solid #9edcff; outline-offset:2px; }
+   
+    /* Warna per panel */
+    .time-home #boxOtw   { --timer-accent:#2563eb; --timer-soft:#dbeafe; }
+    .time-home #boxRehat { --timer-accent:#d97706; --timer-soft:#fde6bd; }
+    .time-home #boxKerja { --timer-accent:#16a34a; --timer-soft:#d2f2dd; }
+
+    /* Panel AKTIF: kuat */
+    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) {
+      background:var(--timer-soft);
+      border-color:var(--timer-accent);
+      box-shadow:
+        inset 8px 0 var(--timer-accent),
+        0 0 0 3px color-mix(in srgb, var(--timer-accent) 28%, transparent),
+        0 6px 16px color-mix(in srgb, var(--timer-accent) 25%, transparent);
+    }
+    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .tracker-title { color:#10222b; }
+    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .active-timer-info { color:#10222b; font-weight:700; }
+    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) button[data-guard-action^="stop-"]:hover {
+      background:var(--timer-accent);
+      filter:brightness(.9);
+    }
+
+    /* Panel TERAKHIR DICATAT: lembut */
+    .time-home .tracker-box.tracker-recent {
+      background:color-mix(in srgb, var(--timer-accent) 7%, #fff);
+      border-color:color-mix(in srgb, var(--timer-accent) 40%, #d4dfe5);
+      box-shadow:
+        inset 4px 0 color-mix(in srgb, var(--timer-accent) 55%, #fff),
+        0 2px 5px #2939440a;
+    }
+    .time-home .tracker-box .status-pill.recent-log {
+      background:color-mix(in srgb, var(--timer-accent) 16%, #fff);
+      color:#233640;
+    }
   </style>
 </head>
 <body>
