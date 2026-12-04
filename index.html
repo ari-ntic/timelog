@@ -848,6 +848,22 @@
     .time-home .tracker-title { font-size:1.08rem; line-height:1.3; font-weight:800; }
     .time-home .active-timer-info { font-size:.90rem; color:#465b68; line-height:1.35; margin-bottom:9px; }
     .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .active-timer-info { color:#234e46; font-weight:650; }
+    .time-home .tracker-box.tracker-recent {
+      border-color:#9eb8c4;
+      background:#f5f9fb;
+      box-shadow:inset 4px 0 #557c90,0 2px 5px #2939440a;
+    }
+    .time-home .tracker-box .status-pill.recent-log { background:#dfedf4; color:#264a60; }
+    .time-home .activity-points {
+      display:flex;
+      align-items:baseline;
+      flex-wrap:wrap;
+      gap:2px 12px;
+      color:#36515d;
+      font-variant-numeric:tabular-nums;
+    }
+    .time-home .activity-points strong { color:#193643; font-size:1.05em; font-weight:800; }
+    .time-home .activity-points small { color:#46616c; }
     .time-home .tracker-box .status-pill { background:#e8eef1; color:#425b69; font-size:.74rem; white-space:nowrap; }
     .time-home .tracker-box :is(.running-otw,.running-rehat,.running-kerja) {
       display:inline-flex;
@@ -1223,7 +1239,7 @@
   "Kerja": "Work",
   "Mulai": "Start",
   "Selesai": "End",
-  "Berjalan:": "Elapsed:",
+  "Terakhir tercatat": "Last recorded",
   "Mulai:": "Started:",
   "🟢 Terhubung ke database ({time} JST)": "🟢 Connected to the database ({time} JST)",
   "Selamat datang, {name}!": "Welcome, {name}!",
@@ -2048,16 +2064,6 @@
       }[m]));
     }
 
-    function formatDurationLive(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      if (hrs > 0) return `${hrs} jam ${mins} mnt ${secs} dtk`;
-      if (mins > 0) return `${mins} mnt ${secs} dtk`;
-      return `${secs} dtk`;
-    }
-
     function dismissUndo() {
       undoId = null;
       clearTimeout(window._toastTimer);
@@ -2082,24 +2088,67 @@
       if (undoId && !document.getElementById('btnUndo').contains(event.target)) dismissUndo();
     }
 
-    function updateClockAndTimers() {
+    function updateClock() {
       const now = getTokyoNowParts();
       document.getElementById('tokyoClock').textContent = now.timeStr;
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
+    }
 
-      const work = appState.context?.activeWorkSession;
-      if (work) document.getElementById('infoKerja').textContent =
-        t('Mulai:') + ' ' + work.startTime + ' JST · ' + t('Berjalan:') + ' ' + formatDurationLive(now.timestamp - work.startTs);
-      const active = appState.context && appState.context.activeSession;
-      if (!active) return;
+    // Older entries have a date and time but no record of the order buttons were pressed.
+    function latestStopFromHistory(rows) {
+      let newest = null;
+      let newestKey = '';
+      for (const row of rows) {
+        for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
+          const stopTime = row[column + 1];
+          if (!/^\d{2}:\d{2}$/.test(stopTime)) continue;
+          const key = row[0] + ' ' + stopTime;
+          if (key < newestKey) continue;
+          newestKey = key;
+          const type = column < 9 ? 'rehat' : column < 25 ? 'otw' : 'kerja';
+          newest = {type, dateKey:row[0], startTime:row[column] === '-' ? null : row[column], stopTime};
+        }
+      }
+      return newest;
+    }
 
-      const elapsed = now.timestamp - active.startTs;
-      if (active.type === 'otw') {
-        document.getElementById('infoOtw').innerHTML =
-          `${t('Mulai:')} <strong>${escapeHtml(active.startTime)} JST</strong> • ${t('Berjalan:')} <strong>${formatDurationLive(elapsed)}</strong>`;
-      } else if (active.type === 'rehat') {
-        document.getElementById('infoRehat').innerHTML =
-          `${t('Mulai:')} <strong>${escapeHtml(active.startTime)} JST</strong> • ${t('Berjalan:')} <strong>${formatDurationLive(elapsed)}</strong>`;
+    function renderActivityPoints(context, availability) {
+      const active = context.activeSession || context.activeWorkSession;
+      const recent = active ? null : context.latestStop || latestStopFromHistory(context.rows25 || []);
+      const today = getTokyoNowParts().dateKey;
+      const panels = [['otw','Otw'], ['rehat','Rehat'], ['kerja','Kerja']];
+      for (const [type, suffix] of panels) {
+        const box = document.getElementById('box' + suffix);
+        const info = document.getElementById('info' + suffix);
+        const isActive = active?.type === type;
+        const isRecent = recent?.type === type;
+        box.classList.toggle('tracker-recent', isRecent);
+        info.classList.toggle('activity-points', isActive || isRecent);
+        if (!isActive && !isRecent) {
+          info.textContent = t(availability[type]);
+          continue;
+        }
+        if (isRecent) {
+          const status = document.getElementById('status' + suffix);
+          status.className = 'status-pill recent-log';
+          status.textContent = t('Terakhir tercatat');
+        }
+        const entry = isActive ? active : recent;
+        const values = [['Mulai',entry.startTime],['Selesai',isRecent ? entry.stopTime : null]];
+        info.replaceChildren();
+        for (const [label, value] of values) {
+          if (!value) continue;
+          const item = document.createElement('span');
+          const time = document.createElement('strong');
+          time.textContent = value;
+          item.append(t(label) + ' ', time);
+          info.append(item);
+        }
+        if (entry.dateKey && entry.dateKey !== today) {
+          const date = document.createElement('small');
+          date.textContent = entry.dateKey;
+          info.append(date);
+        }
       }
     }
 
@@ -2242,9 +2291,6 @@
           statusOtw.className = 'status-pill';
           btnStartOtw.disabled = otw.length >= MAX_OTW;
           btnStopOtw.disabled = false;
-          document.getElementById('infoOtw').textContent = otw.length >= MAX_OTW
-            ? t('Kuota OTW hari ini penuh (8 sesi)')
-            : t('Siap mencatat waktu OTW');
         }
 
         const boxRehat = document.getElementById('boxRehat');
@@ -2264,9 +2310,6 @@
           statusRehat.className = 'status-pill';
           btnStartRehat.disabled = rehat.length >= MAX_REHAT;
           btnStopRehat.disabled = false;
-          document.getElementById('infoRehat').textContent = rehat.length >= MAX_REHAT
-            ? t('Kuota Rehat hari ini penuh (4 sesi)')
-            : t('Siap mencatat waktu Rehat');
         }
 
         const work = ctx.activeWorkSession;
@@ -2275,7 +2318,11 @@
         workStatus.className = work ? 'status-pill running-kerja' : 'status-pill';
         workStatus.textContent = work ? t('Sedang bekerja') : t('Standby');
         document.getElementById('btnStartKerja').disabled = Boolean(work);
-        if (!work) document.getElementById('infoKerja').textContent = t('Siap mencatat waktu kerja');
+        renderActivityPoints(ctx, {
+          otw:otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh (8 sesi)' : 'Siap mencatat waktu OTW',
+          rehat:rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh (4 sesi)' : 'Siap mencatat waktu Rehat',
+          kerja:'Siap mencatat waktu kerja'
+        });
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
         if (location.hash === '#log') renderLogTable(ctx.rows25 || []);
       } else if (appState.status === 'PENDING_APPROVAL') {
@@ -2326,7 +2373,7 @@
       }
 
       renderTimeRoute();
-      updateClockAndTimers();
+      updateClock();
     }
 
     // Inisialisasi
@@ -2336,8 +2383,8 @@
     document.addEventListener('pointerdown', dismissUndoOutside, true);
     document.addEventListener('click', dismissUndoOutside, true);
     renderAll();
-    updateClockAndTimers();
-    setInterval(updateClockAndTimers, 1000);
+    updateClock();
+    setInterval(updateClock, 1000);
     refreshFromServer(false);
   </script>
 </body>
