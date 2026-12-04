@@ -22,6 +22,7 @@
       --radius-lg: 18px;
       --radius-md: 12px;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --ui-font-scale: 1;
     }
 
     * {
@@ -39,7 +40,18 @@
       display: flex;
       justify-content: center;
       padding: 20px 16px 84px;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
+
+    input, textarea, [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    [hidden] { display: none !important; }
 
     /* 1 Kolom Tunggal Presisi di Tengah (PC & HP Identik) */
     .app-container {
@@ -66,18 +78,26 @@
       border: none;
     }
 
+    .clock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .tz-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: rgba(255, 255, 255, 0.12);
       color: #e2e8f0;
-      font-size: 0.78rem;
+      font-size: calc(0.75rem * var(--ui-font-scale));
       font-weight: 600;
       padding: 4px 12px;
       border-radius: 999px;
       letter-spacing: 0.03em;
-      margin-bottom: 10px;
+      min-width: 0;
     }
 
     .live-dot {
@@ -86,35 +106,30 @@
       border-radius: 50%;
       background: #22c55e;
       box-shadow: 0 0 8px #22c55e;
+      flex: none;
     }
 
     .tokyo-time {
-      font-size: clamp(2.2rem, 8vw, 2.8rem);
+      font-size: calc(clamp(2.2rem, 8vw, 2.8rem) * var(--ui-font-scale));
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.02em;
-      line-height: 1.15;
+      line-height: 1.12;
     }
 
     .tokyo-date {
       margin-top: 6px;
-      font-size: 0.92rem;
+      font-size: calc(0.92rem * var(--ui-font-scale));
       color: #cbd5e1;
     }
 
     .user-name-label {
-      font-size: 0.92rem;
+      font-size: calc(0.88rem * var(--ui-font-scale));
       font-weight: 700;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .device-info-label {
-      font-size: 0.73rem;
-      color: #cbd5e1;
-      line-height: 1.35;
     }
 
     .sync-bar {
@@ -125,12 +140,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.76rem;
+      font-size: calc(0.76rem * var(--ui-font-scale));
     }
 
     .sync-status {
       color: #cbd5e1;
       text-align: left;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .sync-status.ok { color: #86efac; }
     .sync-status.err { color: #fca5a5; }
@@ -141,13 +160,44 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 6px 10px;
-      font-size: 0.75rem;
+      font-size: calc(0.76rem * var(--ui-font-scale));
       border-radius: 8px;
       white-space: nowrap;
     }
     .btn-header-mini:hover { background: rgba(255, 255, 255, 0.24); }
 
-    /* Banner Persetujuan Perangkat Baru (Tanpa Batas Waktu) */
+    .btn-user {
+      min-height: 38px;
+      max-width: 50%;
+      padding: 5px 12px 5px 9px;
+      gap: 6px;
+      font-size: calc(0.82rem * var(--ui-font-scale));
+      color: #fff;
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+    }
+    .btn-user:hover { background: rgba(255, 255, 255, .24); }
+    .btn-user svg { flex: none; }
+    .btn-user:focus-visible { outline: 2px solid #9edcff; outline-offset: 2px; }
+
+    #languagePicker {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 6px 9px;
+      border: 1px solid #7da4cc;
+      border-radius: 10px;
+      background: #eaf5ff;
+      color: #18385c;
+      box-shadow: 0 2px 5px #030d2150;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+    #languagePicker:hover { background: #d7eaff; }
+    #languagePicker:focus-visible { outline: 2px solid #9edcff; outline-offset: 2px; }
+    #languageCode { font-size: .66rem; font-weight: 800; }
+
+    /* Banner Persetujuan Perangkat Baru */
     .approval-banner {
       background: #fefce8;
       border: 2px solid #eab308;
@@ -193,15 +243,29 @@
       gap: 14px;
     }
 
-    .onboarding-card h2 {
-      font-size: 1.05rem;
-      color: #0f172a;
+    .account-selection { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .account-selection h2 { font-size: 1.35rem; letter-spacing: -.025em; margin: 0; }
+    .account-selection .account-device { margin: 4px 0 0; color: #526881; overflow-wrap: anywhere; font-size: 0.85rem; }
+    .account-option { border: 1px solid #d7e2ee; border-radius: 14px; background: #fff; }
+    .account-option[open] { border-color: #adc5e5; }
+    .account-option summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      list-style: none;
+      padding: 14px;
+      cursor: pointer;
+      border-radius: inherit;
     }
-
-    .onboarding-card p {
-      font-size: 0.83rem;
-      color: var(--text-muted);
-    }
+    .account-option summary::-webkit-details-marker { display: none; }
+    .account-option summary::after { content: '+'; color: #24559c; font-size: 1.2rem; }
+    .account-option[open] summary::after { content: '−'; }
+    .account-option summary small { display: block; margin-top: 3px; color: #526881; }
+    .account-fields { display: grid; gap: 10px; padding: 12px 14px 14px; border-top: 1px solid #e6edf5; }
+    .account-fields > p { margin: 0; color: #435a74; font-size: 0.85rem; }
+    .account-fields .existing-user-btn { min-height: 44px; gap: 8px; }
+    .account-request { color: #24559c; font-size: .8rem; text-align: right; }
 
     .existing-user-list {
       display: flex;
@@ -231,7 +295,7 @@
       gap: 10px;
     }
 
-    /* Panel Kelola Perangkat & Pengaturan Endpoint */
+    /* Panel Kelola Perangkat */
     .drawer-panel {
       display: none;
       flex-direction: column;
@@ -240,22 +304,10 @@
       background: #f8fafc;
     }
     .drawer-panel.open { display: flex; }
+    .drawer-panel h3 { font-size: 0.98rem; color: #0f172a; }
+    .drawer-panel p { font-size: 0.8rem; color: var(--text-muted); }
 
-    .drawer-panel h3 {
-      font-size: 0.98rem;
-      color: #0f172a;
-    }
-    .drawer-panel p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .device-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .device-list { display: flex; flex-direction: column; gap: 10px; }
     .device-card-item {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -265,31 +317,10 @@
       flex-direction: column;
       gap: 8px;
     }
-
-    .device-card-item.current {
-      border-color: #2563eb;
-      background: #eff6ff;
-    }
-
-    .device-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .device-card-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    .device-card-sub {
-      font-size: 0.75rem;
-      color: #475569;
-      line-height: 1.35;
-    }
-
+    .device-card-item.current { border-color: #2563eb; background: #eff6ff; }
+    .device-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .device-card-title { font-size: 0.88rem; font-weight: 700; color: #0f172a; }
+    .device-card-sub { font-size: 0.75rem; color: #475569; line-height: 1.35; }
     .badge-current {
       font-size: 0.7rem;
       font-weight: 700;
@@ -300,16 +331,8 @@
       white-space: nowrap;
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .form-group label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #334155;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.78rem; font-weight: 700; color: #334155; }
     .form-group input {
       width: 100%;
       padding: 10px 12px;
@@ -319,93 +342,19 @@
       font-family: inherit;
     }
 
-    /* Kontrol OTW & Rehat (Dengan Jarak Aman Anti-Salah Sentuh) */
-    .control-section {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .rule-note {
-      font-size: 0.79rem;
-      color: var(--text-muted);
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      text-align: center;
-      line-height: 1.45;
-    }
-
-    .tracker-box {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 16px;
-      transition: all 0.2s ease;
-    }
-
-    .tracker-box.otw-active {
-      border-color: var(--otw-primary);
-      background-color: var(--otw-soft);
-    }
-
-    .tracker-box.rehat-active {
-      border-color: var(--rehat-primary);
-      background-color: var(--rehat-soft);
-    }
-
-    .tracker-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .tracker-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .status-pill {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #475569;
-    }
-    .status-pill.running-otw {
-      background: var(--otw-primary);
-      color: #ffffff;
-    }
-    .status-pill.running-rehat {
-      background: var(--rehat-primary);
-      color: #ffffff;
-    }
-
-    .active-timer-info {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-      font-variant-numeric: tabular-nums;
-    }
-    .active-timer-info strong { color: var(--text-main); }
-
+    /* Tombol Umum */
     .btn-group {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     button {
       font-family: inherit;
       font-size: 0.92rem;
       font-weight: 700;
-      padding: 13px 12px;
+      padding: 12px;
       border: none;
       border-radius: 12px;
       cursor: pointer;
@@ -418,173 +367,509 @@
       user-select: none;
       -webkit-user-select: none;
     }
-
     button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn-start-otw {
-      background: var(--otw-primary);
-      color: #ffffff;
-    }
+    .btn-start-otw { background: var(--otw-primary); color: #ffffff; }
     .btn-start-otw:hover:not(:disabled) { background: var(--otw-hover); }
-
-    .btn-start-rehat {
-      background: var(--rehat-primary);
-      color: #ffffff;
-    }
+    .btn-start-rehat { background: var(--rehat-primary); color: #ffffff; }
     .btn-start-rehat:hover:not(:disabled) { background: var(--rehat-hover); }
-
-    .btn-stop {
-      background: var(--stop-primary);
-      color: #ffffff;
-    }
+    .btn-start-kerja { background: #167450; color: #ffffff; }
+    .btn-start-kerja:hover:not(:disabled) { background: #115c40; }
+    .btn-stop { background: var(--stop-primary); color: #ffffff; }
     .btn-stop:hover:not(:disabled) { background: var(--stop-hover); }
 
-    .btn-approve {
-      background: #16a34a;
-      color: #ffffff;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-    }
+    .btn-approve { background: #16a34a; color: #ffffff; padding: 10px 12px; font-size: 0.84rem; }
     .btn-approve:hover:not(:disabled) { background: #15803d; }
-
-    .btn-reject {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-    }
+    .btn-reject { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 12px; font-size: 0.84rem; }
     .btn-reject:hover:not(:disabled) { background: #fecaca; }
 
-    /* Log Riwayat Harian */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .section-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
     .btn-mini {
-      font-size: 0.76rem;
-      padding: 7px 10px;
+      font-size: 0.78rem;
+      padding: 7px 11px;
       border-radius: 8px;
       background: #f1f5f9;
       color: #334155;
       border: 1px solid #cbd5e1;
     }
     .btn-mini:hover:not(:disabled) { background: #e2e8f0; }
-
-    .btn-mini-primary {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
+    .btn-mini-primary { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .btn-mini-primary:hover:not(:disabled) { background: #dbeafe; }
+    .btn-mini-danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
 
-    .btn-mini-danger {
-      color: #b91c1c;
-      border-color: #fecaca;
-      background: #fef2f2;
+    /* =======================================================
+       HALAMAN UTAMA (RECORDING SCREEN) - FULL 1 LAYAR & PINCH ZOOM
+       ======================================================= */
+    body.time-home {
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      padding: 12px 14px;
+      overscroll-behavior: none;
+      background: #edf1f4;
+      color: #192832;
     }
 
-    .log-list {
+    body.time-home .app-container {
+      height: 100%;
+      gap: clamp(8px, 1.4dvh, 14px);
+    }
+
+    body.time-home #authorizedMainArea {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
     }
 
-    .log-empty {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      padding: 20px 12px;
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-md);
+    .time-home .clock-card {
+      flex: none;
+      padding: clamp(10px, 1.8dvh, 18px) clamp(12px, 3vw, 20px) clamp(9px, 1.4dvh, 13px);
+      background: #1e2f38;
+      border-radius: 16px;
+      box-shadow: 0 5px 14px #20303d22;
     }
 
-    .log-item {
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
+    .time-home .tokyo-time {
+      font-size: calc(clamp(2.05rem, 6.2dvh, 3.25rem) * var(--ui-font-scale));
+      letter-spacing: -.025em;
+    }
+    .time-home .tokyo-date {
+      color: #e0e9ec;
+      font-size: calc(clamp(0.8rem, 1.75dvh, 0.98rem) * var(--ui-font-scale));
+      margin-top: clamp(2px, 0.5dvh, 6px);
+    }
+    .time-home .sync-bar {
+      color: #e4edf0;
+      margin-top: clamp(6px, 1.1dvh, 10px);
+      padding-top: clamp(6px, 1.1dvh, 10px);
+    }
+
+    .time-home .control-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      gap: clamp(8px, 1.4dvh, 14px);
+    }
+
+    /* Panel Tracker Dasar */
+    .time-home .tracker-box {
+      --timer-accent: #16a34a;
+      --timer-bright: #22c55e;
+      --recent-orange: #ea580c;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(10px, 2dvh, 20px) clamp(12px, 3.2vw, 18px);
+      color: #192832;
       background: #ffffff;
+      border: 1.5px solid #d4dfe5;
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* PANEL AKTIF: LEBIH MENYALA */
+    .time-home .tracker-box:is(.otw-active, .rehat-active, .kerja-active) {
+      background: linear-gradient(135deg, #bbf7d0 0%, #dcfce7 55%, #ecfdf5 100%);
+      border: 2px solid #16a34a;
+      box-shadow:
+        inset 9px 0 0 #16a34a,
+        0 0 0 3px rgba(34, 197, 94, 0.38),
+        0 10px 24px -4px rgba(22, 163, 74, 0.42);
+    }
+
+    /* RIWAYAT TERAKHIR: ORANYE TEGAS UNTUK SEMUA PANEL */
+    .time-home .tracker-box.tracker-recent {
+      background: linear-gradient(135deg, #ffedd5 0%, #fff7ed 65%, #ffffff 100%);
+      border: 2px solid #ea580c;
+      box-shadow:
+        inset 8px 0 0 #ea580c,
+        0 0 0 2px rgba(234, 88, 12, 0.22),
+        0 6px 16px -4px rgba(234, 88, 12, 0.25);
+    }
+
+    .time-home .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: clamp(2px, 0.6dvh, 6px);
+    }
+
+    .time-home .tracker-title {
+      font-size: calc(clamp(1.02rem, 2.55dvh, 1.32rem) * var(--ui-font-scale));
+      line-height: 1.25;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-home .tracker-title small {
+      font-size: 0.78em;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .time-home .active-timer-info {
+      font-size: calc(clamp(0.86rem, 2.05dvh, 1.08rem) * var(--ui-font-scale));
+      color: #465b68;
+      line-height: 1.35;
+      margin-bottom: clamp(6px, 1.2dvh, 12px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-home .tracker-box:is(.otw-active, .rehat-active, .kerja-active) .active-timer-info {
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    .time-home .tracker-box.tracker-recent .active-timer-info {
+      color: #7c2d12;
+      font-weight: 700;
+    }
+
+    .time-home .activity-points {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .time-home .activity-points strong {
+      color: inherit;
+      font-size: 1.12em;
+      font-weight: 800;
+    }
+    .time-home .activity-points small {
+      opacity: 0.85;
+      font-size: 0.85em;
+    }
+
+    .time-home .tracker-box .status-pill {
+      background: #e8eef1;
+      color: #425b69;
+      font-size: calc(clamp(0.7rem, 1.55dvh, 0.84rem) * var(--ui-font-scale));
+      font-weight: 800;
+      padding: clamp(3px, 0.6dvh, 5px) clamp(8px, 2vw, 12px);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .time-home .tracker-box .status-pill.recent-log {
+      background: #ea580c;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .time-home .tracker-box :is(.running-otw, .running-rehat, .running-kerja) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #15803d;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(22, 163, 74, 0.45);
+    }
+    .time-home .tracker-box :is(.running-otw, .running-rehat, .running-kerja)::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #86efac;
+      box-shadow: 0 0 8px #86efac;
+      animation: pulseDot 1.3s ease-in-out infinite;
+    }
+
+    .time-home .tracker-box .btn-group {
+      gap: clamp(8px, 2vw, 14px);
+    }
+
+    .time-home .tracker-box button[data-guard-action] {
+      min-height: clamp(44px, 6.2dvh, 62px);
+      padding: clamp(6px, 1.2dvh, 14px) 10px;
+      font-size: calc(clamp(0.88rem, 2.15dvh, 1.12rem) * var(--ui-font-scale));
+      font-weight: 800;
+      line-height: 1.15;
+      border: 1.5px solid transparent;
+      border-radius: 11px;
+    }
+
+    .time-home .tracker-box button[data-guard-action^="start-"] {
+      background: #273c47;
+      color: #ffffff;
+    }
+    .time-home .tracker-box button[data-guard-action^="start-"]:hover:not(:disabled) {
+      background: #1b2b34;
+    }
+    .time-home .tracker-box button[data-guard-action^="start-"]:disabled {
+      opacity: 1;
+      background: #d8ece0;
+      color: #4b6a58;
+      border-color: #b7d9c5;
+    }
+
+    .time-home .tracker-box button[data-guard-action^="stop-"] {
+      color: #233742;
+      background: #ffffff;
+      border-color: #b8cad3;
+    }
+    .time-home .tracker-box button[data-guard-action^="stop-"]:hover {
+      background: #eef3f5;
+    }
+
+    .time-home .tracker-box:is(.otw-active, .rehat-active, .kerja-active) button[data-guard-action^="stop-"] {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+    .time-home .tracker-box:is(.otw-active, .rehat-active, .kerja-active) button[data-guard-action^="stop-"]:hover {
+      background: #15803d;
+    }
+
+    .time-home .tracker-box button:focus-visible {
+      outline: 2px solid #16a34a;
+      outline-offset: 2px;
+    }
+
+    [data-guard-action] {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    [data-guard-action].holding {
+      box-shadow: inset 0 0 0 3px #ffffffa8;
+    }
+
+    /* Overlay Tombol Undo per Panel (Menutupi Mulai s/d Selesai) */
+    .panel-undo-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: stretch;
+      border-radius: 11px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .panel-undo-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .btn-panel-undo {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #0f172a;
+      border: 2px solid #b45309;
+      border-radius: 11px;
+      font-size: calc(clamp(0.92rem, 2.15dvh, 1.12rem) * var(--ui-font-scale));
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.32);
+    }
+    .btn-panel-undo:hover {
+      background: linear-gradient(135deg, #fbbf24, #facc15);
+    }
+
+    .log-navigation { min-height: 40px; white-space: nowrap; }
+    #openTimeLog { background: #eaf5ff; color: #18385c; font-weight: 700; }
+
+    /* Landscape HP */
+    @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+      body.time-home .app-container { max-width: 960px; }
+      body.time-home .clock-card { padding: 8px 14px; }
+      body.time-home .control-section {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      body.time-home .tracker-box { padding: 10px; }
+    }
+
+    /* =======================================================
+       HALAMAN LOG WAKTU & TABEL (DESAIN ULANG MENYATU & RAPI)
+       ======================================================= */
+    #timeLogView {
+      min-width: 0;
+      padding: 0;
+      background: #ffffff;
+      border: 1px solid #d4dfe5;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .log-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
     }
 
-    .log-item.type-otw { border-left-color: var(--otw-primary); }
-    .log-item.type-rehat { border-left-color: var(--rehat-primary); }
+    .log-user-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 50%;
+    }
 
-    .log-item-main {
+    .log-toolbar {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 12px;
+      padding: 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
     }
 
-    .log-item-badge {
+    .log-toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #timeLogView .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .log-action-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    #timeLogView .btn-log-action {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    #timeLogView .btn-log-action:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    #timeLogView .btn-log-primary {
+      background: #1e2f38;
+      color: #ffffff;
+      border-color: #1e2f38;
+    }
+    #timeLogView .btn-log-primary:hover:not(:disabled) {
+      background: #0f172a;
+    }
+
+    #toggleManualLog {
+      min-height: 38px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+      white-space: nowrap;
+    }
+    #toggleManualLog:hover { background: #dbeafe; }
+    #toggleManualLog[aria-expanded="true"] {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    #toggleManualLog:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+    .manual-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      color: #166534;
       font-size: 0.82rem;
       font-weight: 700;
     }
-    .type-otw .log-item-badge { color: var(--otw-primary); }
-    .type-rehat .log-item-badge { color: var(--rehat-primary); }
-
-    .log-item-time {
-      font-size: 0.96rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .btn-delete-item {
-      background: transparent;
-      color: #94a3b8;
-      padding: 8px 10px;
-      font-size: 0.9rem;
+    .manual-date-bar input {
+      min-height: 36px;
+      border: 1px solid #86efac;
       border-radius: 8px;
-    }
-    .btn-delete-item:hover {
-      background: #fee2e2;
-      color: #dc2626;
+      padding: 4px 10px;
+      color: #0f172a;
+      font: inherit;
+      font-weight: 700;
+      background: #ffffff;
     }
 
-    /* Tabel Database 25 Kolom */
-    .db-caption {
-      font-size: 0.78rem;
+    .log-table-wrap {
+      padding: 0;
+      background: #ffffff;
+    }
+
+    #dbEmpty {
+      margin: 0;
+      padding: 28px 16px;
+      text-align: center;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      font-size: 0.9rem;
     }
 
     .table-scroll {
       width: 100%;
       overflow-x: auto;
-      scrollbar-color:#95a7b0 #edf2f5;
+      scrollbar-color: #95a7b0 #edf2f5;
       -webkit-overflow-scrolling: touch;
     }
 
+    /* Tabel Melebar Penuh saat Kolom Sedikit, Scroll Halus saat Kolom Banyak */
     table.db-table {
       border-collapse: separate;
       border-spacing: 0;
-      width: max-content;
-      margin-inline: auto;
-      font-size: 0.8rem;
+      width: 100%;
+      min-width: max-content;
+      font-size: 0.84rem;
       font-variant-numeric: tabular-nums;
       text-align: center;
     }
@@ -592,42 +877,99 @@
     table.db-table th,
     table.db-table td {
       border: 0;
-      border-inline-end: 1px solid #e4ebef;
-      border-block-end: 1px solid #e4ebef;
-      padding: 7px 6px;
+      border-inline-end: 1px solid #e2e8f0;
+      border-block-end: 1px solid #e2e8f0;
+      padding: 10px 12px;
       white-space: nowrap;
     }
 
     table.db-table thead th {
-      background:#f3f6f8;
-      color:#36515d;
-      font-weight:750;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
     }
-    table.db-table thead tr:nth-child(2) th { background:#f3f6f8; color:#4c606d; font-size:.72rem; font-weight:650; }
-    table.db-table thead th.th-rehat { background:#fbe9d0; color:#6a3d0a; }
-    table.db-table thead th.th-otw { background:#dbe8fb; color:#1f4478; }
-    table.db-table thead th.th-kerja { background:#d5eedd; color:#1b5a35; }
+    table.db-table thead tr:nth-child(2) th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 10px;
+    }
+    table.db-table thead th.th-rehat { background: #fef3c7; color: #92400e; }
+    table.db-table thead th.th-otw { background: #dbeafe; color: #1e40af; }
+    table.db-table thead th.th-kerja { background: #dcfce7; color: #166534; }
+
     /* Pemisah antar pasangan Mulai/Selesai */
     table.db-table thead th[colspan],
     table.db-table thead tr:nth-child(2) th:nth-child(odd),
-    table.db-table tbody td:nth-child(even) { border-inline-start:1px solid #b9c9d2; }
-    table.db-table tbody tr:nth-child(even) { background:#f8fafc; }
-    table.db-table tbody tr:last-child td { border-block-end:0; }
-    table.db-table tr > :last-child { border-inline-end:0; }
+    table.db-table tbody td:nth-child(even) {
+      border-inline-start: 1.5px solid #cbd5e1;
+    }
+    table.db-table tbody tr:nth-child(even) { background: #f8fafc; }
+    table.db-table tbody tr:last-child td { border-block-end: 0; }
+    table.db-table tr > :last-child { border-inline-end: 0; }
 
     table.db-table .col-date {
       position: sticky;
       left: 0;
       z-index: 1;
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
     }
-    table.db-table .col-date { box-shadow:2px 0 3px #28414d12; }
-    table.db-table thead th.col-date { z-index:2; background:#dfe9ee; color:#193643; }
-    table.db-table tbody td.col-date { background:#eef3f6; color:#193643; font-weight:800; padding-inline:8px; }
+    table.db-table thead th.col-date {
+      z-index: 2;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    table.db-table tbody td.col-date {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding-inline: 12px;
+    }
 
-    table.db-table tbody td.cell-empty { color: #94a3b8; }
+    .db-table td.time-incomplete {
+      background: #fff7ed;
+      color: #9a3412;
+    }
 
-    /* Toast dengan Tombol Undo 5 Detik */
+    .time-edit {
+      color: #9a3412;
+      background: #ffedd5;
+      border: 1px solid #fb923c;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+    .time-edit:hover { background: #fed7aa; }
+
+    /* Panel Edit Manual */
+    .manual-slots { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .manual-slots th, .manual-slots td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+    .manual-slots thead th { background: #f8fafc; color: #334155; font-weight: 800; font-size: 0.8rem; }
+    .manual-slots tbody tr:nth-child(even) { background: #f8fafc; }
+    .manual-slots tbody tr:last-child > * { border-bottom: 0; }
+    .manual-slots th:first-child { width: 24%; text-align: center; padding-inline: 6px; font-size: 0.82rem; color: #1e293b; overflow-wrap: anywhere; }
+    .manual-cell, .manual-cell-form { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
+    .manual-cell .time-edit { min-width: 0; min-height: 40px; flex: 1; padding-inline: 4px; font-variant-numeric: tabular-nums; }
+    .manual-cell .time-edit[data-filled] { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+    .manual-cell-form input { min-width: 0; flex: 1; min-height: 40px; width: 3.4rem; border: 1.5px solid #3b82f6; border-radius: 8px; padding: 3px; font: inherit; text-align: center; }
+    .manual-icon { display: inline-grid; place-items: center; flex: none; min-width: 34px; min-height: 40px; padding: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #15803d; font-size: 17px; }
+    .manual-clear { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    @media (max-width: 390px) {
+      .manual-slots td, .manual-slots th { padding-inline: 3px; }
+      .manual-cell-form { flex-wrap: wrap; }
+      .manual-cell-form input { flex-basis: 100%; }
+    }
+
+    /* Dialog Edit Jam */
+    #timeEditor { margin: auto; padding: 20px; border: 1px solid #cbd5e1; border-radius: 16px; color: #0f172a; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    #timeEditor::backdrop { background: rgba(15, 23, 42, 0.5); }
+    #timeEditor form { display: grid; gap: 14px; min-width: 240px; }
+    #timeEditor input { font: inherit; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    #manualTimeError { color: #b91c1c; font-size: 0.84rem; margin: 0; }
+
+    /* Toast Notifikasi */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -635,7 +977,7 @@
       transform: translateX(-50%) translateY(24px);
       background: #0f172a;
       color: #ffffff;
-      padding: 10px 14px;
+      padding: 10px 16px;
       border-radius: 14px;
       font-size: 0.84rem;
       font-weight: 600;
@@ -649,13 +991,11 @@
       gap: 10px;
       max-width: min(460px, 92vw);
     }
-
     .toast.show {
       opacity: 1;
       pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
-
     .btn-undo {
       background: #facc15;
       color: #0f172a;
@@ -666,300 +1006,12 @@
       white-space: nowrap;
     }
     .btn-undo:hover { background: #fde047; }
-      [data-guard-action] { touch-action: manipulation; user-select:none; -webkit-touch-callout:none; }
-    .tracker-box.kerja-active { border-color:#167450; background:#eef9f2; }
-    .status-pill.running-kerja, .btn-start-kerja { background:#167450; color:white; }
-    .btn-start-kerja:hover:not(:disabled) { background:#115c40; }
-    .db-table td { font-variant-numeric:tabular-nums; }
-    .db-table td.time-incomplete { background:#fff2d6; color:#864900; }
-    .time-edit { color:#763d00; background:#ffde9c; border:1px solid #da9d48; padding:6px 10px; }
-    table.db-table .time-edit { padding:3px 7px; font-size:.74rem; border-radius:7px; }
-    #timeEditor { margin:auto; padding:20px; border:1px solid #cbd5e1; border-radius:14px; color:#172b41; }
-    #timeEditor::backdrop { background:#0f172a66; }
-    #timeEditor form { display:grid; gap:14px; }
-    #timeEditor input { font:inherit; padding:8px; }
-    .log-table-card {
-      min-width:0;
-      margin-top:8px;
-      overflow:hidden;
-      border:1px solid #d4dfe5;
-      border-radius:12px;
-      background:#fff;
-    }
-    .log-edit-bar {
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      justify-content:flex-end;
-      gap:8px;
-      padding:6px 8px;
-      background:#f3f6f8;
-      border-bottom:1px solid #d4dfe5;
-    }
-    #toggleManualLog {
-      min-height:36px;
-      padding:6px 12px;
-      border:1px solid #bdcfd9;
-      border-radius:8px;
-      background:#fff;
-      color:#244b60;
-      white-space:nowrap;
-    }
-    #toggleManualLog:hover { background:#eaf2f6; }
-    #toggleManualLog[aria-expanded="true"] { background:#21665c; border-color:#21665c; color:#fff; }
-    #toggleManualLog:focus-visible { outline:2px solid #426f86; outline-offset:2px; }
-    #dbEmpty { margin:0; padding:20px 12px; text-align:center; }
-    .manual-date { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-right:auto; color:#36515d; font-size:.78rem; font-weight:650; }
-    .manual-date input { min-height:36px; min-width:0; border:1px solid #bdcfd9; border-radius:8px; padding:4px 6px; color:inherit; font:inherit; background:#fff; }
-    .manual-slots { width:100%; border-collapse:collapse; table-layout:fixed; }
-    .manual-slots th,.manual-slots td { padding:6px; text-align:center; border-bottom:1px solid #e4ebef; }
-    .manual-slots thead th { background:#f3f6f8; color:#36515d; font-weight:750; }
-    .manual-slots tbody tr:nth-child(even) { background:#f8fafc; }
-    .manual-slots tbody tr:last-child > * { border-bottom:0; }
-    .manual-slots th:first-child { width:20%; text-align:center; padding-inline:6px; overflow-wrap:anywhere; }
-    .manual-cell,.manual-cell-form { display:flex; align-items:center; gap:3px; width:100%; min-width:0; }
-    .manual-cell .time-edit { min-width:0; min-height:40px; flex:1; padding-inline:3px; font-variant-numeric:tabular-nums; }
-    .manual-cell .time-edit[data-filled] { background:#f3f7f7; border-color:#c4d4d7; color:#214746; }
-    .manual-cell-form input { min-width:0; flex:1; min-height:40px; width:3.4rem; border:1px solid #9bb8b9; border-radius:7px; padding:3px; font:inherit; text-align:center; }
-    .manual-icon { display:inline-grid; place-items:center; flex:none; min-width:34px; min-height:40px; padding:0; border:1px solid #d7e3e6; border-radius:8px; background:#fff; color:#1e625b; font-size:17px; }
-    .manual-clear { color:#992f29; }
-    @media (max-width:390px) {
-      .manual-slots td,.manual-slots th { padding-inline:2px; }
-      .manual-cell-form { flex-wrap:wrap; }
-      .manual-cell-form input { flex-basis:100%; }
-    }
-    #timeEditor form .btn-group { flex-wrap:wrap; }
-    #manualTimeError { color:#9d3128; margin:0; }
-    [hidden] { display:none !important; }
-    body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-    input, textarea, [contenteditable="true"] { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
-      .account-selection { display:flex; flex-direction:column; gap:12px; width:100%; }
-    .account-selection h2 { font-size:1.35rem; letter-spacing:-.025em; margin:0; }
-    .account-selection .account-device { margin:4px 0 0; color:#526881; overflow-wrap:anywhere; }
-    .account-option { border:1px solid #d7e2ee; border-radius:14px; background:#fff; }
-    .account-option[open] { border-color:#adc5e5; }
-    .account-option summary { display:flex; align-items:center; justify-content:space-between; gap:12px;
-      list-style:none; padding:14px; cursor:pointer; border-radius:inherit; }
-    .account-option summary::-webkit-details-marker { display:none; }
-    .account-option summary::after { content:'+'; color:#24559c; font-size:1.2rem; }
-    .account-option[open] summary::after { content:'−'; }
-    .account-option summary small { display:block; margin-top:3px; color:#526881; }
-    .account-fields { display:grid; gap:10px; padding:12px 14px 14px; border-top:1px solid #e6edf5; }
-    .account-fields > p { margin:0; color:#435a74; }
-    .account-fields .existing-user-btn { min-height:44px; gap:8px; }
-    .account-request { color:#24559c; font-size:.8rem; text-align:right; }
-    #languagePicker {
-      min-width:44px;
-      min-height:44px;
-      padding:6px 9px;
-      border:1px solid #7da4cc;
-      border-radius:12px;
-      background:#eaf5ff;
-      color:#18385c;
-      box-shadow:0 2px 5px #030d2150;
-      font-size:1.15rem;
-      line-height:1;
-    }
-    #languagePicker:hover { background:#d7eaff; }
-    #languagePicker:focus-visible { outline:2px solid #9edcff; outline-offset:2px; }
-    #languageCode { font-size:.66rem; font-weight:800; }
-    [data-guard-action].holding { box-shadow:inset 0 0 0 2px #ffffff90; }
-    @media (max-width:600px) {
-      body { padding:8px 10px 64px; }
-      .app-container { gap:8px; }
-      .clock-card { padding:9px 11px; border-radius:14px; }
-      .tz-badge { margin-bottom:3px; padding:2px 8px; font-size:.66rem; }
-      .tokyo-time { font-size:2rem; }
-      .tokyo-date { margin-top:2px; font-size:.80rem; }
-      .clock-card .sync-bar { margin-top:5px; padding-top:0; }
-      .control-section { padding:7px; gap:6px; border-radius:14px; }
-      .tracker-box { padding:7px 8px; }
-      .tracker-header { margin-bottom:1px; }
-      .tracker-title { font-size:.91rem; }
-      .status-pill { padding:1px 7px; font-size:.69rem; }
-      .active-timer-info { margin-bottom:4px; font-size:.75rem; }
-      .tracker-box .btn-group { gap:6px; }
-      .tracker-box button { min-height:44px; padding:5px; font-size:.82rem; border-radius:9px; }
-    }
-    .log-navigation { min-height:44px; white-space:nowrap; }
-    #openTimeLog { background:#eaf5ff; color:#18385c; }
-    #backToTimers { margin-bottom:12px; }
-    #timeLogView {
-      min-width:0;
-      padding:12px;
-      background:#fff;
-      border:1px solid #d4dfe5;
-      border-radius:14px;
-      box-shadow:0 2px 5px #2939440a;
-    }
-    #timeLogView .section-header { margin-bottom:6px; }
-    #timeLogView .section-title { font-size:1.08rem; font-weight:800; color:#192832; }
-    #timeLogView .db-caption { color:#465b68; margin-bottom:8px; }
-    #timeLogView .db-caption strong { color:#193643; }
-    /* Tombol log: gaya sama dengan tombol panel utama */
-    #timeLogView .btn-mini {
-      min-height:40px;
-      padding:6px 12px;
-      font-size:.84rem;
-      font-weight:750;
-      border-radius:9px;
-      background:#fff;
-      color:#2d4552;
-      border:1px solid #becfd7;
-    }
-    #timeLogView .btn-mini:hover:not(:disabled) { background:#eef3f5; }
-    #timeLogView .btn-mini-primary { background:#304652; color:#fff; border-color:#304652; }
-    #timeLogView .btn-mini-primary:hover:not(:disabled) { background:#22343e; }
-    body.time-home { min-height:100dvh; padding-bottom:12px; overscroll-behavior-y:none; }
-    body.time-home-fitted { overflow:hidden; }
-    @media (max-width:600px) {
-      body.time-home { padding-bottom:8px; }
-      body.time-home .app-container { min-height:calc(100dvh - 16px); }
-      body.time-home #authorizedMainArea { flex:1; }
-      body.time-home .control-section { flex:1; }
-      body.time-home .tracker-box { flex:1; display:flex; flex-direction:column; justify-content:center; }
-    }
-    @media (orientation:landscape) and (max-height:520px) and (min-width:560px) {
-      body.time-home .app-container { max-width:920px; }
-      body.time-home .clock-card { padding:8px 12px; }
-      body.time-home .control-section { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:7px; }
-      body.time-home .tracker-box { padding:8px; }
-      body.time-home .tracker-box button { min-height:44px; padding:4px; }
-    }
-    /* Recording screen */
-    body.time-home { background:#edf1f4; color:#192832; }
-    .time-home .clock-card {
-      padding:18px 20px 13px;
-      background:#22343e;
-      border-radius:16px;
-      box-shadow:0 5px 14px #20303d20;
-    }
-    .time-home .tokyo-time { font-size:clamp(2.1rem,8.4vw,3.15rem); letter-spacing:-.025em; }
-    .time-home .tokyo-date { color:#e0e9ec; }
-    .time-home .sync-bar { color:#e4edf0; }
-    .time-home .control-section { padding:0; border:0; background:transparent; box-shadow:none; gap:9px; }
-    /* Warna panel AKTIF: hijau untuk semua. Warna riwayat terakhir: beda per panel. */
-    .time-home #boxOtw   { --recent-accent:#2563eb; }
-    .time-home #boxRehat { --recent-accent:#d97706; }
-    .time-home #boxKerja { --recent-accent:#16a34a; }
-    .time-home .tracker-box {
-      --timer-accent:#16a34a;
-      --timer-soft:#d2f2dd;
-      position:relative;
-      padding:13px 15px;
-      color:#192832;
-      background:#fff;
-      border:1px solid #d4dfe5;
-      border-radius:14px;
-      box-shadow:0 2px 5px #2939440a;
-    }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) {
-      background:var(--timer-soft);
-      border-color:var(--timer-accent);
-      box-shadow:
-        inset 8px 0 var(--timer-accent),
-        0 0 0 3px color-mix(in srgb, var(--timer-accent) 28%, transparent),
-        0 6px 16px color-mix(in srgb, var(--timer-accent) 25%, transparent);
-    }
-    .time-home .tracker-header { margin-bottom:3px; }
-    .time-home .tracker-title { font-size:1.08rem; line-height:1.3; font-weight:800; color:#10222b; }
-    .time-home .active-timer-info { font-size:.90rem; color:#465b68; line-height:1.35; margin-bottom:9px; }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) .active-timer-info { color:#10222b; font-weight:700; }
-    .time-home .tracker-box.tracker-recent {
-      background:color-mix(in srgb, var(--recent-accent) 7%, #fff);
-      border-color:color-mix(in srgb, var(--recent-accent) 40%, #d4dfe5);
-      box-shadow:
-        inset 4px 0 color-mix(in srgb, var(--recent-accent) 55%, #fff),
-        0 2px 5px #2939440a;
-    }
-    .time-home .tracker-box .status-pill.recent-log {
-      background:color-mix(in srgb, var(--recent-accent) 16%, #fff);
-      color:#233640;
-    }
-    .time-home .activity-points {
-      display:flex;
-      align-items:baseline;
-      flex-wrap:wrap;
-      gap:2px 12px;
-      color:#36515d;
-      font-variant-numeric:tabular-nums;
-    }
-    .time-home .activity-points strong { color:#193643; font-size:1.05em; font-weight:800; }
-    .time-home .activity-points small { color:#46616c; }
-    .time-home .tracker-box .status-pill { background:#e8eef1; color:#425b69; font-size:.74rem; white-space:nowrap; }
-    .time-home .tracker-box :is(.running-otw,.running-rehat,.running-kerja) {
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      background:var(--timer-accent);
-      color:white;
-    }
-    .time-home .tracker-box :is(.running-otw,.running-rehat,.running-kerja)::before {
-      content:"";
-      width:6px;
-      height:6px;
-      border-radius:50%;
-      background:#c5f1df;
-    }
-    .time-home .tracker-box button {
-      min-height:44px;
-      padding:7px 8px;
-      font-size:.9rem;
-      font-weight:750;
-      line-height:1.2;
-      border:1px solid transparent;
-      border-radius:9px;
-    }
-    .time-home .tracker-box button[data-guard-action^="start-"] { background:#304652; color:white; }
-    .time-home .tracker-box button[data-guard-action^="start-"]:hover:not(:disabled) { background:#22343e; }
-    .time-home .tracker-box button[data-guard-action^="start-"]:disabled {
-      opacity:1;
-      background:#e1eee8;
-      color:#52665f;
-      border-color:#c2d8cf;
-    }
-    .time-home .tracker-box button[data-guard-action^="stop-"] { color:#2d4552; background:#fff; border-color:#becfd7; }
-    .time-home .tracker-box button[data-guard-action^="stop-"]:hover { background:#eef3f5; }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) button[data-guard-action^="stop-"] {
-      background:var(--timer-accent);
-      color:white;
-      border-color:var(--timer-accent);
-    }
-    .time-home .tracker-box:is(.otw-active,.rehat-active,.kerja-active) button[data-guard-action^="stop-"]:hover { background:var(--timer-accent); filter:brightness(.9); }
-    .time-home .tracker-box button:focus-visible { outline:2px solid #22685e; outline-offset:2px; }
-    .time-home .tracker-box button.holding { box-shadow:inset 0 0 0 2px #79b3a5; }
-    @media (max-width:600px), (max-height:520px) and (orientation:landscape) {
-      .time-home .clock-card { padding:9px 11px; }
-      .time-home .control-section { gap:6px; }
-      .time-home .tracker-box { padding:7px 9px; }
-      .time-home .tracker-title { font-size:.99rem; }
-      .time-home .active-timer-info { font-size:.80rem; margin-bottom:5px; }
-      .time-home .tracker-box .status-pill { font-size:.69rem; }
-      .time-home .tracker-box button { padding:5px; font-size:.85rem; }
-    }
-    /* Baris atas kartu jam: badge zona waktu + tombol pengguna */
-    .clock-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
-    .clock-top .tz-badge { margin-bottom:0; min-width:0; }
-    .btn-user {
-      min-height:40px;
-      max-width:50%;
-      padding:5px 12px 5px 9px;
-      gap:6px;
-      font-size:.82rem;
-      color:#fff;
-      background:rgba(255,255,255,.14);
-      border:1px solid rgba(255,255,255,.22);
-      border-radius:999px;
-    }
-    .btn-user:hover { background:rgba(255,255,255,.24); }
-    .btn-user svg { flex:none; }
-    .btn-user:focus-visible { outline:2px solid #9edcff; outline-offset:2px; }
   </style>
 </head>
 <body>
 
   <main class="app-container">
-    <!-- Kartu Jam Tokyo, Tombol Pengguna, Status Spreadsheet -->
+    <!-- Kartu Jam Tokyo, Tombol Pengguna, Status Database -->
     <section class="card clock-card">
       <div class="clock-top">
         <div class="tz-badge">
@@ -974,10 +1026,10 @@
       <div class="tokyo-time" id="tokyoClock">--:--:--</div>
       <div class="tokyo-date" id="tokyoDate"><span data-copy>Memuat tanggal Tokyo...</span></div>
 
-      <!-- Status Sinkronisasi Google Spreadsheet -->
+      <!-- Status Sinkronisasi Database -->
       <div class="sync-bar">
         <span class="sync-status" id="syncStatusText"><span data-copy>🟡 Menghubungkan ke database...</span></span>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex:none;">
           <button type="button" class="btn-header-mini" onclick="refreshFromServer(true)" title="Segarkan data" data-copy-title>↻</button>
           <button type="button" class="btn-header-mini log-navigation" id="openTimeLog" hidden><span data-copy>Lihat log</span></button>
           <button type="button" id="languagePicker" aria-label="Ganti bahasa ke English">
@@ -988,13 +1040,13 @@
       </div>
     </section>
 
-    <!-- Notifikasi Persetujuan Perangkat Baru (Muncul di Perangkat Lama Tanpa Batas Waktu) -->
+    <!-- Notifikasi Persetujuan Perangkat Baru -->
     <section class="approval-banner" id="approvalBanner" style="display:none;">
       <div class="approval-banner-title"><span data-copy>🔔 Permintaan Masuk dari Perangkat Baru</span></div>
       <div id="approvalList"></div>
     </section>
 
-    <!-- Panel Kelola Perangkat Saya & Logout Perangkat Lain -->
+    <!-- Panel Kelola Perangkat Saya -->
     <section class="card drawer-panel" id="devicesPanel">
       <h3><span data-copy>📱 Perangkat Terdaftar pada Akun Anda</span></h3>
       <p><span data-copy>Info perangkat &amp; browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.</span></p>
@@ -1002,7 +1054,7 @@
       <button type="button" class="btn-mini" onclick="toggleDevicesPanel(false)"><span data-copy>Tutup</span></button>
     </section>
 
-    <!-- Layar Perangkat Baru (Tanpa Login: Pilih Nama Terdaftar untuk Konfirmasi atau Buat Nama Baru) -->
+    <!-- Layar Perangkat Baru -->
     <section class="card onboarding-card" id="onboardingSection" style="display:none;">
       <div id="onboardingSelectView" class="account-selection">
         <header>
@@ -1034,7 +1086,6 @@
         </details>
       </div>
 
-      <!-- Tampilan Menunggu Persetujuan dari Perangkat Lama (Tanpa Batas Waktu) -->
       <div id="onboardingPendingView" class="pending-box" style="display:none;">
         <div style="font-size:1.4rem;">⏳</div>
         <strong id="pendingTitleText"><span data-copy>Menunggu Konfirmasi dari Perangkat Lama...</span></strong>
@@ -1047,87 +1098,105 @@
       </div>
     </section>
 
-    <!-- Area Utama Aplikasi (Muncul Setelah Perangkat Diotorisasi) -->
-    <div id="authorizedMainArea" style="display:none;flex-direction:column;gap:16px;">
-      <!-- Kartu Kontrol OTW, Rehat & Kerja -->
+    <!-- Area Utama Aplikasi -->
+    <div id="authorizedMainArea" style="display:none;flex-direction:column;">
       <section class="card control-section">
 
         <!-- Bagian OTW -->
         <div class="tracker-box" id="boxOtw">
-          <div class="tracker-header">
-            <div class="tracker-title"><span data-copy>🚗 Waktu OTW</span> <small id="countOtwLabel" style="font-weight:600;color:var(--text-muted);">(0/8)</small></div>
-            <span class="status-pill" id="statusOtw"><span data-copy>Standby</span></span>
+          <div>
+            <div class="tracker-header">
+              <div class="tracker-title"><span data-copy>🚗 Waktu OTW</span> <small id="countOtwLabel">(0/8)</small></div>
+              <span class="status-pill" id="statusOtw"><span data-copy>Standby</span></span>
+            </div>
+            <div class="active-timer-info" id="infoOtw"><span data-copy>Siap mencatat waktu OTW</span></div>
           </div>
-          <div class="active-timer-info" id="infoOtw"><span data-copy>Siap mencatat waktu OTW</span></div>
           <div class="btn-group">
             <button type="button" class="btn-start-otw" id="btnStartOtw" data-guard-action="start-otw"><span data-copy>▶ Mulai OTW</span></button>
             <button type="button" class="btn-stop" id="btnStopOtw" data-guard-action="stop-otw"><span data-copy>⏹ Selesai</span></button>
+            <div class="panel-undo-overlay" id="undoOverlayOtw">
+              <button type="button" class="btn-panel-undo" onclick="undoLastAction()"><span data-copy>↩ Batalkan</span></button>
+            </div>
           </div>
         </div>
 
         <!-- Bagian Rehat -->
         <div class="tracker-box" id="boxRehat">
-          <div class="tracker-header">
-            <div class="tracker-title"><span data-copy>☕ Waktu Rehat</span> <small id="countRehatLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
-            <span class="status-pill" id="statusRehat"><span data-copy>Standby</span></span>
+          <div>
+            <div class="tracker-header">
+              <div class="tracker-title"><span data-copy>☕ Waktu Rehat</span> <small id="countRehatLabel">(0/4)</small></div>
+              <span class="status-pill" id="statusRehat"><span data-copy>Standby</span></span>
+            </div>
+            <div class="active-timer-info" id="infoRehat"><span data-copy>Siap mencatat waktu Rehat</span></div>
           </div>
-          <div class="active-timer-info" id="infoRehat"><span data-copy>Siap mencatat waktu Rehat</span></div>
           <div class="btn-group">
             <button type="button" class="btn-start-rehat" id="btnStartRehat" data-guard-action="start-rehat"><span data-copy>▶ Mulai Rehat</span></button>
             <button type="button" class="btn-stop" id="btnStopRehat" data-guard-action="stop-rehat"><span data-copy>⏹ Selesai</span></button>
+            <div class="panel-undo-overlay" id="undoOverlayRehat">
+              <button type="button" class="btn-panel-undo" onclick="undoLastAction()"><span data-copy>↩ Batalkan</span></button>
+            </div>
           </div>
         </div>
 
         <!-- Bagian Kerja -->
         <div class="tracker-box" id="boxKerja">
-          <div class="tracker-header">
-            <div class="tracker-title"><span data-copy>💼 Waktu Kerja</span> <small id="countKerjaLabel" style="font-weight:600;color:var(--text-muted);">(0/4)</small></div>
-            <span class="status-pill" id="statusKerja"><span data-copy>Standby</span></span>
+          <div>
+            <div class="tracker-header">
+              <div class="tracker-title"><span data-copy>💼 Waktu Kerja</span> <small id="countKerjaLabel">(0/4)</small></div>
+              <span class="status-pill" id="statusKerja"><span data-copy>Standby</span></span>
+            </div>
+            <div class="active-timer-info" id="infoKerja"><span data-copy>Siap mencatat waktu kerja</span></div>
           </div>
-          <div class="active-timer-info" id="infoKerja"><span data-copy>Siap mencatat waktu kerja</span></div>
           <div class="btn-group">
             <button type="button" class="btn-start-kerja" id="btnStartKerja" data-guard-action="start-kerja"><span data-copy>▶ Mulai Kerja</span></button>
             <button type="button" class="btn-stop" id="btnStopKerja" data-guard-action="stop-kerja"><span data-copy>⏹ Selesai</span></button>
+            <div class="panel-undo-overlay" id="undoOverlayKerja">
+              <button type="button" class="btn-panel-undo" onclick="undoLastAction()"><span data-copy>↩ Batalkan</span></button>
+            </div>
           </div>
         </div>
       </section>
-
     </div>
 
-      <section class="card" id="timeLogView" hidden>
-        <button type="button" class="btn-mini btn-mini-primary log-navigation" id="backToTimers"><span aria-hidden="true">←</span> <span data-copy>Kembali ke timer</span></button>
-        <div class="section-header">
-          <h2 class="section-title" id="timeLogTitle" tabindex="-1"><span data-copy>Log waktu</span></h2>
-          <div class="section-actions">
-            <button type="button" class="btn-mini btn-mini-primary" onclick="copyTableTSV()"><span data-copy>📑 Salin Excel/Sheets</span></button>
-            <button type="button" class="btn-mini" onclick="downloadCSV()">⬇ CSV</button>
-          </div>
-        </div>
-        <p class="db-caption"><span data-copy>Milik:</span> <strong id="dbUserBadge">-</strong></p>
+    <!-- Halaman Log Waktu (Desain Ulang) -->
+    <section class="card" id="timeLogView" hidden>
+      <div class="log-topbar">
+        <button type="button" class="btn-log-action btn-log-primary log-navigation" id="backToTimers"><span aria-hidden="true">←</span> <span data-copy>Kembali ke timer</span></button>
+        <div class="log-user-pill"><span data-copy>Milik:</span> <strong id="dbUserBadge">-</strong></div>
+      </div>
 
-        <div class="log-table-card">
-          <div class="log-edit-bar">
-            <div class="manual-date" id="manualDateControls" hidden>
-              <label for="manualLogDate" data-copy>Tanggal (JST)</label>
-              <input type="date" id="manualLogDate">
-            </div>
-            <button type="button" class="btn-mini btn-mini-primary" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit Log</button>
-          </div>
-          <p id="dbEmpty" class="db-caption"><span data-copy>Memuat log…</span></p>
-          <section id="manualLogPanel" hidden>
-            <table class="manual-slots">
-              <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
-              <tbody id="manualLogBody"></tbody>
-            </table>
-          </section>
-          <div class="table-scroll" id="normalLogPanel">
-            <table class="db-table" id="dbTable">
-              <thead id="dbTableHead"></thead>
-              <tbody id="dbTableBody"></tbody>
-            </table>
+      <div class="log-toolbar">
+        <div class="log-toolbar-row">
+          <h2 class="section-title" id="timeLogTitle" tabindex="-1"><span data-copy>Log waktu</span></h2>
+          <div class="log-action-group">
+            <button type="button" id="toggleManualLog" aria-controls="manualLogPanel" aria-expanded="false">Edit Log</button>
+            <button type="button" class="btn-log-action" onclick="copyTableTSV()"><span data-copy>📑 Salin Excel/Sheets</span></button>
+            <button type="button" class="btn-log-action" onclick="downloadCSV()">⬇ CSV</button>
           </div>
         </div>
-      </section>
+
+        <div class="manual-date-bar" id="manualDateControls" hidden>
+          <label for="manualLogDate" data-copy>Tanggal (JST)</label>
+          <input type="date" id="manualLogDate">
+        </div>
+      </div>
+
+      <div class="log-table-wrap">
+        <p id="dbEmpty"><span data-copy>Memuat log…</span></p>
+        <section id="manualLogPanel" hidden>
+          <table class="manual-slots">
+            <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
+            <tbody id="manualLogBody"></tbody>
+          </table>
+        </section>
+        <div class="table-scroll" id="normalLogPanel">
+          <table class="db-table" id="dbTable">
+            <thead id="dbTableHead"></thead>
+            <tbody id="dbTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <dialog id="timeEditor">
@@ -1141,175 +1210,176 @@
       </div>
     </form>
   </dialog>
-  <!-- Toast Notifikasi + Tombol Batalkan (Undo 10 Detik) -->
+
+  <!-- Toast Notifikasi -->
   <div class="toast" id="toast">
     <span id="toastMsg"><span data-copy>Tersalin!</span></span>
     <button type="button" class="btn-undo" id="btnUndo" style="display:none;" onclick="undoLastAction()"><span data-copy>↩ Batalkan</span></button>
   </div>
 
   <script>
-
     const translations = {
-  "Penanda Waktu Kerja — Tokyo (JST)": "Work Time Tracker — Tokyo (JST)",
-  "Memuat tanggal Tokyo...": "Loading the Tokyo date…",
-  "👤 Memeriksa perangkat...": "👤 Checking this device…",
-  "Perangkat: mendeteksi...": "Identifying this device…",
-  "📱 Perangkat Saya": "📱 My devices",
-  "Perangkat saya": "My devices",
-  "🟡 Menghubungkan ke database...": "🟡 Connecting to the database…",
-  "Segarkan data": "Refresh data",
-  "Pengaturan URL Apps Script": "Apps Script URL settings",
-  "🔔 Permintaan Masuk dari Perangkat Baru": "🔔 New device sign-in requests",
-  "📱 Perangkat Terdaftar pada Akun Anda": "📱 Devices registered to your account",
-  "Info perangkat & browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.": "Device and browser details help you identify each device. Select a device below to sign it out.",
-  "Tutup": "Close",
-  "⚙️ URL Database Google Apps Script": "⚙️ Google Apps Script database URL",
-  "Tempelkan URL Web App deployment dari Google Apps Script Anda.": "Paste your Google Apps Script web app URL.",
-  "URL Web App (": "Web app URL (",
-  "💾 Simpan & Hubungkan": "💾 Save and connect",
-  "Siapkan perangkat ini": "Set up this device",
-  "Masuk dengan akun lama": "Use an existing account",
-  "Lanjutkan catatan dari perangkat lain.": "Continue tracking from another device.",
-  "Pilih nama, lalu setujui permintaan di perangkat yang sudah terdaftar.": "Select your name and approve the request on a registered device.",
-  "Buat akun baru": "Create an account",
-  "Mulai catatan waktu atas nama sendiri.": "Start tracking time under your own name.",
-  "Nama pengguna": "Username",
-  "Contoh: Ari": "Example: Ari",
-  "Label perangkat (opsional)": "Device label (optional)",
-  "Contoh: HP kerja": "Example: Work phone",
-  "Daftar dan mulai": "Create account",
-  "Menunggu Konfirmasi dari Perangkat Lama...": "Waiting for approval from a registered device…",
-  "Silakan buka halaman web ini di perangkat lama Anda dan tekan tombol": "Open this page on your registered device and select",
-  "Konfirmasi": "Approve",
-  "Halaman ini mengecek persetujuan secara otomatis tanpa batas waktu.": "This page checks for approval automatically.",
-  "↻ Cek Sekarang": "↻ Check now",
-  "← Pilih Nama Lain": "← Choose another name",
-  "🚗 Waktu OTW": "🚗 Travel time",
-  "☕ Waktu Rehat": "☕ Break time",
-  "💼 Waktu Kerja": "💼 Work time",
-  "Standby": "Ready",
-  "Siap mencatat waktu OTW": "Ready to record travel time",
-  "Siap mencatat waktu Rehat": "Ready to record break time",
-  "Siap mencatat waktu kerja": "Ready to record work time",
-  "▶ Mulai OTW": "▶ Start travel",
-  "▶ Mulai Rehat": "▶ Start break",
-  "▶ Mulai Kerja": "▶ Start work",
-  "⏹ Selesai": "⏹ Finish",
-  "Log waktu": "Time log",
-  "Lihat log": "View log",
-  "Kembali ke timer": "Back to timers",
-  "📑 Salin Excel/Sheets": "📑 Copy for Excel/Sheets",
-  "Milik:": "Account:",
-  "Memuat log…": "Loading time log…",
-  "Batal": "Cancel",
-  "Simpan jam": "Save time",
-  "Tersalin!": "Copied!",
-  "↩ Batalkan": "↩ Undo",
-  "Masukkan URL Google Apps Script yang valid": "Enter a valid Google Apps Script URL.",
-  "Tunggu hingga pencatatan selesai.": "Wait for the time entry to finish saving.",
-  "🔴 URL Apps Script belum diisi (Klik ⚙️)": "🔴 Set the Apps Script URL (select ⚙️).",
-  "URL Apps Script belum diatur": "The Apps Script URL is missing.",
-  "Gagal terhubung ke server": "Could not connect to the server.",
-  "🟡 Menyinkronkan...": "🟡 Syncing…",
-  "Data berhasil disegarkan": "Data refreshed.",
-  "Masukkan nama pengguna baru": "Enter a username.",
-  "🟡 Mendaftarkan pengguna baru...": "🟡 Creating your account…",
-  "🟢 Pendaftaran berhasil": "🟢 Account created.",
-  "🟡 Mengirim permintaan konfirmasi...": "🟡 Sending approval request…",
-  "🟢 Permintaan terkirim ke perangkat lama": "🟢 Request sent to your registered device.",
-  "🟡 Memproses keputusan...": "🟡 Processing your decision…",
-  "🟢 Tersimpan": "🟢 Saved.",
-  "Perangkat baru diizinkan!": "New device approved.",
-  "Permintaan perangkat ditolak": "Device request declined.",
-  "Keluarkan (logout) perangkat ini dari akun Anda? Anda harus konfirmasi ulang dari perangkat lain untuk masuk kembali.": "Sign out this device? You will need approval from another registered device to sign in again.",
-  "Keluarkan (logout) perangkat tersebut dari akun Anda?": "Sign out that device?",
-  "🟡 Mengeluarkan perangkat...": "🟡 Signing out device…",
-  "Perangkat ini telah di-logout": "This device was signed out.",
-  "🟢 Perangkat berhasil dikeluarkan": "🟢 Device signed out.",
-  "Perangkat berhasil di-logout": "Device signed out.",
-  "Beri nama/label untuk perangkat ini (contoh: HP Kerja, Laptop):": "Enter a device label, such as Work phone or Laptop.",
-  "🟡 Menyimpan label perangkat...": "🟡 Saving device label…",
-  "🟢 Label perangkat diperbarui": "🟢 Device label updated.",
-  "Label perangkat disimpan": "Device label saved.",
-  "Menyimpan ke database…": "Saving to the database…",
-  "Terhubung ke database": "Connected to the database",
-  "Jam disimpan.": "Time saved.",
-  "Waktu tercatat.": "Time recorded.",
-  "Perubahan dibatalkan.": "Change undone.",
-  "Isi jam": "Enter time",
-  "Edit Log": "Edit log",
-  "Selesai edit": "Done editing",
-  "Tanggal (JST)": "Date (JST)",
-  "Sesi": "Session",
-  "Pilih tanggal yang valid.": "Select a valid date.",
-  "Hapus jam": "Clear time",
-  "Ketik jam sebagai 4 angka, misalnya 0830.": "Enter four digits, for example 0830.",
-  "Jam dihapus.": "Time cleared.",
-  "Gagal menyimpan jam. Coba lagi.": "Could not save the time. Try again.",
-  "Tanggal atau jam tidak valid.": "Invalid date or time.",
-  "Tabel disalin!": "Table copied.",
-  "Gagal menyalin tabel": "Could not copy the table.",
-  "File CSV diunduh": "CSV downloaded.",
-  "Sedang OTW": "Traveling",
-  "Sedang Rehat": "On a break",
-  "Sedang bekerja": "Working",
-  "Maksimal (8/8)": "Full (8/8)",
-  "Maksimal (4/4)": "Full (4/4)",
-  "Kuota OTW hari ini penuh (8 sesi)": "All 8 travel slots are used today.",
-  "Kuota Rehat hari ini penuh (4 sesi)": "All 4 break slots are used today.",
-  "Kuota Kerja hari ini penuh (4 sesi)": "All 4 work slots are used today.",
-  "Belum ada jam tercatat.": "No times recorded yet.",
-  "⏳ Menunggu konfirmasi perangkat": "⏳ Waiting for device approval",
-  "Pengguna": "User",
-  "👤 Perangkat belum terdaftar": "👤 Device not registered",
-  "Belum ada akun terdaftar.": "No accounts registered yet.",
-  "Minta konfirmasi →": "Request approval →",
-  "✓ Konfirmasi": "✓ Approve",
-  "✕ Tolak": "✕ Decline",
-  "Diminta pada:": "Requested at:",
-  "Perangkat": "Device",
-  "Perangkat Ini": "This device",
-  "Aktif terakhir:": "Last active:",
-  "✏️ Ubah Label": "✏️ Rename",
-  "🚪 Logout Perangkat Ini": "🚪 Sign out device",
-  "Tanggal": "Date",
-  "Rehat": "Break",
-  "OTW": "Travel",
-  "Kerja": "Work",
-  "Mulai": "Start",
-  "Selesai": "End",
-  "Terakhir tercatat": "Last recorded",
-  "Mulai:": "Started:",
-  "🟢 Terhubung ke database ({time} JST)": "🟢 Connected to the database ({time} JST)",
-  "Selamat datang, {name}!": "Welcome, {name}!",
-  "Permintaan konfirmasi dikirim ke perangkat milik {name}": "Approval request sent to a registered device for {name}.",
-  "Menunggu Konfirmasi dari Perangkat Milik {name}": "Waiting for approval from a device registered to {name}",
-  "Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.": "Sign-in request sent. Open this page on a registered device for {name} and select {approve}.",
-  "Perangkat baru {device} meminta masuk sebagai {name}.": "New device {device} is requesting to sign in as {name}.",
-  "Nama pengguna wajib diisi.": "A username is required.",
-  "Nama sudah terdaftar. Silakan pilih dari daftar untuk meminta konfirmasi perangkat.": "This name is already registered. Select it from the list to request device approval.",
-  "Akun pengguna tidak ditemukan.": "Account not found.",
-  "Keputusan tidak valid.": "Invalid decision.",
-  "Perangkat Anda tidak memiliki otoritas.": "This device is not authorized.",
-  "Permintaan tidak ditemukan.": "Request not found.",
-  "Bukan permintaan untuk akun Anda.": "This request belongs to another account.",
-  "Perangkat tidak dikenali.": "Device not recognized.",
-  "Perangkat target tidak ditemukan pada akun Anda.": "That device was not found in your account.",
-  "Perangkat target tidak ditemukan.": "That device was not found.",
-  "Tidak ada kolom kosong untuk menyelesaikan sesi aktif.": "No time slot is available to finish the active session.",
-  "Muat ulang halaman untuk memperbarui aplikasi.": "Reload the page to update the app.",
-  "Jenis catatan tidak valid.": "Invalid entry type.",
-  "Tanggal tidak valid.": "Invalid date.",
-  "Jam tidak valid.": "Invalid time.",
-  "Catatan sudah berubah. Segarkan tabel.": "This entry has changed. Refresh the table.",
-  "Jam tindakan mendahului sesi aktif.": "This time is earlier than the active session's start.",
-  "Kolom sesi hari ini sudah penuh.": "All session slots for today are used.",
-  "Undo sudah berakhir.": "The undo period has ended.",
-  "Catatan sudah berubah. Undo tidak diterapkan.": "The entry has changed and cannot be undone.",
-  "Perangkat ini belum disetujui.": "This device has not been approved.",
-  "Akun tidak ditemukan.": "Account not found.",
-  "Layanan tidak tersedia. Coba lagi.": "The service is unavailable. Try again."
-};
+      "Penanda Waktu Kerja — Tokyo (JST)": "Work Time Tracker — Tokyo (JST)",
+      "Memuat tanggal Tokyo...": "Loading the Tokyo date…",
+      "👤 Memeriksa perangkat...": "👤 Checking this device…",
+      "Perangkat: mendeteksi...": "Identifying this device…",
+      "📱 Perangkat Saya": "📱 My devices",
+      "Perangkat saya": "My devices",
+      "🟡 Menghubungkan ke database...": "🟡 Connecting to the database…",
+      "Segarkan data": "Refresh data",
+      "Pengaturan URL Apps Script": "Apps Script URL settings",
+      "🔔 Permintaan Masuk dari Perangkat Baru": "🔔 New device sign-in requests",
+      "📱 Perangkat Terdaftar pada Akun Anda": "📱 Devices registered to your account",
+      "Info perangkat & browser hanya sebagai penanda identitas (bukan pengunci browser). Anda dapat mengeluarkan (logout) perangkat tertentu dari daftar ini.": "Device and browser details help you identify each device. Select a device below to sign it out.",
+      "Tutup": "Close",
+      "⚙️ URL Database Google Apps Script": "⚙️ Google Apps Script database URL",
+      "Tempelkan URL Web App deployment dari Google Apps Script Anda.": "Paste your Google Apps Script web app URL.",
+      "URL Web App (": "Web app URL (",
+      "💾 Simpan & Hubungkan": "💾 Save and connect",
+      "Siapkan perangkat ini": "Set up this device",
+      "Masuk dengan akun lama": "Use an existing account",
+      "Lanjutkan catatan dari perangkat lain.": "Continue tracking from another device.",
+      "Pilih nama, lalu setujui permintaan di perangkat yang sudah terdaftar.": "Select your name and approve the request on a registered device.",
+      "Buat akun baru": "Create an account",
+      "Mulai catatan waktu atas nama sendiri.": "Start tracking time under your own name.",
+      "Nama pengguna": "Username",
+      "Contoh: Ari": "Example: Ari",
+      "Label perangkat (opsional)": "Device label (optional)",
+      "Contoh: HP kerja": "Example: Work phone",
+      "Daftar dan mulai": "Create account",
+      "Menunggu Konfirmasi dari Perangkat Lama...": "Waiting for approval from a registered device…",
+      "Silakan buka halaman web ini di perangkat lama Anda dan tekan tombol": "Open this page on your registered device and select",
+      "Konfirmasi": "Approve",
+      "Halaman ini mengecek persetujuan secara otomatis tanpa batas waktu.": "This page checks for approval automatically.",
+      "↻ Cek Sekarang": "↻ Check now",
+      "← Pilih Nama Lain": "← Choose another name",
+      "🚗 Waktu OTW": "🚗 Travel time",
+      "☕ Waktu Rehat": "☕ Break time",
+      "💼 Waktu Kerja": "💼 Work time",
+      "Standby": "Ready",
+      "Siap mencatat waktu OTW": "Ready to record travel time",
+      "Siap mencatat waktu Rehat": "Ready to record break time",
+      "Siap mencatat waktu kerja": "Ready to record work time",
+      "▶ Mulai OTW": "▶ Start travel",
+      "▶ Mulai Rehat": "▶ Start break",
+      "▶ Mulai Kerja": "▶ Start work",
+      "⏹ Selesai": "⏹ Finish",
+      "Log waktu": "Time log",
+      "Lihat log": "View log",
+      "Kembali ke timer": "Back to timers",
+      "📑 Salin Excel/Sheets": "📑 Copy for Excel/Sheets",
+      "Milik:": "Account:",
+      "Memuat log…": "Loading time log…",
+      "Batal": "Cancel",
+      "Simpan jam": "Save time",
+      "Tersalin!": "Copied!",
+      "↩ Batalkan": "↩ Undo",
+      "Masukkan URL Google Apps Script yang valid": "Enter a valid Google Apps Script URL.",
+      "Tunggu hingga pencatatan selesai.": "Wait for the time entry to finish saving.",
+      "🔴 URL Apps Script belum diisi (Klik ⚙️)": "🔴 Set the Apps Script URL (select ⚙️).",
+      "URL Apps Script belum diatur": "The Apps Script URL is missing.",
+      "Gagal terhubung ke server": "Could not connect to the server.",
+      "🟡 Menyinkronkan...": "🟡 Syncing…",
+      "Data berhasil disegarkan": "Data refreshed.",
+      "Masukkan nama pengguna baru": "Enter a username.",
+      "🟡 Mendaftarkan pengguna baru...": "🟡 Creating your account…",
+      "🟢 Pendaftaran berhasil": "🟢 Account created.",
+      "🟡 Mengirim permintaan konfirmasi...": "🟡 Sending approval request…",
+      "🟢 Permintaan terkirim ke perangkat lama": "🟢 Request sent to your registered device.",
+      "🟡 Memproses keputusan...": "🟡 Processing your decision…",
+      "🟢 Tersimpan": "🟢 Saved.",
+      "Perangkat baru diizinkan!": "New device approved.",
+      "Permintaan perangkat ditolak": "Device request declined.",
+      "Keluarkan (logout) perangkat ini dari akun Anda? Anda harus konfirmasi ulang dari perangkat lain untuk masuk kembali.": "Sign out this device? You will need approval from another registered device to sign in again.",
+      "Keluarkan (logout) perangkat tersebut dari akun Anda?": "Sign out that device?",
+      "🟡 Mengeluarkan perangkat...": "🟡 Signing out device…",
+      "Perangkat ini telah di-logout": "This device was signed out.",
+      "🟢 Perangkat berhasil dikeluarkan": "🟢 Device signed out.",
+      "Perangkat berhasil di-logout": "Device signed out.",
+      "Beri nama/label untuk perangkat ini (contoh: HP Kerja, Laptop):": "Enter a device label, such as Work phone or Laptop.",
+      "🟡 Menyimpan label perangkat...": "🟡 Saving device label…",
+      "🟢 Label perangkat diperbarui": "🟢 Device label updated.",
+      "Label perangkat disimpan": "Device label saved.",
+      "Menyimpan ke database…": "Saving to the database…",
+      "Terhubung ke database": "Connected to the database",
+      "Jam disimpan.": "Time saved.",
+      "Waktu tercatat.": "Time recorded.",
+      "Perubahan dibatalkan.": "Change undone.",
+      "Isi jam": "Enter time",
+      "Edit Log": "Edit log",
+      "Selesai edit": "Done editing",
+      "Tanggal (JST)": "Date (JST)",
+      "Sesi": "Session",
+      "Pilih tanggal yang valid.": "Select a valid date.",
+      "Hapus jam": "Clear time",
+      "Ketik jam sebagai 4 angka, misalnya 0830.": "Enter four digits, for example 0830.",
+      "Jam dihapus.": "Time cleared.",
+      "Gagal menyimpan jam. Coba lagi.": "Could not save the time. Try again.",
+      "Tanggal atau jam tidak valid.": "Invalid date or time.",
+      "Tabel disalin!": "Table copied.",
+      "Gagal menyalin tabel": "Could not copy the table.",
+      "File CSV diunduh": "CSV downloaded.",
+      "Sedang OTW": "Traveling",
+      "Sedang Rehat": "On a break",
+      "Sedang bekerja": "Working",
+      "Maksimal (8/8)": "Full (8/8)",
+      "Maksimal (4/4)": "Full (4/4)",
+      "Kuota OTW hari ini penuh (8 sesi)": "All 8 travel slots are used today.",
+      "Kuota Rehat hari ini penuh (4 sesi)": "All 4 break slots are used today.",
+      "Kuota Kerja hari ini penuh (4 sesi)": "All 4 work slots are used today.",
+      "Belum ada jam tercatat.": "No times recorded yet.",
+      "⏳ Menunggu konfirmasi perangkat": "⏳ Waiting for device approval",
+      "Pengguna": "User",
+      "👤 Perangkat belum terdaftar": "👤 Device not registered",
+      "Belum ada akun terdaftar.": "No accounts registered yet.",
+      "Minta konfirmasi →": "Request approval →",
+      "✓ Konfirmasi": "✓ Approve",
+      "✕ Tolak": "✕ Decline",
+      "Diminta pada:": "Requested at:",
+      "Perangkat": "Device",
+      "Perangkat Ini": "This device",
+      "Aktif terakhir:": "Last active:",
+      "✏️ Ubah Label": "✏️ Rename",
+      "🚪 Logout Perangkat Ini": "🚪 Sign out device",
+      "Tanggal": "Date",
+      "Rehat": "Break",
+      "OTW": "Travel",
+      "Kerja": "Work",
+      "Mulai": "Start",
+      "Selesai": "End",
+      "Terakhir tercatat": "Last recorded",
+      "Mulai:": "Started:",
+      "🟢 Terhubung ke database ({time} JST)": "🟢 Connected to the database ({time} JST)",
+      "Selamat datang, {name}!": "Welcome, {name}!",
+      "Permintaan konfirmasi dikirim ke perangkat milik {name}": "Approval request sent to a registered device for {name}.",
+      "Menunggu Konfirmasi dari Perangkat Milik {name}": "Waiting for approval from a device registered to {name}",
+      "Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.": "Sign-in request sent. Open this page on a registered device for {name} and select {approve}.",
+      "Perangkat baru {device} meminta masuk sebagai {name}.": "New device {device} is requesting to sign in as {name}.",
+      "Nama pengguna wajib diisi.": "A username is required.",
+      "Nama sudah terdaftar. Silakan pilih dari daftar untuk meminta konfirmasi perangkat.": "This name is already registered. Select it from the list to request device approval.",
+      "Akun pengguna tidak ditemukan.": "Account not found.",
+      "Keputusan tidak valid.": "Invalid decision.",
+      "Perangkat Anda tidak memiliki otoritas.": "This device is not authorized.",
+      "Permintaan tidak ditemukan.": "Request not found.",
+      "Bukan permintaan untuk akun Anda.": "This request belongs to another account.",
+      "Perangkat tidak dikenali.": "Device not recognized.",
+      "Perangkat target tidak ditemukan pada akun Anda.": "That device was not found in your account.",
+      "Perangkat target tidak ditemukan.": "That device was not found.",
+      "Tidak ada kolom kosong untuk menyelesaikan sesi aktif.": "No time slot is available to finish the active session.",
+      "Muat ulang halaman untuk memperbarui aplikasi.": "Reload the page to update the app.",
+      "Jenis catatan tidak valid.": "Invalid entry type.",
+      "Tanggal tidak valid.": "Invalid date.",
+      "Jam tidak valid.": "Invalid time.",
+      "Catatan sudah berubah. Segarkan tabel.": "This entry has changed. Refresh the table.",
+      "Jam tindakan mendahului sesi aktif.": "This time is earlier than the active session's start.",
+      "Kolom sesi hari ini sudah penuh.": "All session slots for today are used.",
+      "Undo sudah berakhir.": "The undo period has ended.",
+      "Catatan sudah berubah. Undo tidak diterapkan.": "The entry has changed and cannot be undone.",
+      "Perangkat ini belum disetujui.": "This device has not been approved.",
+      "Akun tidak ditemukan.": "Account not found.",
+      "Layanan tidak tersedia. Coba lagi.": "The service is unavailable. Try again."
+    };
+
     let language = 'id';
 
     function t(message, values = {}) {
@@ -1335,9 +1405,9 @@
       try { language = localStorage.getItem('tokyo_tracker_language') === 'en' ? 'en' : 'id'; } catch (_) {}
       const texts = Array.from(document.querySelectorAll('[data-copy]'), node => [node, node.textContent]);
       const attributes = [];
-      for (const attr of ['title','placeholder']) {
+      for (const attr of ['title', 'placeholder']) {
         for (const node of document.querySelectorAll('[data-copy-' + attr + ']')) {
-          attributes.push([node,attr,node.getAttribute(attr)]);
+          attributes.push([node, attr, node.getAttribute(attr)]);
         }
       }
       const apply = () => {
@@ -1360,7 +1430,7 @@
         apply();
         renderAll();
         if (/^🟢 (Terhubung ke database|Connected to the database) /.test(message)) {
-          status.textContent = t('🟢 Terhubung ke database ({time} JST)', {time:getTokyoNowParts().shortTimeStr});
+          status.textContent = t('🟢 Terhubung ke database ({time} JST)', { time: getTokyoNowParts().shortTimeStr });
         } else if (Object.hasOwn(translations, source)) {
           status.textContent = t(source);
         }
@@ -1368,7 +1438,57 @@
     }
 
     // =========================================================
-    // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+    // PINCH-TO-ZOOM KHUSUS SKALA TEKS (HALAMAN TETAP 1 LAYAR)
+    // =========================================================
+    const FONT_SCALE_KEY = 'tokyo_tracker_font_scale_v1';
+    let uiFontScale = 1;
+
+    function applyFontScale(scale) {
+      uiFontScale = Math.min(1.4, Math.max(0.82, Math.round(scale * 100) / 100));
+      document.documentElement.style.setProperty('--ui-font-scale', String(uiFontScale));
+      try { localStorage.setItem(FONT_SCALE_KEY, String(uiFontScale)); } catch (_) {}
+    }
+
+    function setupPinchFontZoom() {
+      try {
+        const saved = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+        if (Number.isFinite(saved)) applyFontScale(saved);
+      } catch (_) {}
+
+      let startDist = 0;
+      let startScale = uiFontScale;
+
+      document.addEventListener('touchstart', event => {
+        if (!document.body.classList.contains('time-home')) return;
+        if (event.touches.length === 2) {
+          startDist = Math.hypot(
+            event.touches[0].clientX - event.touches[1].clientX,
+            event.touches[0].clientY - event.touches[1].clientY
+          );
+          startScale = uiFontScale;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchmove', event => {
+        if (!document.body.classList.contains('time-home')) return;
+        if (event.touches.length === 2 && startDist > 0) {
+          if (event.cancelable) event.preventDefault();
+          const currentDist = Math.hypot(
+            event.touches[0].clientX - event.touches[1].clientX,
+            event.touches[0].clientY - event.touches[1].clientY
+          );
+          const ratio = currentDist / startDist;
+          applyFontScale(startScale * ratio);
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchend', event => {
+        if (event.touches.length < 2) startDist = 0;
+      }, { passive: true });
+    }
+
+    // =========================================================
+    // KONFIGURASI DATABASE & KONSTANTA
     // =========================================================
     const TIMELOG_API = 'https://sdagemomrckgxkuorhxl.supabase.co/rest/v1/rpc/timelog_dispatch';
     const TIMELOG_PUBLIC_KEY = 'sb_publishable_FXZjXh0l0vJGM4YCUkFxlQ_xA5HXUD-';
@@ -1396,9 +1516,6 @@
       'Kerja 3 Mulai', 'Kerja 3 Selesai', 'Kerja 4 Mulai', 'Kerja 4 Selesai'
     ];
 
-    // =========================================================
-    // 1. ZONA WAKTU TOKYO (JST) & DETEKSI INFO PERANGKAT/BROWSER
-    // =========================================================
     function getTokyoNowParts(dateObj = new Date()) {
       const dateStr = new Intl.DateTimeFormat('en-CA', {
         timeZone: TOKYO_TZ,
@@ -1425,16 +1542,9 @@
         year: 'numeric'
       }).format(dateObj);
 
-      return {
-        dateKey: dateStr,
-        timeStr,
-        shortTimeStr,
-        fullDateLabel,
-        timestamp: dateObj.getTime()
-      };
+      return { dateKey: dateStr, timeStr, shortTimeStr, fullDateLabel, timestamp: dateObj.getTime() };
     }
 
-    // Info OS, Browser, dan Hardware Hash (Hanya sebagai informasi & jembatan identitas, bukan pengunci browser)
     function detectDeviceAndBrowserInfo() {
       const ua = navigator.userAgent || '';
       let osName = 'Unknown OS';
@@ -1510,13 +1620,13 @@
     }
 
     // =========================================================
-    // 2. STATE APLIKASI & KOMUNIKASI KE APPS SCRIPT
+    // STATE APLIKASI & API
     // =========================================================
     let appState = {
-      status: 'LOADING', // LOADING | UNREGISTERED | PENDING_APPROVAL | AUTHORIZED
+      status: 'LOADING',
       users: [],
       pendingRequest: null,
-      context: null // { user, activeSession, rows25, devices, pendingApprovals }
+      context: null
     };
 
     let pollTimer = null;
@@ -1533,8 +1643,8 @@
       try {
         response = await fetch(TIMELOG_API, {
           method: 'POST',
-          headers: {apikey: TIMELOG_PUBLIC_KEY, 'Content-Type': 'application/json'},
-          body: JSON.stringify({payload})
+          headers: { apikey: TIMELOG_PUBLIC_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload })
         });
       } catch (_) {
         throw new Error(t('Gagal terhubung ke server'));
@@ -1552,7 +1662,7 @@
         const res = await callTimelogApi('bootstrap');
         if (version !== refreshVersion) return;
         applyServerResponse(res);
-        setSyncStatus('ok', t('🟢 Terhubung ke database ({time} JST)', {time:getTokyoNowParts().shortTimeStr}));
+        setSyncStatus('ok', t('🟢 Terhubung ke database ({time} JST)', { time: getTokyoNowParts().shortTimeStr }));
         if (manual) showToast(t('Data berhasil disegarkan'));
       } catch (err) {
         if (version !== refreshVersion) return;
@@ -1582,9 +1692,6 @@
       renderAll();
     }
 
-    // Polling ringan:
-    // - Jika PENDING_APPROVAL: cek tiap 5 detik apakah perangkat lama sudah menekan Konfirmasi/Tolak
-    // - Jika AUTHORIZED: cek tiap 20 detik apakah ada permintaan perangkat baru masuk atau perangkat ini di-logout dari jauh
     function managePolling() {
       clearInterval(pollTimer);
       if (appState.status === 'PENDING_APPROVAL') {
@@ -1595,7 +1702,7 @@
     }
 
     // =========================================================
-    // 3. PENDAFTARAN, PERSETUJUAN PERANGKAT BARU, & LOGOUT PERANGKAT
+    // PENDAFTARAN & PERANGKAT
     // =========================================================
     async function registerNewUser() {
       const name = document.getElementById('newUserNameInput').value.trim();
@@ -1611,7 +1718,7 @@
         document.getElementById('newDeviceLabelInput').value = '';
         applyServerResponse(res);
         setSyncStatus('ok', t('🟢 Pendaftaran berhasil'));
-        showToast(t('Selamat datang, {name}!', {name:res.context.user.name}));
+        showToast(t('Selamat datang, {name}!', { name: res.context.user.name }));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1624,7 +1731,7 @@
         const res = await callTimelogApi('requestDeviceLink', { targetUserId });
         applyServerResponse(res);
         setSyncStatus('ok', t('🟢 Permintaan terkirim ke perangkat lama'));
-        showToast(t('Permintaan konfirmasi dikirim ke perangkat milik {name}', {name:targetUserName}));
+        showToast(t('Permintaan konfirmasi dikirim ke perangkat milik {name}', { name: targetUserName }));
       } catch (err) {
         setSyncStatus('err', `🔴 ${err.message}`);
         showToast(err.message);
@@ -1697,24 +1804,27 @@
     }
 
     // =========================================================
-    // 4. INPUT TOMBOL WAKTU DAN UNDO
+    // INPUT TOMBOL WAKTU & UNDO PER PANEL (DENGAN JEDA ANTI-SALAH KETUK)
     // =========================================================
     const UNDO_WINDOW_MS = 5000;
+    const UNDO_APPEAR_DELAY_MS = 450;
     const TOUCH_HOLD_MS = 180;
     let timeActionPending = false;
     let refreshVersion = 0;
     let undoId = null;
+    let undoPanelType = null;
+    let undoDelayTimer = null;
+    let undoExpireTimer = null;
 
     function createActionId() {
       const bytes = crypto.getRandomValues(new Uint8Array(16));
       bytes[6] = (bytes[6] & 15) | 64;
       bytes[8] = (bytes[8] & 63) | 128;
       const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-      return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+      return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
     }
 
     function setupTimeButtons() {
-      // A touch can still produce a mouse-style click after the save finishes.
       let suppressTouchClick = false;
       for (const button of document.querySelectorAll('[data-guard-action]')) {
         const [verb, type] = button.dataset.guardAction.split('-');
@@ -1726,7 +1836,7 @@
         };
         const activate = () => {
           if (button.disabled) return;
-          saveTime(verb === 'start' ? 'startSession' : 'stopSession', {type});
+          saveTime(verb === 'start' ? 'startSession' : 'stopSession', { type });
         };
         button.addEventListener('pointerdown', event => {
           if (event.pointerType === 'mouse' || event.pointerType === 'pen') suppressTouchClick = false;
@@ -1741,7 +1851,7 @@
             cancelHold();
             activate();
           }, TOUCH_HOLD_MS);
-        }, {passive:true});
+        }, { passive: true });
         button.addEventListener('touchmove', event => {
           if (!origin) return;
           const finger = event.touches[0];
@@ -1749,12 +1859,12 @@
               Math.hypot(finger.clientX - origin.clientX, finger.clientY - origin.clientY) > 8) {
             cancelHold();
           }
-        }, {passive:true});
+        }, { passive: true });
         button.addEventListener('touchend', event => {
           if (origin && event.cancelable) event.preventDefault();
           origin = null;
           cancelHold();
-        }, {passive:false});
+        }, { passive: false });
         button.addEventListener('touchcancel', () => {
           origin = null;
           cancelHold();
@@ -1764,33 +1874,63 @@
         });
         button.addEventListener('click', event => {
           if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
-          // Keyboard and assistive activations do not have a click count.
           if (suppressTouchClick && event.detail !== 0) return;
           activate();
         });
       }
     }
 
+    function getPanelUndoOverlay(type) {
+      if (type === 'otw') return document.getElementById('undoOverlayOtw');
+      if (type === 'rehat') return document.getElementById('undoOverlayRehat');
+      if (type === 'kerja') return document.getElementById('undoOverlayKerja');
+      return null;
+    }
+
+    function showPanelUndo(type) {
+      clearTimeout(undoDelayTimer);
+      clearTimeout(undoExpireTimer);
+      document.querySelectorAll('.panel-undo-overlay').forEach(el => el.classList.remove('visible'));
+      undoPanelType = type;
+      const overlay = getPanelUndoOverlay(type);
+      if (!overlay) return;
+
+      // Jeda singkat agar tidak tertekan oleh ketukan pertama
+      undoDelayTimer = setTimeout(() => {
+        if (!undoId || undoPanelType !== type) return;
+        overlay.classList.add('visible');
+        undoExpireTimer = setTimeout(dismissUndo, UNDO_WINDOW_MS);
+      }, UNDO_APPEAR_DELAY_MS);
+    }
+
     async function saveTime(action, args) {
-      if (timeActionPending || !['LOADING','AUTHORIZED'].includes(appState.status)) return;
+      if (timeActionPending || !['LOADING', 'AUTHORIZED'].includes(appState.status)) return;
+      dismissUndo();
       timeActionPending = true;
       refreshVersion++;
       setSyncStatus('busy', t('Menyimpan ke database…'));
       try {
         const response = await callTimelogApi(action, {
-          ...args, actionId:createActionId(), pressedAt:Date.now()
+          ...args, actionId: createActionId(), pressedAt: Date.now()
         });
         applyServerResponse(response);
         undoId = response.undoId || null;
         setSyncStatus('ok', t('Terhubung ke database'));
         const message = action === 'editTimeManual' && args.value === '-' ? 'Jam dihapus.'
           : action === 'editTime' || action === 'editTimeManual' ? 'Jam disimpan.' : 'Waktu tercatat.';
-        showToast(t(message), Boolean(undoId));
-        return { ok:true };
+
+        const isPanelAction = (action === 'startSession' || action === 'stopSession') && args.type;
+        if (undoId && isPanelAction) {
+          showPanelUndo(args.type);
+          showToast(t(message), false);
+        } else {
+          showToast(t(message), Boolean(undoId));
+        }
+        return { ok: true };
       } catch (err) {
         setSyncStatus('err', err.message);
         showToast(err.message);
-        return { ok:false, error:err.message };
+        return { ok: false, error: err.message };
       } finally {
         timeActionPending = false;
         if (appState.status === 'LOADING') refreshFromServer();
@@ -1804,7 +1944,7 @@
       timeActionPending = true;
       refreshVersion++;
       try {
-        applyServerResponse(await callTimelogApi('undoTime', {undoId:id}));
+        applyServerResponse(await callTimelogApi('undoTime', { undoId: id }));
         showToast(t('Perubahan dibatalkan.'));
       } catch (err) {
         showToast(err.message);
@@ -1813,6 +1953,9 @@
       }
     }
 
+    // =========================================================
+    // LOG TABEL & EDIT MANUAL
+    // =========================================================
     let manualLogMode = false;
 
     function renderLogTable(rows) {
@@ -1830,9 +1973,9 @@
       const hasTime = value => Boolean(value && value !== '-');
       const pairs = [];
       for (let col = 1; col < TABLE_HEADERS.length; col += 2) {
-        if (rows.some(row => hasTime(row[col]) || hasTime(row[col+1]))) pairs.push(col);
+        if (rows.some(row => hasTime(row[col]) || hasTime(row[col + 1]))) pairs.push(col);
       }
-      const filledRows = rows.filter(row => pairs.some(col => hasTime(row[col]) || hasTime(row[col+1])));
+      const filledRows = rows.filter(row => pairs.some(col => hasTime(row[col]) || hasTime(row[col + 1])));
       document.getElementById('dbEmpty').hidden = filledRows.length > 0;
       document.getElementById('dbTable').hidden = filledRows.length === 0;
       document.getElementById('dbTableHead').innerHTML =
@@ -1850,10 +1993,10 @@
         date.className = 'col-date';
         date.textContent = row[0];
         for (const col of pairs) {
-          for (const index of [col,col+1]) {
+          for (const index of [col, col + 1]) {
             const td = tr.insertCell();
             const value = row[index];
-            const other = row[index === col ? col+1 : col];
+            const other = row[index === col ? col + 1 : col];
             td.textContent = hasTime(value) ? value : '—';
             if (hasTime(value) === hasTime(other)) continue;
             td.classList.add('time-incomplete');
@@ -1863,7 +2006,7 @@
             edit.className = 'time-edit';
             edit.textContent = t('Isi jam');
             edit.setAttribute('aria-label', tableHeading(index) + ' ' + row[0]);
-            edit.onclick = () => openTimeEditor(row[0],index,other);
+            edit.onclick = () => openTimeEditor(row[0], index, other);
             td.replaceChildren(edit);
           }
         }
@@ -1907,7 +2050,7 @@
           button.setAttribute('aria-label', tableHeading(index) + ' · ' + button.textContent);
           const save = async newValue => {
             const result = await saveTime('editTimeManual', {
-              dateKey:day, column:index, expected:value, expectedOther:other, value:newValue
+              dateKey: day, column: index, expected: value, expectedOther: other, value: newValue
             });
             if (result?.ok && manualLogMode && date.value === day && body.querySelector('.manual-cell-form')) {
               renderManualLog(appState.context?.rows25 || [], true);
@@ -1967,7 +2110,7 @@
       function cancelEdit() {
         close();
         renderManualLog(appState.context?.rows25 || [], true);
-        document.querySelector('#manualLogBody [data-log-column="' + index + '"]')?.focus({preventScroll:true});
+        document.querySelector('#manualLogBody [data-log-column="' + index + '"]')?.focus({ preventScroll: true });
       }
       cancel.onclick = cancelEdit;
       form.onkeydown = event => {
@@ -1989,7 +2132,7 @@
         try {
           const result = await save(value);
           if (result?.ok && document.getElementById('manualLogDate').value === day) {
-            document.querySelector('#manualLogBody [data-log-column="' + index + '"]')?.focus({preventScroll:true});
+            document.querySelector('#manualLogBody [data-log-column="' + index + '"]')?.focus({ preventScroll: true });
           }
         } finally {
           [input, apply, cancel].forEach(control => control.disabled = false);
@@ -1997,7 +2140,7 @@
       };
       form.append(input, apply, cancel);
       cell.replaceChildren(form);
-      input.focus({preventScroll:true});
+      input.focus({ preventScroll: true });
       input.select();
       return close;
     }
@@ -2019,7 +2162,7 @@
         controls.forEach(control => control.disabled = true);
         form.setAttribute('aria-busy', 'true');
         try {
-          const result = await saveTime('editTime',{dateKey,column,expected,value:input.value});
+          const result = await saveTime('editTime', { dateKey, column, expected, value: input.value });
           if (result?.ok) dialog.close();
           else {
             error.textContent = result?.error || t('Gagal menyimpan jam. Coba lagi.');
@@ -2047,27 +2190,21 @@
       for (let i = 0; i < MAX_REHAT; i++) {
         const s = todayRow[1 + i * 2];
         const e = todayRow[2 + i * 2];
-        if ((s && s !== '-') || (e && e !== '-')) {
-          rehat.push({ index: i, startTime: s || '-', endTime: e || '-' });
-        }
+        if ((s && s !== '-') || (e && e !== '-')) rehat.push({ index: i, startTime: s || '-', endTime: e || '-' });
       }
 
       const otw = [];
       for (let i = 0; i < MAX_OTW; i++) {
         const s = todayRow[9 + i * 2];
         const e = todayRow[10 + i * 2];
-        if ((s && s !== '-') || (e && e !== '-')) {
-          otw.push({ index: i, startTime: s || '-', endTime: e || '-' });
-        }
+        if ((s && s !== '-') || (e && e !== '-')) otw.push({ index: i, startTime: s || '-', endTime: e || '-' });
       }
 
       const kerja = [];
       for (let i = 0; i < MAX_KERJA; i++) {
         const s = todayRow[25 + i * 2];
         const e = todayRow[26 + i * 2];
-        if ((s && s !== '-') || (e && e !== '-')) {
-          kerja.push({ index: i, startTime: s || '-', endTime: e || '-' });
-        }
+        if ((s && s !== '-') || (e && e !== '-')) kerja.push({ index: i, startTime: s || '-', endTime: e || '-' });
       }
 
       return { rehat, otw, kerja };
@@ -2077,7 +2214,7 @@
       if (!appState.context) return;
       const rows = appState.context.rows25 || [];
       const tsvLines = [
-        TABLE_HEADERS.map((header,index) => tableHeading(index)).join('\t'),
+        TABLE_HEADERS.map((header, index) => tableHeading(index)).join('\t'),
         ...rows.map(r => r.join('\t'))
       ];
       navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
@@ -2089,7 +2226,7 @@
       if (!appState.context) return;
       const rows = appState.context.rows25 || [];
       const csvLines = [
-        TABLE_HEADERS.map((header,index) => tableHeading(index)).join(','),
+        TABLE_HEADERS.map((header, index) => tableHeading(index)).join(','),
         ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
       ];
       const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2105,7 +2242,7 @@
     }
 
     // =========================================================
-    // 7. RENDER ANTARMUKA
+    // RENDER ANTARMUKA
     // =========================================================
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -2115,7 +2252,11 @@
 
     function dismissUndo() {
       undoId = null;
+      undoPanelType = null;
+      clearTimeout(undoDelayTimer);
+      clearTimeout(undoExpireTimer);
       clearTimeout(window._toastTimer);
+      document.querySelectorAll('.panel-undo-overlay').forEach(el => el.classList.remove('visible'));
       document.getElementById('btnUndo').style.display = 'none';
       document.getElementById('toast').classList.remove('show');
     }
@@ -2124,17 +2265,23 @@
       const el = document.getElementById('toast');
       const undoButton = document.getElementById('btnUndo');
       const showUndo = withUndo && Boolean(undoId);
-      if (!showUndo) undoId = null;
+      if (!showUndo && !undoPanelType) undoId = null;
       document.getElementById('toastMsg').textContent = msg;
       undoButton.style.display = showUndo ? 'inline-flex' : 'none';
       el.classList.add('show');
 
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(dismissUndo, showUndo ? UNDO_WINDOW_MS : 2600);
+      window._toastTimer = setTimeout(() => {
+        if (showUndo) dismissUndo();
+        else el.classList.remove('show');
+      }, showUndo ? UNDO_WINDOW_MS : 2400);
     }
 
     function dismissUndoOutside(event) {
-      if (undoId && !document.getElementById('btnUndo').contains(event.target)) dismissUndo();
+      if (!undoId) return;
+      if (document.getElementById('btnUndo').contains(event.target)) return;
+      if (event.target.closest('.panel-undo-overlay')) return;
+      dismissUndo();
     }
 
     function updateClock() {
@@ -2143,7 +2290,6 @@
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
     }
 
-    // Older entries have a date and time but no record of the order buttons were pressed.
     function latestStopFromHistory(rows) {
       let newest = null;
       let newestKey = '';
@@ -2155,7 +2301,7 @@
           if (key < newestKey) continue;
           newestKey = key;
           const type = column < 9 ? 'rehat' : column < 25 ? 'otw' : 'kerja';
-          newest = {type, dateKey:row[0], startTime:row[column] === '-' ? null : row[column], stopTime};
+          newest = { type, dateKey: row[0], startTime: row[column] === '-' ? null : row[column], stopTime };
         }
       }
       return newest;
@@ -2165,7 +2311,7 @@
       const active = context.activeSession || context.activeWorkSession;
       const recent = active ? null : context.latestStop || latestStopFromHistory(context.rows25 || []);
       const today = getTokyoNowParts().dateKey;
-      const panels = [['otw','Otw'], ['rehat','Rehat'], ['kerja','Kerja']];
+      const panels = [['otw', 'Otw'], ['rehat', 'Rehat'], ['kerja', 'Kerja']];
       for (const [type, suffix] of panels) {
         const box = document.getElementById('box' + suffix);
         const info = document.getElementById('info' + suffix);
@@ -2183,7 +2329,7 @@
           status.textContent = t('Terakhir tercatat');
         }
         const entry = isActive ? active : recent;
-        const values = [['Mulai',entry.startTime],['Selesai',isRecent ? entry.stopTime : null]];
+        const values = [['Mulai', entry.startTime], ['Selesai', isRecent ? entry.stopTime : null]];
         info.replaceChildren();
         for (const [label, value] of values) {
           if (!value) continue;
@@ -2201,15 +2347,6 @@
       }
     }
 
-    function updateHomeFit() {
-      const body = document.body;
-      const root = document.documentElement;
-      const height = window.visualViewport?.height ?? root.clientHeight;
-      // Preserve access to controls if the user zooms or opens an extra panel.
-      const fits = body.classList.contains('time-home') && body.scrollHeight <= height + 1;
-      body.classList.toggle('time-home-fitted', fits);
-    }
-
     function renderTimeRoute() {
       const authorized = appState.status === 'AUTHORIZED' && Boolean(appState.context);
       const showLog = authorized && location.hash === '#log';
@@ -2218,16 +2355,15 @@
       document.getElementById('timeLogView').hidden = !showLog;
       if (!showLog) manualLogMode = false;
       document.body.classList.toggle('time-home', !showLog && (authorized || appState.status === 'LOADING'));
-      updateHomeFit();
     }
 
     function setupTimeRoute() {
       const navigate = (hash, focusId) => {
         const method = hash ? 'pushState' : 'replaceState';
-        history[method](hash ? {fromTimerHome:true} : null, '', location.pathname + location.search + hash);
+        history[method](hash ? { fromTimerHome: true } : null, '', location.pathname + location.search + hash);
         renderAll();
         window.scrollTo(0, 0);
-        document.getElementById(focusId).focus({preventScroll:true});
+        document.getElementById(focusId).focus({ preventScroll: true });
       };
       document.getElementById('openTimeLog').onclick = () => navigate('#log', 'timeLogTitle');
       document.getElementById('backToTimers').onclick = () => {
@@ -2243,9 +2379,6 @@
       };
       editDate.oninput = () => renderLogTable(appState.context?.rows25 || []);
       window.addEventListener('popstate', renderAll);
-      window.addEventListener('resize', updateHomeFit);
-      window.visualViewport?.addEventListener('resize', updateHomeFit);
-      new ResizeObserver(updateHomeFit).observe(document.querySelector('.app-container'));
     }
 
     function renderAll() {
@@ -2265,7 +2398,6 @@
         onboardingSec.style.display = 'none';
         mainArea.style.display = 'flex';
 
-        // Render Banner Persetujuan Perangkat Baru (Jika ada permintaan masuk)
         if (ctx.pendingApprovals && ctx.pendingApprovals.length > 0) {
           approvalBanner.style.display = 'flex';
           document.getElementById('approvalList').innerHTML = ctx.pendingApprovals.map(req => {
@@ -2273,7 +2405,7 @@
             return `
               <div class="approval-item">
                 <div class="approval-meta">
-                  ${t('Perangkat baru {device} meminta masuk sebagai {name}.', {device:'<strong>'+escapeHtml(req.newDeviceInfo)+' (#'+reqTok+')</strong>',name:'<strong>'+escapeHtml(ctx.user.name)+'</strong>'})}<br>
+                  ${t('Perangkat baru {device} meminta masuk sebagai {name}.', { device: '<strong>' + escapeHtml(req.newDeviceInfo) + ' (#' + reqTok + ')</strong>', name: '<strong>' + escapeHtml(ctx.user.name) + '</strong>' })}<br>
                   <span style="color:#64748b;">${t("Diminta pada:")} ${escapeHtml(req.requestedAt)}</span>
                 </div>
                 <div class="btn-group">
@@ -2287,7 +2419,6 @@
           approvalBanner.style.display = 'none';
         }
 
-        // Render Daftar Perangkat Terdaftar (Untuk Menu Logout Perangkat Tertentu)
         const devContainer = document.getElementById('devicesListContainer');
         devContainer.innerHTML = (ctx.devices || []).map(d => {
           const dTok = String(d.deviceToken || '').slice(-4).toUpperCase();
@@ -2312,7 +2443,6 @@
           button.onclick = () => renameSpecificDevice(device.deviceToken, device.customLabel);
         });
 
-        // Render Status OTW, Rehat & Kerja
         document.getElementById('dbUserBadge').textContent = ctx.user.name;
 
         const { rehat, otw, kerja } = parseTodaySessionsFromContext();
@@ -2369,9 +2499,9 @@
         workStatus.textContent = work ? t('Sedang bekerja') : kerjaFull ? t('Maksimal (4/4)') : t('Standby');
         document.getElementById('btnStartKerja').disabled = Boolean(work) || kerjaFull;
         renderActivityPoints(ctx, {
-          otw:otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh (8 sesi)' : 'Siap mencatat waktu OTW',
-          rehat:rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh (4 sesi)' : 'Siap mencatat waktu Rehat',
-          kerja:kerjaFull ? 'Kuota Kerja hari ini penuh (4 sesi)' : 'Siap mencatat waktu kerja'
+          otw: otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh (8 sesi)' : 'Siap mencatat waktu OTW',
+          rehat: rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh (4 sesi)' : 'Siap mencatat waktu Rehat',
+          kerja: kerjaFull ? 'Kuota Kerja hari ini penuh (4 sesi)' : 'Siap mencatat waktu kerja'
         });
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
         if (location.hash === '#log') renderLogTable(ctx.rows25 || []);
@@ -2384,9 +2514,9 @@
         document.getElementById('onboardingPendingView').style.display = 'flex';
 
         const targetName = (appState.pendingRequest && appState.pendingRequest.targetUserName) || t('Pengguna');
-        document.getElementById('pendingTitleText').textContent = t('Menunggu Konfirmasi dari Perangkat Milik {name}', {name:targetName});
+        document.getElementById('pendingTitleText').textContent = t('Menunggu Konfirmasi dari Perangkat Milik {name}', { name: targetName });
         document.getElementById('pendingDescText').innerHTML =
-          t('Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.', {name:'<strong>'+escapeHtml(targetName)+'</strong>', approve:'<strong>'+t('Konfirmasi')+'</strong>'});
+          t('Permintaan masuk telah dikirim. Buka halaman web ini di perangkat lama milik {name} lalu tekan {approve}.', { name: '<strong>' + escapeHtml(targetName) + '</strong>', approve: '<strong>' + t('Konfirmasi') + '</strong>' });
 
       } else if (appState.status === 'UNREGISTERED') {
         btnDevices.style.display = 'none';
@@ -2426,6 +2556,7 @@
 
     // Inisialisasi
     initializeLanguage();
+    setupPinchFontZoom();
     setupTimeButtons();
     setupTimeRoute();
     document.addEventListener('pointerdown', dismissUndoOutside, true);
