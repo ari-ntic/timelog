@@ -959,7 +959,7 @@
     .manual-slots th, .manual-slots td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #e2e8f0; }
     .manual-slots thead th { background: #f8fafc; color: #334155; font-weight: 800; font-size: 0.8rem; }
     .manual-slots tbody tr:nth-child(even) { background: #f8fafc; }
-    .manual-activity-select { width: 100%; min-width: 0; padding: 4px 2px; font: inherit; color: inherit; }
+    .manual-slots th.manual-group { width: auto; text-align: left; padding-inline: 10px; color: #334155; background: #eaf0f7; }
     .manual-slots tbody tr:last-child > * { border-bottom: 0; }
     .manual-slots th:first-child { width: 24%; text-align: center; padding-inline: 6px; font-size: 0.82rem; color: #1e293b; overflow-wrap: anywhere; }
     .manual-cell, .manual-cell-form { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
@@ -1354,7 +1354,7 @@
       "✏️ Ubah Label": "✏️ Rename",
       "🚪 Logout Perangkat Ini": "🚪 Sign out device",
       "Tanggal": "Date",
-      "Jenis kegiatan": "Activity type",
+      "Tambah set": "Add set",
       "Rehat": "Break",
       "OTW": "Travel",
       "Kerja": "Work",
@@ -1990,7 +1990,32 @@
     // LOG TABEL & EDIT MANUAL
     // =========================================================
     let manualLogMode = false;
-    let manualLogActivity = '';
+    const logActivities = ['otw', 'rehat', 'kerja'];
+    const logActivityLabels = { otw: 'OTW', rehat: 'Rehat', kerja: 'Kerja' };
+
+    function logTimeLabel(index, activity = sessionTypeAt(index)) {
+      return t(logActivityLabels[activity]) + ' ' + t(index % 2 ? 'Mulai' : 'Selesai');
+    }
+
+    function hasLogTime(value) { return Boolean(value && value !== '-'); }
+
+    function groupLogSlots(values) {
+      const groups = logActivities.map(activity => ({ activity, filled: [], next: undefined }));
+      const width = Math.max(legacyHeaderCount, values.length);
+      for (let column = 1; column < width; column += 2) {
+        const group = groups.find(group => group.activity === sessionTypeAt(column));
+        if (hasLogTime(values[column]) || hasLogTime(values[column + 1])) {
+          group.filled.push(column);
+        } else if (group.next === undefined) {
+          group.next = column;
+        }
+      }
+      const firstTime = column => hasLogTime(values[column]) ? values[column] : values[column + 1];
+      for (const group of groups) {
+        group.filled.sort((a, b) => firstTime(a).localeCompare(firstTime(b)) || a - b);
+      }
+      return groups;
+    }
 
     function renderLogTable(rows) {
       const toggle = document.getElementById('toggleManualLog');
@@ -2004,61 +2029,48 @@
         renderManualLog(rows);
         return;
       }
-      const hasTime = value => Boolean(value && value !== '-');
-      const pairs = [];
-      for (let col = 1; col < TABLE_HEADERS.length; col += 2) {
-        if (rows.some(row => hasTime(row[col]) || hasTime(row[col + 1]))) pairs.push(col);
-      }
-      const filledRows = sortTimeRows(rows.filter(row => pairs.some(col => hasTime(row[col]) || hasTime(row[col + 1]))));
+      const groupedRows = sortTimeRows(rows).map(row => ({ row, groups: groupLogSlots(row) }));
+      const widths = logActivities.map((_, i) =>
+        groupedRows.reduce((max, entry) => Math.max(max, entry.groups[i].filled.length), 0));
+      const filledRows = groupedRows.filter(entry => entry.groups.some(group => group.filled.length));
       document.getElementById('dbEmpty').hidden = filledRows.length > 0;
       document.getElementById('dbTable').hidden = filledRows.length === 0;
       document.getElementById('dbTableHead').innerHTML =
-        '<tr><th class="col-date" scope="col" rowspan="2">' + t('Tanggal') + '</th>' + pairs.map(col => {
-          const style = 'th-' + sessionTypeAt(col);
-          return '<th class="' + style + '" scope="colgroup" colspan="2">' +
-            tableHeading(col, false) + '</th>';
-        }).join('') + '</tr><tr>' +
-        pairs.map(() => '<th scope="col">' + t('Mulai') + '</th><th scope="col">' + t('Selesai') + '</th>').join('') + '</tr>';
+        '<tr><th class="col-date" scope="col" rowspan="2">' + t('Tanggal') + '</th>' +
+        logActivities.map((activity, i) => widths[i]
+          ? '<th class="th-' + activity + '" scope="colgroup" colspan="' + widths[i] * 2 + '">' +
+            t(logActivityLabels[activity]) + '</th>' : '').join('') + '</tr><tr>' +
+        widths.map(width => ('<th scope="col">' + t('Mulai') + '</th><th scope="col">' + t('Selesai') + '</th>').repeat(width)).join('') + '</tr>';
       const tbody = document.getElementById('dbTableBody');
       tbody.replaceChildren();
-      for (const row of filledRows) {
+      for (const { row, groups } of filledRows) {
         const tr = tbody.insertRow();
         const date = tr.insertCell();
         date.className = 'col-date';
         date.textContent = row[0];
-        for (const col of pairs) {
-          for (const index of [col, col + 1]) {
-            const td = tr.insertCell();
-            const value = row[index];
-            const other = row[index === col ? col + 1 : col];
-            td.textContent = hasTime(value) ? value : '—';
-            if (hasTime(value) === hasTime(other)) continue;
-            td.classList.add('time-incomplete');
-            if (hasTime(value)) continue;
-            const edit = document.createElement('button');
-            edit.type = 'button';
-            edit.className = 'time-edit';
-            edit.textContent = t('Isi jam');
-            edit.setAttribute('aria-label', tableHeading(index) + ' ' + row[0]);
-            edit.onclick = () => openTimeEditor(row[0], index, other);
-            td.replaceChildren(edit);
+        groups.forEach(({activity, filled}, groupIndex) => {
+          for (let slot = 0; slot < widths[groupIndex]; slot++) {
+            const column = filled[slot];
+            for (let side = 0; side < 2; side++) {
+              const td = tr.insertCell();
+              const index = column + side;
+              const value = row[index];
+              const other = row[column + 1 - side];
+              td.textContent = hasLogTime(value) ? value : '—';
+              if (hasLogTime(value) === hasLogTime(other)) continue;
+              td.classList.add('time-incomplete');
+              if (hasLogTime(value)) continue;
+              const edit = document.createElement('button');
+              edit.type = 'button';
+              edit.className = 'time-edit';
+              edit.textContent = t('Isi jam');
+              edit.setAttribute('aria-label', logTimeLabel(index, activity) + ' ' + row[0]);
+              edit.onclick = () => openTimeEditor(row[0], index, other);
+              td.replaceChildren(edit);
+            }
           }
-        }
+        });
       }
-    }
-
-    function getManualLogSlots(values) {
-      const filled = [];
-      const nextByActivity = new Map();
-      for (let column = 1; column < Math.max(legacyHeaderCount, values.length); column += 2) {
-        if ([values[column], values[column + 1]].some(value => value && value !== '-')) {
-          filled.push(column);
-          continue;
-        }
-        const activity = TABLE_HEADERS[column].split(' ')[0];
-        if (!nextByActivity.has(activity)) nextByActivity.set(activity, column);
-      }
-      return { filled, nextByActivity };
     }
 
     function renderManualLog(rows, force = false) {
@@ -2076,92 +2088,81 @@
       }
       const day = date.value;
       const values = rows.find(row => row[0] === day) || [];
-      const { filled, nextByActivity } = getManualLogSlots(values);
-      const activity = nextByActivity.has(manualLogActivity) ? manualLogActivity : nextByActivity.keys().next().value;
-      const next = nextByActivity.get(activity);
-      const columns = next === undefined ? filled : [...filled, next];
+      const width = Math.max(legacyHeaderCount, values.length);
       let closeEditor = null;
-      for (const column of columns) {
-        const tr = body.insertRow();
-        const label = document.createElement('th');
-        label.scope = 'row';
-        if (column === next) {
-          const select = document.createElement('select');
-          select.className = 'manual-activity-select';
-          select.setAttribute('aria-label', t('Jenis kegiatan'));
-          for (const [name, slot] of nextByActivity) {
-            const option = document.createElement('option');
-            option.value = name;
-            option.textContent = tableHeading(slot, false);
-            select.append(option);
-          }
-          select.value = activity;
-          select.onchange = () => {
-            manualLogActivity = select.value;
-            renderManualLog(rows, true);
-            body.querySelector('.manual-activity-select')?.focus({ preventScroll: true });
-          };
-          label.append(select);
-        } else {
-          label.textContent = tableHeading(column, false);
-        }
-        tr.append(label);
-        for (const index of [column, column + 1]) {
-          const value = values[index] || '-';
-          const other = values[index === column ? column + 1 : column] || '-';
-          const cell = tr.insertCell();
-          const actions = document.createElement('div');
-          actions.className = 'manual-cell';
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'time-edit';
-          if (value !== '-') button.dataset.filled = '';
-          button.dataset.logColumn = index;
-          button.textContent = value === '-' ? t('Isi jam') : value;
-          button.setAttribute('aria-label', tableHeading(index) + ' · ' + button.textContent);
-          const save = async newValue => {
-            const result = await saveTime('editTimeManual', {
-              dateKey: day, column: index, expected: value, expectedOther: other, value: newValue
-            });
-            if (result?.ok && column === next) manualLogActivity = activity;
-            if (result?.ok && manualLogMode && date.value === day && body.querySelector('.manual-cell-form')) {
-              renderManualLog(appState.context?.rows25 || [], true);
-            }
-            return result;
-          };
-          actions.append(button);
-          if (value !== '-') {
-            const clear = makeManualIcon('×', 'Hapus jam', index);
-            clear.classList.add('manual-clear');
-            clear.onclick = async () => {
-              if (timeActionPending) return;
-              clear.disabled = true;
-              try { await save('-'); }
-              finally { clear.disabled = false; }
+      for (const { activity, filled, next } of groupLogSlots(values)) {
+        const heading = document.createElement('th');
+        heading.className = 'manual-group th-' + activity;
+        heading.colSpan = 3;
+        heading.textContent = t(logActivityLabels[activity]);
+        body.insertRow().append(heading);
+        const extension = next === undefined && appState.context?.sessionOverflow
+          ? width + overflowTypes.indexOf(logActivityLabels[activity]) * 2 : undefined;
+        const empty = next ?? extension;
+        const columns = empty === undefined ? filled : [...filled, empty];
+        for (const column of columns) {
+          const tr = body.insertRow();
+          const label = document.createElement('th');
+          label.scope = 'row';
+          label.textContent = column === empty ? t('Tambah set') : '';
+          tr.append(label);
+          for (const index of [column, column + 1]) {
+            const value = values[index] || '-';
+            const other = values[index === column ? column + 1 : column] || '-';
+            const cell = tr.insertCell();
+            const actions = document.createElement('div');
+            actions.className = 'manual-cell';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'time-edit';
+            if (value !== '-') button.dataset.filled = '';
+            button.dataset.logColumn = index;
+            button.textContent = value === '-' ? t('Isi jam') : value;
+            button.setAttribute('aria-label', logTimeLabel(index, activity) + ' · ' + button.textContent);
+            const save = async newValue => {
+              const result = await saveTime('editTimeManual', {
+                dateKey: day, column: index, expected: value, expectedOther: other, value: newValue,
+                ...(column === extension ? { appendActivity: activity } : {})
+              });
+              if (result?.ok && manualLogMode && date.value === day && body.querySelector('.manual-cell-form')) {
+                renderManualLog(appState.context?.rows25 || [], true);
+              }
+              return result;
             };
-            actions.append(clear);
+            actions.append(button);
+            if (value !== '-') {
+              const clear = makeManualIcon('×', 'Hapus jam', index, activity);
+              clear.classList.add('manual-clear');
+              clear.onclick = async () => {
+                if (timeActionPending) return;
+                clear.disabled = true;
+                try { await save('-'); }
+                finally { clear.disabled = false; }
+              };
+              actions.append(clear);
+            }
+            button.onclick = () => {
+              if (timeActionPending) return;
+              closeEditor?.();
+              closeEditor = openInlineTime(cell, actions, day, index, value, save, activity);
+            };
+            cell.append(actions);
           }
-          button.onclick = () => {
-            if (timeActionPending) return;
-            closeEditor?.();
-            closeEditor = openInlineTime(cell, actions, day, index, value, save);
-          };
-          cell.append(actions);
         }
       }
     }
 
-    function makeManualIcon(symbol, label, index) {
+    function makeManualIcon(symbol, label, index, activity) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'manual-icon';
       button.textContent = symbol;
       button.title = t(label);
-      button.setAttribute('aria-label', t(label) + ' · ' + tableHeading(index));
+      button.setAttribute('aria-label', t(label) + ' · ' + logTimeLabel(index, activity));
       return button;
     }
 
-    function openInlineTime(cell, actions, day, index, existing, save) {
+    function openInlineTime(cell, actions, day, index, existing, save, activity) {
       const form = document.createElement('form');
       form.className = 'manual-cell-form';
       const input = document.createElement('input');
@@ -2172,10 +2173,10 @@
       input.maxLength = 5;
       input.placeholder = 'HHMM';
       input.value = existing === '-' ? '' : existing.replace(':', '');
-      input.setAttribute('aria-label', tableHeading(index) + ' · ' + t('Ketik jam sebagai 4 angka, misalnya 0830.'));
-      const apply = makeManualIcon('✓', 'Simpan jam', index);
+      input.setAttribute('aria-label', logTimeLabel(index, activity) + ' · ' + t('Ketik jam sebagai 4 angka, misalnya 0830.'));
+      const apply = makeManualIcon('✓', 'Simpan jam', index, activity);
       apply.type = 'submit';
-      const cancel = makeManualIcon('↩', 'Batal', index);
+      const cancel = makeManualIcon('↩', 'Batal', index, activity);
       function close() {
         if (form.parentElement === cell) cell.replaceChildren(actions);
       }
@@ -2224,7 +2225,7 @@
       const input = document.getElementById('manualTime');
       const error = document.getElementById('manualTimeError');
       const controls = [...form.querySelectorAll('button'), input];
-      form.querySelector('label').textContent = tableHeading(column) + ' · ' + dateKey + ' (JST)';
+      form.querySelector('label').textContent = logTimeLabel(column) + ' · ' + dateKey + ' (JST)';
       input.value = '';
       error.hidden = true;
       form.onsubmit = async event => {
