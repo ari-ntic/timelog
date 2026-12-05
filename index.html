@@ -1957,7 +1957,6 @@
       refreshVersion++;
       try {
         applyServerResponse(await callTimelogApi('undoTime', { undoId: id }));
-        showToast(t('Perubahan dibatalkan.'));
       } catch (err) {
         showToast(err.message);
       } finally {
