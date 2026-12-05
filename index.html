@@ -959,6 +959,7 @@
     .manual-slots th, .manual-slots td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #e2e8f0; }
     .manual-slots thead th { background: #f8fafc; color: #334155; font-weight: 800; font-size: 0.8rem; }
     .manual-slots tbody tr:nth-child(even) { background: #f8fafc; }
+    .manual-activity-select { width: 100%; min-width: 0; padding: 4px 2px; font: inherit; color: inherit; }
     .manual-slots tbody tr:last-child > * { border-bottom: 0; }
     .manual-slots th:first-child { width: 24%; text-align: center; padding-inline: 6px; font-size: 0.82rem; color: #1e293b; overflow-wrap: anywhere; }
     .manual-cell, .manual-cell-form { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
@@ -1353,6 +1354,7 @@
       "✏️ Ubah Label": "✏️ Rename",
       "🚪 Logout Perangkat Ini": "🚪 Sign out device",
       "Tanggal": "Date",
+      "Jenis kegiatan": "Activity type",
       "Rehat": "Break",
       "OTW": "Travel",
       "Kerja": "Work",
@@ -1988,6 +1990,7 @@
     // LOG TABEL & EDIT MANUAL
     // =========================================================
     let manualLogMode = false;
+    let manualLogActivity = '';
 
     function renderLogTable(rows) {
       const toggle = document.getElementById('toggleManualLog');
@@ -2044,6 +2047,20 @@
       }
     }
 
+    function getManualLogSlots(values) {
+      const filled = [];
+      const nextByActivity = new Map();
+      for (let column = 1; column < Math.max(legacyHeaderCount, values.length); column += 2) {
+        if ([values[column], values[column + 1]].some(value => value && value !== '-')) {
+          filled.push(column);
+          continue;
+        }
+        const activity = TABLE_HEADERS[column].split(' ')[0];
+        if (!nextByActivity.has(activity)) nextByActivity.set(activity, column);
+      }
+      return { filled, nextByActivity };
+    }
+
     function renderManualLog(rows, force = false) {
       const date = document.getElementById('manualLogDate');
       date.max = getTokyoNowParts().dateKey;
@@ -2059,12 +2076,35 @@
       }
       const day = date.value;
       const values = rows.find(row => row[0] === day) || [];
+      const { filled, nextByActivity } = getManualLogSlots(values);
+      const activity = nextByActivity.has(manualLogActivity) ? manualLogActivity : nextByActivity.keys().next().value;
+      const next = nextByActivity.get(activity);
+      const columns = next === undefined ? filled : [...filled, next];
       let closeEditor = null;
-      for (let column = 1; column < Math.max(legacyHeaderCount, values.length); column += 2) {
+      for (const column of columns) {
         const tr = body.insertRow();
         const label = document.createElement('th');
         label.scope = 'row';
-        label.textContent = tableHeading(column, false);
+        if (column === next) {
+          const select = document.createElement('select');
+          select.className = 'manual-activity-select';
+          select.setAttribute('aria-label', t('Jenis kegiatan'));
+          for (const [name, slot] of nextByActivity) {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = tableHeading(slot, false);
+            select.append(option);
+          }
+          select.value = activity;
+          select.onchange = () => {
+            manualLogActivity = select.value;
+            renderManualLog(rows, true);
+            body.querySelector('.manual-activity-select')?.focus({ preventScroll: true });
+          };
+          label.append(select);
+        } else {
+          label.textContent = tableHeading(column, false);
+        }
         tr.append(label);
         for (const index of [column, column + 1]) {
           const value = values[index] || '-';
@@ -2083,6 +2123,7 @@
             const result = await saveTime('editTimeManual', {
               dateKey: day, column: index, expected: value, expectedOther: other, value: newValue
             });
+            if (result?.ok && column === next) manualLogActivity = activity;
             if (result?.ok && manualLogMode && date.value === day && body.querySelector('.manual-cell-form')) {
               renderManualLog(appState.context?.rows25 || [], true);
             }
