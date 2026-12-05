@@ -1117,7 +1117,7 @@
         <div class="tracker-box" id="boxOtw">
           <div>
             <div class="tracker-header">
-              <div class="tracker-title"><span data-copy>🚗 Waktu OTW</span> <small id="countOtwLabel">(0/8)</small></div>
+              <div class="tracker-title"><span data-copy>🚗 Waktu OTW</span> <small id="countOtwLabel">(0)</small></div>
               <span class="status-pill" id="statusOtw"><span data-copy>Standby</span></span>
             </div>
             <div class="active-timer-info" id="infoOtw"><span data-copy>Siap mencatat waktu OTW</span></div>
@@ -1135,7 +1135,7 @@
         <div class="tracker-box" id="boxRehat">
           <div>
             <div class="tracker-header">
-              <div class="tracker-title"><span data-copy>☕ Waktu Rehat</span> <small id="countRehatLabel">(0/4)</small></div>
+              <div class="tracker-title"><span data-copy>☕ Waktu Rehat</span> <small id="countRehatLabel">(0)</small></div>
               <span class="status-pill" id="statusRehat"><span data-copy>Standby</span></span>
             </div>
             <div class="active-timer-info" id="infoRehat"><span data-copy>Siap mencatat waktu Rehat</span></div>
@@ -1153,7 +1153,7 @@
         <div class="tracker-box" id="boxKerja">
           <div>
             <div class="tracker-header">
-              <div class="tracker-title"><span data-copy>💼 Waktu Kerja</span> <small id="countKerjaLabel">(0/4)</small></div>
+              <div class="tracker-title"><span data-copy>💼 Waktu Kerja</span> <small id="countKerjaLabel">(0)</small></div>
               <span class="status-pill" id="statusKerja"><span data-copy>Standby</span></span>
             </div>
             <div class="active-timer-info" id="infoKerja"><span data-copy>Siap mencatat waktu kerja</span></div>
@@ -2234,10 +2234,10 @@
         pairs.push({ column, color: colors[activity] });
       }
       return [
-        ['Tanggal', ...pairs.flatMap(({ color }) => [color, ''])],
-        ['', ...pairs.flatMap(() => ['Mulai', 'Selesai'])],
+        ['Tanggal', ...pairs.flatMap(({ color }) => [color, color])],
+        ['', ...pairs.flatMap(() => ['start', 'end'])],
         ...sortTimeRows(rows).map(row => [
-          row[0],
+          row[0].split('-').reverse().join('/'),
           ...pairs.flatMap(({ column }) => [row[column], row[column + 1]].map(value => value && value !== '-' ? value : ''))
         ])
       ];
@@ -2315,6 +2315,7 @@
       const now = getTokyoNowParts();
       document.getElementById('tokyoClock').textContent = now.timeStr;
       document.getElementById('tokyoDate').textContent = now.fullDateLabel;
+      return now.dateKey;
     }
 
     function latestStopFromHistory(rows) {
@@ -2334,10 +2335,16 @@
       return newest;
     }
 
+    function recentStopForDate(context, dateKey) {
+      if (context.activeSession || context.activeWorkSession) return null;
+      if (context.latestStop?.dateKey === dateKey) return context.latestStop;
+      return latestStopFromHistory((context.rows25 || []).filter(row => row[0] === dateKey));
+    }
+
     function renderActivityPoints(context, availability) {
       const active = context.activeSession || context.activeWorkSession;
-      const recent = active ? null : context.latestStop || latestStopFromHistory(context.rows25 || []);
       const today = getTokyoNowParts().dateKey;
+      const recent = recentStopForDate(context, today);
       const panels = [['otw', 'Otw'], ['rehat', 'Rehat'], ['kerja', 'Kerja']];
       for (const [type, suffix] of panels) {
         const box = document.getElementById('box' + suffix);
@@ -2478,9 +2485,9 @@
         document.getElementById('dbUserBadge').textContent = ctx.user.name;
 
         const { rehat, otw, kerja } = parseTodaySessionsFromContext();
-        document.getElementById('countOtwLabel').textContent = `(${otw.length}/${MAX_OTW})`;
-        document.getElementById('countRehatLabel').textContent = `(${rehat.length}/${MAX_REHAT})`;
-        document.getElementById('countKerjaLabel').textContent = `(${kerja.length}/${MAX_KERJA})`;
+        document.getElementById('countOtwLabel').textContent = `(${otw.length})`;
+        document.getElementById('countRehatLabel').textContent = `(${rehat.length})`;
+        document.getElementById('countKerjaLabel').textContent = `(${kerja.length})`;
 
         const isOtwActive = !!(ctx.activeSession && ctx.activeSession.type === 'otw');
         const isRehatActive = !!(ctx.activeSession && ctx.activeSession.type === 'rehat');
@@ -2497,7 +2504,7 @@
           btnStartOtw.disabled = true;
         } else {
           boxOtw.classList.remove('otw-active');
-          statusOtw.textContent = otw.length >= MAX_OTW ? t('Maksimal (8/8)') : t('Standby');
+          statusOtw.textContent = otw.length >= MAX_OTW ? t('Kuota OTW hari ini penuh') : t('Standby');
           statusOtw.className = 'status-pill';
           btnStartOtw.disabled = otw.length >= MAX_OTW;
         }
@@ -2514,7 +2521,7 @@
           btnStartRehat.disabled = true;
         } else {
           boxRehat.classList.remove('rehat-active');
-          statusRehat.textContent = rehat.length >= MAX_REHAT ? t('Maksimal (4/4)') : t('Standby');
+          statusRehat.textContent = rehat.length >= MAX_REHAT ? t('Kuota Rehat hari ini penuh') : t('Standby');
           statusRehat.className = 'status-pill';
           btnStartRehat.disabled = rehat.length >= MAX_REHAT;
         }
@@ -2524,15 +2531,15 @@
         document.getElementById('boxKerja').classList.toggle('kerja-active', Boolean(work));
         const workStatus = document.getElementById('statusKerja');
         workStatus.className = work ? 'status-pill running-kerja' : 'status-pill';
-        workStatus.textContent = work ? t('Sedang bekerja') : kerjaFull ? t('Maksimal (4/4)') : t('Standby');
+        workStatus.textContent = work ? t('Sedang bekerja') : kerjaFull ? t('Kuota Kerja hari ini penuh') : t('Standby');
         document.getElementById('btnStartKerja').disabled = Boolean(work) || kerjaFull;
         btnStopOtw.disabled = !canStopActivity(ctx, 'otw');
         btnStopRehat.disabled = !canStopActivity(ctx, 'rehat');
         document.getElementById('btnStopKerja').disabled = !canStopActivity(ctx, 'kerja');
         renderActivityPoints(ctx, {
-          otw: otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh (8 sesi)' : 'Siap mencatat waktu OTW',
-          rehat: rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh (4 sesi)' : 'Siap mencatat waktu Rehat',
-          kerja: kerjaFull ? 'Kuota Kerja hari ini penuh (4 sesi)' : 'Siap mencatat waktu kerja'
+          otw: otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh' : 'Siap mencatat waktu OTW',
+          rehat: rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh' : 'Siap mencatat waktu Rehat',
+          kerja: kerjaFull ? 'Kuota Kerja hari ini penuh' : 'Siap mencatat waktu kerja'
         });
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
         if (location.hash === '#log') renderLogTable(ctx.rows25 || []);
@@ -2593,8 +2600,14 @@
     document.addEventListener('pointerdown', dismissUndoOutside, true);
     document.addEventListener('click', dismissUndoOutside, true);
     renderAll();
-    updateClock();
-    setInterval(updateClock, 1000);
+    let displayedDate = updateClock();
+    setInterval(() => {
+      const today = updateClock();
+      if (displayedDate !== today) {
+        displayedDate = today;
+        renderAll();
+      }
+    }, 1000);
     refreshFromServer(false);
   </script>
 </body>
