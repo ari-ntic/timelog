@@ -1527,6 +1527,25 @@
       'Kerja 3 Mulai', 'Kerja 3 Selesai', 'Kerja 4 Mulai', 'Kerja 4 Selesai'
     ];
 
+    const legacyHeaderCount = TABLE_HEADERS.length;
+    const overflowTypes = ['Rehat', 'OTW', 'Kerja'];
+
+    function refreshSessionHeaders(rows) {
+      TABLE_HEADERS.length = legacyHeaderCount;
+      const rowLength = rows.reduce((longest, row) => Math.max(longest, row.length), legacyHeaderCount);
+      for (let column = legacyHeaderCount; column + 1 < rowLength; column += 2) {
+        const offset = column - legacyHeaderCount;
+        const typeIndex = (offset % 6) / 2;
+        const number = [MAX_REHAT, MAX_OTW, MAX_KERJA][typeIndex] + 1 + Math.floor(offset / 6);
+        const name = overflowTypes[typeIndex] + ' ' + number;
+        TABLE_HEADERS.push(name + ' Mulai', name + ' Selesai');
+      }
+    }
+
+    function sessionTypeAt(column) {
+      return TABLE_HEADERS[column].split(' ')[0].toLowerCase();
+    }
+
     function getTokyoNowParts(dateObj = new Date()) {
       const dateStr = new Intl.DateTimeFormat('en-CA', {
         timeZone: TOKYO_TZ,
@@ -1699,6 +1718,7 @@
       if (res.context) {
         appState.status = 'AUTHORIZED';
         appState.context = res.context;
+        refreshSessionHeaders(res.context.rows25 || []);
       }
 
       managePolling();
@@ -1991,7 +2011,7 @@
       document.getElementById('dbTable').hidden = filledRows.length === 0;
       document.getElementById('dbTableHead').innerHTML =
         '<tr><th class="col-date" scope="col" rowspan="2">' + t('Tanggal') + '</th>' + pairs.map(col => {
-          const style = col < 9 ? 'th-rehat' : col < 25 ? 'th-otw' : 'th-kerja';
+          const style = 'th-' + sessionTypeAt(col);
           return '<th class="' + style + '" scope="colgroup" colspan="2">' +
             tableHeading(col, false) + '</th>';
         }).join('') + '</tr><tr>' +
@@ -2040,7 +2060,7 @@
       const day = date.value;
       const values = rows.find(row => row[0] === day) || [];
       let closeEditor = null;
-      for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
+      for (let column = 1; column < Math.max(legacyHeaderCount, values.length); column += 2) {
         const tr = body.insertRow();
         const label = document.createElement('th');
         label.scope = 'row';
@@ -2189,36 +2209,20 @@
       input.focus();
     }
 
-    function parseTodaySessionsFromContext() {
-      if (!appState.context || !Array.isArray(appState.context.rows25)) {
-        return { rehat: [], otw: [], kerja: [] };
+    function countTodaySessions(context) {
+      const counts = { rehat: 0, otw: 0, kerja: 0 };
+      const today = getTokyoNowParts().dateKey;
+      const row = (context.rows25 || []).find(entry => entry[0] === today) || [];
+      for (let column = 1; column < row.length; column += 2) {
+        if (isRecordedTime(row[column]) || isRecordedTime(row[column + 1])) {
+          counts[sessionTypeAt(column)]++;
+        }
       }
-      const todayKey = getTokyoNowParts().dateKey;
-      const todayRow = appState.context.rows25.find(r => r[0] === todayKey);
-      if (!todayRow) return { rehat: [], otw: [], kerja: [] };
+      return counts;
+    }
 
-      const rehat = [];
-      for (let i = 0; i < MAX_REHAT; i++) {
-        const s = todayRow[1 + i * 2];
-        const e = todayRow[2 + i * 2];
-        if ((s && s !== '-') || (e && e !== '-')) rehat.push({ index: i, startTime: s || '-', endTime: e || '-' });
-      }
-
-      const otw = [];
-      for (let i = 0; i < MAX_OTW; i++) {
-        const s = todayRow[9 + i * 2];
-        const e = todayRow[10 + i * 2];
-        if ((s && s !== '-') || (e && e !== '-')) otw.push({ index: i, startTime: s || '-', endTime: e || '-' });
-      }
-
-      const kerja = [];
-      for (let i = 0; i < MAX_KERJA; i++) {
-        const s = todayRow[25 + i * 2];
-        const e = todayRow[26 + i * 2];
-        if ((s && s !== '-') || (e && e !== '-')) kerja.push({ index: i, startTime: s || '-', endTime: e || '-' });
-      }
-
-      return { rehat, otw, kerja };
+    function isRecordedTime(value) {
+      return Boolean(value && value !== '-');
     }
 
     function sortTimeRows(rows) {
@@ -2226,19 +2230,20 @@
     }
 
     function buildTimeExport(rows) {
-      const colors = { Rehat: 'white', OTW: 'grey', Kerja: 'yellow' };
-      const pairs = [];
+      const groups = [['rehat', 'white'], ['otw', 'grey'], ['kerja', 'yellow']];
+      const columns = { rehat: [], otw: [], kerja: [] };
       for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
-        if (!rows.some(row => [row[column], row[column + 1]].some(value => value && value !== '-'))) continue;
-        const activity = TABLE_HEADERS[column].split(' ')[0];
-        pairs.push({ column, color: colors[activity] });
+        if (rows.some(row => isRecordedTime(row[column]) || isRecordedTime(row[column + 1]))) {
+          columns[sessionTypeAt(column)].push(column);
+        }
       }
+      const pairs = groups.flatMap(([type, color]) => columns[type].map(column => ({ column, color })));
       return [
         ['Tanggal', ...pairs.flatMap(({ color }) => [color, color])],
         ['', ...pairs.flatMap(() => ['start', 'end'])],
         ...sortTimeRows(rows).map(row => [
           row[0].split('-').reverse().join('/'),
-          ...pairs.flatMap(({ column }) => [row[column], row[column + 1]].map(value => value && value !== '-' ? value : ''))
+          ...pairs.flatMap(({ column }) => [row[column], row[column + 1]].map(value => isRecordedTime(value) ? value : ''))
         ])
       ];
     }
@@ -2328,7 +2333,7 @@
           const key = row[0] + ' ' + stopTime;
           if (key < newestKey) continue;
           newestKey = key;
-          const type = column < 9 ? 'rehat' : column < 25 ? 'otw' : 'kerja';
+          const type = sessionTypeAt(column);
           newest = { type, dateKey: row[0], startTime: row[column] === '-' ? null : row[column], stopTime };
         }
       }
@@ -2484,10 +2489,12 @@
 
         document.getElementById('dbUserBadge').textContent = ctx.user.name;
 
-        const { rehat, otw, kerja } = parseTodaySessionsFromContext();
-        document.getElementById('countOtwLabel').textContent = `(${otw.length})`;
-        document.getElementById('countRehatLabel').textContent = `(${rehat.length})`;
-        document.getElementById('countKerjaLabel').textContent = `(${kerja.length})`;
+        const { rehat, otw, kerja } = countTodaySessions(ctx);
+        const otwFull = !ctx.sessionOverflow && otw >= MAX_OTW;
+        const rehatFull = !ctx.sessionOverflow && rehat >= MAX_REHAT;
+        document.getElementById('countOtwLabel').textContent = `(${otw})`;
+        document.getElementById('countRehatLabel').textContent = `(${rehat})`;
+        document.getElementById('countKerjaLabel').textContent = `(${kerja})`;
 
         const isOtwActive = !!(ctx.activeSession && ctx.activeSession.type === 'otw');
         const isRehatActive = !!(ctx.activeSession && ctx.activeSession.type === 'rehat');
@@ -2504,9 +2511,9 @@
           btnStartOtw.disabled = true;
         } else {
           boxOtw.classList.remove('otw-active');
-          statusOtw.textContent = otw.length >= MAX_OTW ? t('Kuota OTW hari ini penuh') : t('Standby');
+          statusOtw.textContent = otwFull ? t('Kuota OTW hari ini penuh') : t('Standby');
           statusOtw.className = 'status-pill';
-          btnStartOtw.disabled = otw.length >= MAX_OTW;
+          btnStartOtw.disabled = otwFull;
         }
 
         const boxRehat = document.getElementById('boxRehat');
@@ -2521,13 +2528,13 @@
           btnStartRehat.disabled = true;
         } else {
           boxRehat.classList.remove('rehat-active');
-          statusRehat.textContent = rehat.length >= MAX_REHAT ? t('Kuota Rehat hari ini penuh') : t('Standby');
+          statusRehat.textContent = rehatFull ? t('Kuota Rehat hari ini penuh') : t('Standby');
           statusRehat.className = 'status-pill';
-          btnStartRehat.disabled = rehat.length >= MAX_REHAT;
+          btnStartRehat.disabled = rehatFull;
         }
 
         const work = ctx.activeWorkSession;
-        const kerjaFull = kerja.length >= MAX_KERJA;
+        const kerjaFull = !ctx.sessionOverflow && kerja >= MAX_KERJA;
         document.getElementById('boxKerja').classList.toggle('kerja-active', Boolean(work));
         const workStatus = document.getElementById('statusKerja');
         workStatus.className = work ? 'status-pill running-kerja' : 'status-pill';
@@ -2537,8 +2544,8 @@
         btnStopRehat.disabled = !canStopActivity(ctx, 'rehat');
         document.getElementById('btnStopKerja').disabled = !canStopActivity(ctx, 'kerja');
         renderActivityPoints(ctx, {
-          otw: otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh' : 'Siap mencatat waktu OTW',
-          rehat: rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh' : 'Siap mencatat waktu Rehat',
+          otw: otwFull ? 'Kuota OTW hari ini penuh' : 'Siap mencatat waktu OTW',
+          rehat: rehatFull ? 'Kuota Rehat hari ini penuh' : 'Siap mencatat waktu Rehat',
           kerja: kerjaFull ? 'Kuota Kerja hari ini penuh' : 'Siap mencatat waktu kerja'
         });
         document.getElementById('dbEmpty').textContent = t('Belum ada jam tercatat.');
