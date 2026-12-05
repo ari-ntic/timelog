@@ -961,7 +961,6 @@
     .manual-slots tbody tr:nth-child(even) { background: #f8fafc; }
     .manual-slots th.manual-group { width: auto; text-align: left; padding-inline: 10px; color: #334155; background: #eaf0f7; }
     .manual-slots tbody tr:last-child > * { border-bottom: 0; }
-    .manual-slots th:first-child { width: 24%; text-align: center; padding-inline: 6px; font-size: 0.82rem; color: #1e293b; overflow-wrap: anywhere; }
     .manual-cell, .manual-cell-form { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
     .manual-cell .time-edit { min-width: 0; min-height: 40px; flex: 1; padding-inline: 4px; font-variant-numeric: tabular-nums; }
     .manual-cell .time-edit[data-filled] { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
@@ -1197,7 +1196,7 @@
         <p id="dbEmpty"><span data-copy>Memuat log…</span></p>
         <section id="manualLogPanel" hidden>
           <table class="manual-slots">
-            <thead><tr><th scope="col" data-copy>Sesi</th><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
+            <thead><tr><th scope="col" data-copy>Mulai</th><th scope="col" data-copy>Selesai</th></tr></thead>
             <tbody id="manualLogBody"></tbody>
           </table>
         </section>
@@ -1321,7 +1320,6 @@
       "Edit Log": "Edit log",
       "Selesai edit": "Done editing",
       "Tanggal (JST)": "Date (JST)",
-      "Sesi": "Session",
       "Pilih tanggal yang valid.": "Select a valid date.",
       "Hapus jam": "Clear time",
       "Ketik jam sebagai 4 angka, misalnya 0830.": "Enter four digits, for example 0830.",
@@ -1354,7 +1352,6 @@
       "✏️ Ubah Label": "✏️ Rename",
       "🚪 Logout Perangkat Ini": "🚪 Sign out device",
       "Tanggal": "Date",
-      "Tambah set": "Add set",
       "Rehat": "Break",
       "OTW": "Travel",
       "Kerja": "Work",
@@ -2082,7 +2079,7 @@
       body.replaceChildren();
       if (!date.value || !date.validity.valid) {
         const invalid = body.insertRow().insertCell();
-        invalid.colSpan = 3;
+        invalid.colSpan = 2;
         invalid.textContent = t('Pilih tanggal yang valid.');
         return;
       }
@@ -2093,7 +2090,7 @@
       for (const { activity, filled, next } of groupLogSlots(values)) {
         const heading = document.createElement('th');
         heading.className = 'manual-group th-' + activity;
-        heading.colSpan = 3;
+        heading.colSpan = 2;
         heading.textContent = t(logActivityLabels[activity]);
         body.insertRow().append(heading);
         const extension = next === undefined && appState.context?.sessionOverflow
@@ -2102,10 +2099,6 @@
         const columns = empty === undefined ? filled : [...filled, empty];
         for (const column of columns) {
           const tr = body.insertRow();
-          const label = document.createElement('th');
-          label.scope = 'row';
-          label.textContent = column === empty ? t('Tambah set') : '';
-          tr.append(label);
           for (const index of [column, column + 1]) {
             const value = values[index] || '-';
             const other = values[index === column ? column + 1 : column] || '-';
@@ -2272,20 +2265,26 @@
     }
 
     function buildTimeExport(rows) {
-      const groups = [['rehat', 'white'], ['otw', 'grey'], ['kerja', 'yellow']];
-      const columns = { rehat: [], otw: [], kerja: [] };
-      for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
-        if (rows.some(row => isRecordedTime(row[column]) || isRecordedTime(row[column + 1]))) {
-          columns[sessionTypeAt(column)].push(column);
-        }
-      }
-      const pairs = groups.flatMap(([type, color]) => columns[type].map(column => ({ column, color })));
+      const colors = { otw: 'grey', rehat: 'white', kerja: 'yellow' };
+      const groupedRows = sortTimeRows(rows).map(row => ({ row, groups: groupLogSlots(row) }));
+      const widths = logActivities.map((_, groupIndex) =>
+        groupedRows.reduce((max, { groups }) => Math.max(max, groups[groupIndex].filled.length), 0)
+      );
+      const pairColors = logActivities.flatMap((activity, groupIndex) =>
+        Array(widths[groupIndex]).fill(colors[activity])
+      );
       return [
-        ['Tanggal', ...pairs.flatMap(({ color }) => [color, color])],
-        ['', ...pairs.flatMap(() => ['start', 'end'])],
-        ...sortTimeRows(rows).map(row => [
+        ['Tanggal', ...pairColors.flatMap(color => [color, color])],
+        ['', ...pairColors.flatMap(() => ['start', 'end'])],
+        ...groupedRows.map(({ row, groups }) => [
           row[0].split('-').reverse().join('/'),
-          ...pairs.flatMap(({ column }) => [row[column], row[column + 1]].map(value => isRecordedTime(value) ? value : ''))
+          ...groups.flatMap(({ filled }, groupIndex) =>
+            Array.from({ length: widths[groupIndex] }, (_, index) => {
+              const column = filled[index];
+              if (column === undefined) return ['', ''];
+              return [row[column], row[column + 1]].map(value => hasLogTime(value) ? value : '');
+            }).flat()
+          )
         ])
       ];
     }
