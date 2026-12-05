@@ -1835,7 +1835,7 @@
           button.classList.remove('holding');
         };
         const activate = () => {
-          if (button.disabled) return;
+          if (button.disabled || (verb === 'stop' && !canStopActivity(appState.context, type))) return;
           saveTime(verb === 'start' ? 'startSession' : 'stopSession', { type });
         };
         button.addEventListener('pointerdown', event => {
@@ -1920,9 +1920,8 @@
           : action === 'editTime' || action === 'editTimeManual' ? 'Jam disimpan.' : 'Waktu tercatat.';
 
         const isPanelAction = (action === 'startSession' || action === 'stopSession') && args.type;
-        if (undoId && isPanelAction) {
-          showPanelUndo(args.type);
-          showToast(t(message), false);
+        if (isPanelAction) {
+          if (undoId) showPanelUndo(args.type);
         } else {
           showToast(t(message), Boolean(undoId));
         }
@@ -1975,7 +1974,7 @@
       for (let col = 1; col < TABLE_HEADERS.length; col += 2) {
         if (rows.some(row => hasTime(row[col]) || hasTime(row[col + 1]))) pairs.push(col);
       }
-      const filledRows = rows.filter(row => pairs.some(col => hasTime(row[col]) || hasTime(row[col + 1])));
+      const filledRows = sortTimeRows(rows.filter(row => pairs.some(col => hasTime(row[col]) || hasTime(row[col + 1]))));
       document.getElementById('dbEmpty').hidden = filledRows.length > 0;
       document.getElementById('dbTable').hidden = filledRows.length === 0;
       document.getElementById('dbTableHead').innerHTML =
@@ -2210,13 +2209,31 @@
       return { rehat, otw, kerja };
     }
 
+    function sortTimeRows(rows) {
+      return [...rows].sort((first, second) => first[0].localeCompare(second[0]));
+    }
+
+    function buildTimeExport(rows) {
+      const colors = { Rehat: 'white', OTW: 'grey', Kerja: 'yellow' };
+      const pairs = [];
+      for (let column = 1; column < TABLE_HEADERS.length; column += 2) {
+        if (!rows.some(row => [row[column], row[column + 1]].some(value => value && value !== '-'))) continue;
+        const activity = TABLE_HEADERS[column].split(' ')[0];
+        pairs.push({ column, color: colors[activity] });
+      }
+      return [
+        ['Tanggal', ...pairs.flatMap(({ color }) => [color, ''])],
+        ['', ...pairs.flatMap(() => ['Mulai', 'Selesai'])],
+        ...sortTimeRows(rows).map(row => [
+          row[0],
+          ...pairs.flatMap(({ column }) => [row[column], row[column + 1]].map(value => value && value !== '-' ? value : ''))
+        ])
+      ];
+    }
+
     function copyTableTSV() {
       if (!appState.context) return;
-      const rows = appState.context.rows25 || [];
-      const tsvLines = [
-        TABLE_HEADERS.map((header, index) => tableHeading(index)).join('\t'),
-        ...rows.map(r => r.join('\t'))
-      ];
+      const tsvLines = buildTimeExport(appState.context.rows25 || []).map(row => row.join('\t'));
       navigator.clipboard.writeText(tsvLines.join('\n')).then(() => {
         showToast(t('Tabel disalin!'));
       }).catch(() => showToast(t('Gagal menyalin tabel')));
@@ -2224,11 +2241,9 @@
 
     function downloadCSV() {
       if (!appState.context) return;
-      const rows = appState.context.rows25 || [];
-      const csvLines = [
-        TABLE_HEADERS.map((header, index) => tableHeading(index)).join(','),
-        ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      ];
+      const csvLines = buildTimeExport(appState.context.rows25 || []).map(row =>
+        row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      );
       const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2381,6 +2396,11 @@
       window.addEventListener('popstate', renderAll);
     }
 
+    function canStopActivity(context, type) {
+      const activeType = context?.activeSession?.type || (context?.activeWorkSession ? 'kerja' : null);
+      return !activeType || activeType === type;
+    }
+
     function renderAll() {
       const shortTok = getDeviceToken().slice(-4).toUpperCase();
       document.getElementById('onboardingDeviceText').textContent = `${CLIENT_DEVICE.deviceInfo} (#${shortTok})`;
@@ -2463,13 +2483,11 @@
           statusOtw.textContent = t('Sedang OTW');
           statusOtw.className = 'status-pill running-otw';
           btnStartOtw.disabled = true;
-          btnStopOtw.disabled = false;
         } else {
           boxOtw.classList.remove('otw-active');
           statusOtw.textContent = otw.length >= MAX_OTW ? t('Maksimal (8/8)') : t('Standby');
           statusOtw.className = 'status-pill';
           btnStartOtw.disabled = otw.length >= MAX_OTW;
-          btnStopOtw.disabled = false;
         }
 
         const boxRehat = document.getElementById('boxRehat');
@@ -2482,13 +2500,11 @@
           statusRehat.textContent = t('Sedang Rehat');
           statusRehat.className = 'status-pill running-rehat';
           btnStartRehat.disabled = true;
-          btnStopRehat.disabled = false;
         } else {
           boxRehat.classList.remove('rehat-active');
           statusRehat.textContent = rehat.length >= MAX_REHAT ? t('Maksimal (4/4)') : t('Standby');
           statusRehat.className = 'status-pill';
           btnStartRehat.disabled = rehat.length >= MAX_REHAT;
-          btnStopRehat.disabled = false;
         }
 
         const work = ctx.activeWorkSession;
@@ -2498,6 +2514,9 @@
         workStatus.className = work ? 'status-pill running-kerja' : 'status-pill';
         workStatus.textContent = work ? t('Sedang bekerja') : kerjaFull ? t('Maksimal (4/4)') : t('Standby');
         document.getElementById('btnStartKerja').disabled = Boolean(work) || kerjaFull;
+        btnStopOtw.disabled = !canStopActivity(ctx, 'otw');
+        btnStopRehat.disabled = !canStopActivity(ctx, 'rehat');
+        document.getElementById('btnStopKerja').disabled = !canStopActivity(ctx, 'kerja');
         renderActivityPoints(ctx, {
           otw: otw.length >= MAX_OTW ? 'Kuota OTW hari ini penuh (8 sesi)' : 'Siap mencatat waktu OTW',
           rehat: rehat.length >= MAX_REHAT ? 'Kuota Rehat hari ini penuh (4 sesi)' : 'Siap mencatat waktu Rehat',
